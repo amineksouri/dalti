@@ -10,7 +10,8 @@ import { toast } from "sonner";
 export default function QueueControl() {
   const { t } = useTranslation();
   const agencyId = useQueueStore((s) => s.dashboardAgencyId);
-  const agency = useQueueStore((s) => agencyId ? s.agencies.find((a) => a.id === agencyId) : null);
+  const allAgencies = useQueueStore((s) => s.agencies);
+  const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
   const { nextClient, skipTicket, recallTicket, togglePause } = useQueueStore();
 
   if (!agencyId || !agency) return <Navigate to="/dashboard/login" replace />;

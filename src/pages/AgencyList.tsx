@@ -5,13 +5,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Users, Hash } from "lucide-react";
+import { useMemo } from "react";
 
 export default function AgencyList() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const wilayaId = Number(params.get("wilaya"));
   const cityName = params.get("city") || "";
-  const agencies = useQueueStore((s) => s.agencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName));
+  const allAgencies = useQueueStore((s) => s.agencies);
+  const agencies = useMemo(() => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName), [allAgencies, wilayaId, cityName]);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">

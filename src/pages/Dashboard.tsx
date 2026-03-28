@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 export default function Dashboard() {
   const { t } = useTranslation();
   const agencyId = useQueueStore((s) => s.dashboardAgencyId);
-  const agency = useQueueStore((s) => agencyId ? s.agencies.find((a) => a.id === agencyId) : null);
+  const allAgencies = useQueueStore((s) => s.agencies);
+  const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
   const logout = useQueueStore((s) => s.logoutDashboard);
 
   if (!agencyId) return <Navigate to="/dashboard/login" replace />;
