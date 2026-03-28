@@ -63,3 +63,4 @@ export const wilayas: Wilaya[] = [
   { id: 56, name: "Djanet", cities: ["Djanet", "Bordj El Haoues", "Tin Alkoum", "Afara"] },
   { id: 57, name: "In Salah", cities: ["In Salah", "In Ghar", "Foggaret Ezzoubia", "Ain Salah Centre", "Hassi El Khefif"] },
   { id: 58, name: "In Guezzam", cities: ["In Guezzam", "Tin Zaouatine", "Assamaka"] },
+];
