@@ -5,7 +5,7 @@ import { wilayas } from "@/data/wilayas";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, MapPin, Building2 } from "lucide-react";
+import { Search, MapPin, Building2, LogIn } from "lucide-react";
 
 export default function Index() {
   const { t } = useTranslation();
@@ -80,6 +80,15 @@ export default function Index() {
           </Button>
         </CardContent>
       </Card>
+
+      <Button
+        variant="outline"
+        className="mt-6"
+        onClick={() => navigate("/dashboard/login")}
+      >
+        <LogIn className="h-4 w-4 mr-2" />
+        {t("agencyLogin") || "Agency Login"}
+      </Button>
     </div>
   );
 }
