@@ -17,10 +17,10 @@ const agencyTypes = [
   "BNA Bank",
   "BEA Bank",
   "Public Hospital",
-  "Municipality Service",
-  "National Insurance",
-  "Water Utility",
+  "Municipality Service Center",
+  "Water Utility Office",
   "Electricity Office",
+  "Insurance Office",
 ];
 
 function generateAgenciesForWilaya(wilayaId: number, wilayaName: string, cities: string[]): Agency[] {
