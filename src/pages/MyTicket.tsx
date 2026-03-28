@@ -12,7 +12,8 @@ import { toast } from "sonner";
 export default function MyTicket() {
   const { t } = useTranslation();
   const userTicket = useQueueStore((s) => s.userTicket);
-  const agency = useQueueStore((s) => userTicket ? s.agencies.find((a) => a.id === userTicket.ticket.agencyId) : null);
+  const allAgencies = useQueueStore((s) => s.agencies);
+  const agency = userTicket ? allAgencies.find((a) => a.id === userTicket.ticket.agencyId) : null;
   const [notified, setNotified] = useState(false);
 
   const peopleAhead = agency && userTicket
