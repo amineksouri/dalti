@@ -1,3 +1,5 @@
+import { wilayas } from "./wilayas";
+
 export interface Agency {
   id: string;
   name: string;
@@ -5,45 +7,62 @@ export interface Agency {
   address: string;
   cityName: string;
   wilayaId: number;
+  wilayaName: string;
   currentNumber: number;
   queueNumbers: number[];
   status: "open" | "closed" | "paused";
 }
 
-const agencyTypes = [
-  "Algérie Poste",
-  "Algérie Télécom",
-  "CPA Bank",
-  "BNA Bank",
-  "BEA Bank",
-  "Public Hospital",
-  "Municipality Service Center",
-  "Water Utility Office",
-  "Electricity Office",
-  "Insurance Office",
+// Realistic mix of agency categories. Order matters: ensures every city
+// gets a diverse set covering the 12 most common service types.
+const baseAgencyTypes: { type: string; nameTemplate: (city: string) => string }[] = [
+  { type: "Algérie Poste", nameTemplate: (c) => `Algérie Poste – Agence Centrale ${c}` },
+  { type: "Algérie Télécom", nameTemplate: (c) => `Algérie Télécom – Agence Commerciale ${c}` },
+  { type: "Ooredoo", nameTemplate: (c) => `Ooredoo – Espace Service ${c}` },
+  { type: "Mobilis", nameTemplate: (c) => `Mobilis – Agence ${c}` },
+  { type: "Djezzy", nameTemplate: (c) => `Djezzy – Service Client ${c}` },
+  { type: "Public Hospital", nameTemplate: (c) => `Hôpital Public de ${c}` },
+  { type: "Public Clinic", nameTemplate: (c) => `Clinique Publique ${c}` },
+  { type: "Private Clinic", nameTemplate: (c) => `Clinique Privée El Amel – ${c}` },
+  { type: "CPA Bank", nameTemplate: (c) => `CPA – Agence ${c}` },
+  { type: "BNA Bank", nameTemplate: (c) => `BNA – Agence ${c}` },
+  { type: "BEA Bank", nameTemplate: (c) => `BEA – Agence ${c}` },
+  { type: "BADR Bank", nameTemplate: (c) => `BADR – Agence ${c}` },
+  { type: "Insurance Office", nameTemplate: (c) => `SAA Assurances – ${c}` },
+  { type: "CNAS Office", nameTemplate: (c) => `CNAS – Antenne ${c}` },
+  { type: "CASNOS Office", nameTemplate: (c) => `CASNOS – Bureau ${c}` },
+  { type: "Municipality Service Center", nameTemplate: (c) => `APC ${c} – Service État Civil` },
+  { type: "Water Utility Office", nameTemplate: (c) => `ADE – Agence ${c}` },
+  { type: "Electricity Office", nameTemplate: (c) => `Sonelgaz – Agence ${c}` },
+  { type: "Transport Office", nameTemplate: (c) => `Gare Routière ${c} – Billetterie` },
+  { type: "Administrative Service Office", nameTemplate: (c) => `Daïra de ${c} – Guichet` },
 ];
 
-function generateAgenciesForWilaya(wilayaId: number, wilayaName: string, cities: string[]): Agency[] {
+function generateAgenciesForCity(
+  wilayaId: number,
+  wilayaName: string,
+  city: string,
+  cityIndex: number
+): Agency[] {
   const agencies: Agency[] = [];
-  for (let i = 0; i < agencyTypes.length; i++) {
-    const city = cities[i % cities.length];
-    const type = agencyTypes[i];
-    const id = `${wilayaId}-${i + 1}`;
+  // Generate at least 12 diverse agencies per city
+  const count = baseAgencyTypes.length; // 20 categories
+  for (let i = 0; i < count; i++) {
+    const tpl = baseAgencyTypes[i];
+    const id = `${wilayaId}-${cityIndex}-${i + 1}`;
     const queueStart = 100 + Math.floor(Math.random() * 50);
-    const queueLen = 5 + Math.floor(Math.random() * 10);
-    const currentNum = queueStart;
+    const queueLen = 3 + Math.floor(Math.random() * 10);
     const queueNumbers: number[] = [];
-    for (let j = 1; j <= queueLen; j++) {
-      queueNumbers.push(queueStart + j);
-    }
+    for (let j = 1; j <= queueLen; j++) queueNumbers.push(queueStart + j);
     agencies.push({
       id,
-      name: `${type} – ${city}`,
-      type,
+      name: tpl.nameTemplate(city),
+      type: tpl.type,
       address: `${city}, ${wilayaName}`,
       cityName: city,
       wilayaId,
-      currentNumber: currentNum,
+      wilayaName,
+      currentNumber: queueStart,
       queueNumbers,
       status: "open",
     });
@@ -51,10 +70,8 @@ function generateAgenciesForWilaya(wilayaId: number, wilayaName: string, cities:
   return agencies;
 }
 
-import { wilayas } from "./wilayas";
-
 export const allAgencies: Agency[] = wilayas.flatMap((w) =>
-  generateAgenciesForWilaya(w.id, w.name, w.cities)
+  w.cities.flatMap((city, idx) => generateAgenciesForCity(w.id, w.name, city, idx))
 );
 
 export function getAgenciesByWilayaAndCity(wilayaId: number, cityName: string): Agency[] {

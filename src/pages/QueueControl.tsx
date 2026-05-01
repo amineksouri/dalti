@@ -33,7 +33,13 @@ export default function QueueControl() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6">
-      <h1 className="text-xl font-bold mb-6">{t("queueControl")}</h1>
+      <div className="mb-6">
+        <h1 className="text-xl font-bold">{t("queueControl")}</h1>
+        <p className="text-sm font-medium truncate">{agency.name}</p>
+        <p className="text-xs text-muted-foreground truncate">
+          {agency.type} — {agency.cityName}, {agency.wilayaName}
+        </p>
+      </div>
 
       <Card className="mb-6 overflow-hidden">
         <div className="bg-primary p-6 text-center text-primary-foreground">
