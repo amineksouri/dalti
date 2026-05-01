@@ -20,10 +20,13 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex items-start justify-between mb-6 gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold">{t("dashboard")}</h1>
-          <p className="text-sm text-muted-foreground truncate">{agency.name}</p>
+          <p className="text-sm font-medium truncate">{agency.name}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {agency.type} — {agency.cityName}, {agency.wilayaName}
+          </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => { logout(); }}>
           <LogOut className="h-4 w-4 mr-1" />{t("logout")}
