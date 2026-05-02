@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search, MapPin, Building2, LogIn } from "lucide-react";
+import logo from "@/assets/dalti-logo.png";
 
 export default function Index() {
   const { t } = useTranslation();
@@ -25,12 +26,7 @@ export default function Index() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground text-2xl font-black shadow-lg">
-          D
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {t("appName")}
-        </h1>
+        <img src={logo} alt="DALTI" className="mx-auto mb-3 h-16 w-auto object-contain" />
         <p className="mt-2 text-muted-foreground max-w-md mx-auto">
           Smart Queue Management for Algeria
         </p>

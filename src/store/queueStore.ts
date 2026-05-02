@@ -1,25 +1,28 @@
 import { create } from "zustand";
 import { allAgencies, type Agency } from "@/data/agencies";
 
+export type TicketSource = "online" | "physical";
+
 export interface Ticket {
   id: string;
+  userId: string | null; // null for physical/anonymous tickets
+  ticketNumber: number;
   agencyId: string;
-  number: number;
-  status: "waiting" | "called" | "skipped";
-  createdAt: Date;
-}
-
-interface UserTicket {
-  ticket: Ticket;
   agencyName: string;
+  wilaya: string;
+  city: string;
+  serviceType: string;
+  status: "waiting" | "called" | "skipped" | "served";
+  source: TicketSource;
+  createdAt: string; // ISO
 }
 
 interface QueueStore {
   agencies: Agency[];
-  userTicket: UserTicket | null;
+  tickets: Ticket[];
   dashboardAgencyId: string | null;
 
-  takeTicket: (agencyId: string) => void;
+  takeTicket: (agencyId: string, opts: { userId: string | null; source: TicketSource }) => Ticket | null;
   nextClient: (agencyId: string) => void;
   skipTicket: (agencyId: string) => void;
   recallTicket: (agencyId: string) => void;
@@ -31,73 +34,80 @@ interface QueueStore {
 
 export const useQueueStore = create<QueueStore>((set, get) => ({
   agencies: [...allAgencies],
-  userTicket: null,
+  tickets: [],
   dashboardAgencyId: null,
 
-  getAgency: (id: string) => get().agencies.find((a) => a.id === id),
+  getAgency: (id) => get().agencies.find((a) => a.id === id),
 
-  takeTicket: (agencyId: string) => {
+  takeTicket: (agencyId, { userId, source }) => {
+    const agencyBefore = get().agencies.find((a) => a.id === agencyId);
+    if (!agencyBefore) return null;
+    const maxNum =
+      agencyBefore.queueNumbers.length > 0
+        ? Math.max(...agencyBefore.queueNumbers)
+        : agencyBefore.currentNumber;
+    const newNum = maxNum + 1;
+
+    const ticket: Ticket = {
+      id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      userId,
+      ticketNumber: newNum,
+      agencyId,
+      agencyName: agencyBefore.name,
+      wilaya: agencyBefore.wilayaName,
+      city: agencyBefore.cityName,
+      serviceType: agencyBefore.type,
+      status: "waiting",
+      source,
+      createdAt: new Date().toISOString(),
+    };
+
+    set((state) => ({
+      agencies: state.agencies.map((a) =>
+        a.id === agencyId ? { ...a, queueNumbers: [...a.queueNumbers, newNum] } : a
+      ),
+      tickets: [...state.tickets, ticket],
+    }));
+    return ticket;
+  },
+
+  nextClient: (agencyId) => {
     set((state) => {
-      const agencies = state.agencies.map((a) => {
-        if (a.id !== agencyId) return a;
-        const maxNum = a.queueNumbers.length > 0 ? Math.max(...a.queueNumbers) : a.currentNumber;
-        const newNum = maxNum + 1;
-        return { ...a, queueNumbers: [...a.queueNumbers, newNum] };
+      const agency = state.agencies.find((a) => a.id === agencyId);
+      if (!agency || agency.queueNumbers.length === 0) return state;
+      const [calledNumber, ...rest] = agency.queueNumbers;
+      const newCurrent = calledNumber;
+      const agencies = state.agencies.map((a) =>
+        a.id === agencyId ? { ...a, currentNumber: newCurrent, queueNumbers: rest } : a
+      );
+      const tickets = state.tickets.map((t) => {
+        if (t.agencyId !== agencyId) return t;
+        if (t.ticketNumber === newCurrent) return { ...t, status: "called" as const };
+        if (t.status === "called") return { ...t, status: "served" as const };
+        return t;
       });
-      const agency = agencies.find((a) => a.id === agencyId)!;
-      const ticketNumber = agency.queueNumbers[agency.queueNumbers.length - 1];
-      return {
-        agencies,
-        userTicket: {
-          ticket: {
-            id: `t-${Date.now()}`,
-            agencyId,
-            number: ticketNumber,
-            status: "waiting",
-            createdAt: new Date(),
-          },
-          agencyName: agency.name,
-        },
-      };
+      return { ...state, agencies, tickets };
     });
   },
 
-  nextClient: (agencyId: string) => {
+  skipTicket: (agencyId) => {
     set((state) => {
-      const agencies = state.agencies.map((a) => {
-        if (a.id !== agencyId || a.queueNumbers.length === 0) return a;
-        const [, ...rest] = a.queueNumbers;
-        return { ...a, currentNumber: a.currentNumber + 1, queueNumbers: rest };
-      });
-      const userTicket = state.userTicket;
-      let updatedTicket = userTicket;
-      if (userTicket && userTicket.ticket.agencyId === agencyId) {
-        const agency = agencies.find((a) => a.id === agencyId)!;
-        if (userTicket.ticket.number <= agency.currentNumber) {
-          updatedTicket = { ...userTicket, ticket: { ...userTicket.ticket, status: "called" } };
-        }
-      }
-      return { agencies, userTicket: updatedTicket };
+      const agency = state.agencies.find((a) => a.id === agencyId);
+      if (!agency || agency.queueNumbers.length === 0) return state;
+      const [skipped, ...rest] = agency.queueNumbers;
+      const agencies = state.agencies.map((a) =>
+        a.id === agencyId ? { ...a, queueNumbers: [...rest, skipped] } : a
+      );
+      const tickets = state.tickets.map((t) =>
+        t.agencyId === agencyId && t.ticketNumber === skipped ? { ...t, status: "skipped" as const } : t
+      );
+      return { ...state, agencies, tickets };
     });
   },
 
-  skipTicket: (agencyId: string) => {
-    set((state) => {
-      const agencies = state.agencies.map((a) => {
-        if (a.id !== agencyId || a.queueNumbers.length === 0) return a;
-        const [skipped, ...rest] = a.queueNumbers;
-        return { ...a, currentNumber: a.currentNumber + 1, queueNumbers: [...rest, skipped] };
-      });
-      return { agencies };
-    });
-  },
+  recallTicket: () => set((state) => ({ ...state })),
 
-  recallTicket: (agencyId: string) => {
-    // Re-announce current number (no state change needed, UI will flash)
-    set((state) => ({ ...state }));
-  },
-
-  togglePause: (agencyId: string) => {
+  togglePause: (agencyId) => {
     set((state) => ({
       agencies: state.agencies.map((a) =>
         a.id === agencyId ? { ...a, status: a.status === "paused" ? "open" : "paused" } : a
@@ -105,6 +115,6 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
     }));
   },
 
-  loginDashboard: (agencyId: string) => set({ dashboardAgencyId: agencyId }),
+  loginDashboard: (agencyId) => set({ dashboardAgencyId: agencyId }),
   logoutDashboard: () => set({ dashboardAgencyId: null }),
 }));

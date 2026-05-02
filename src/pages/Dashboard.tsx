@@ -1,22 +1,36 @@
 import { useTranslation } from "react-i18next";
 import { useQueueStore } from "@/store/queueStore";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link, Navigate } from "react-router-dom";
-import { Hash, Users, Clock, ListOrdered, LogOut } from "lucide-react";
+import { Hash, Users, Clock, ListOrdered, LogOut, Globe, Monitor, Mail, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { emailForAgency, UNIVERSAL_PASSWORD } from "@/data/agencyAccounts";
+import { toast } from "sonner";
 
 export default function Dashboard() {
   const { t } = useTranslation();
   const agencyId = useQueueStore((s) => s.dashboardAgencyId);
   const allAgencies = useQueueStore((s) => s.agencies);
   const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
+  const allTickets = useQueueStore((s) => s.tickets);
+  const takeTicket = useQueueStore((s) => s.takeTicket);
   const logout = useQueueStore((s) => s.logoutDashboard);
 
   if (!agencyId) return <Navigate to="/dashboard/login" replace />;
   if (!agency) return <Navigate to="/dashboard/login" replace />;
 
   const estimatedWait = agency.queueNumbers.length * 3;
+
+  // Only this agency's tickets — show waiting/called first, then most recent
+  const tickets = allTickets
+    .filter((tk) => tk.agencyId === agencyId)
+    .sort((a, b) => a.ticketNumber - b.ticketNumber);
+
+  const addPhysicalTicket = () => {
+    takeTicket(agencyId, { userId: null, source: "physical" });
+    toast.success(t("physicalTicketAdded") || "Physical ticket added");
+  };
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
@@ -32,6 +46,14 @@ export default function Dashboard() {
           <LogOut className="h-4 w-4 mr-1" />{t("logout")}
         </Button>
       </div>
+
+      <Card className="mb-4">
+        <CardContent className="p-3 flex items-center gap-2 text-xs">
+          <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
+          <span className="font-medium truncate">{emailForAgency(agency)}</span>
+          <span className="text-muted-foreground ml-auto shrink-0">· {UNIVERSAL_PASSWORD}</span>
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-2 gap-3 mb-6">
         <Card>
@@ -65,11 +87,61 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <Button asChild className="w-full" size="lg">
-        <Link to="/dashboard/queue">
-          <ListOrdered className="h-4 w-4 mr-2" />{t("queueControl")}
-        </Link>
-      </Button>
+      <div className="grid grid-cols-2 gap-2 mb-6">
+        <Button asChild size="lg">
+          <Link to="/dashboard/queue">
+            <ListOrdered className="h-4 w-4 mr-2" />{t("queueControl")}
+          </Link>
+        </Button>
+        <Button onClick={addPhysicalTicket} variant="outline" size="lg">
+          <Plus className="h-4 w-4 mr-2" />{t("addPhysicalTicket") || "Physical ticket"}
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">{t("agencyTickets") || "Agency tickets"}</CardTitle>
+        </CardHeader>
+        <CardContent className="pb-4">
+          {tickets.length === 0 ? (
+            <p className="text-sm text-muted-foreground">—</p>
+          ) : (
+            <div className="space-y-2">
+              {tickets.map((tk) => {
+                const isCurrent = tk.ticketNumber === agency.currentNumber;
+                const isOnline = tk.source === "online";
+                return (
+                  <div
+                    key={tk.id}
+                    className="flex items-center justify-between gap-2 rounded-md border bg-card px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Badge variant={isCurrent ? "default" : "secondary"} className="font-mono">
+                        #{tk.ticketNumber}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground truncate">
+                        {new Date(tk.createdAt).toLocaleTimeString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Badge variant="outline" className="text-[10px] gap-1">
+                        {isOnline ? <Globe className="h-3 w-3" /> : <Monitor className="h-3 w-3" />}
+                        {isOnline ? "Online" : "Physical"}
+                      </Badge>
+                      <Badge
+                        variant={tk.status === "called" || isCurrent ? "default" : "secondary"}
+                        className="text-[10px]"
+                      >
+                        {t(isCurrent ? "called" : tk.status)}
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
