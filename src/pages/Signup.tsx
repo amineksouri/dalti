@@ -30,7 +30,7 @@ export default function Signup() {
       toast.success(t("accountCreated") || "Account created");
       navigate(next, { replace: true });
     } else {
-      toast.error(r.error);
+      toast.error((r as { ok: false; error: string }).error);
     }
   };
 

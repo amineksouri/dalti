@@ -24,7 +24,7 @@ export default function Login() {
       toast.success(t("welcomeBack") || "Welcome back");
       navigate(next, { replace: true });
     } else {
-      toast.error(r.error);
+      toast.error((r as { ok: false; error: string }).error);
     }
   };
 
