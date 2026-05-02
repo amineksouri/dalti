@@ -1,14 +1,22 @@
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Globe, Ticket, Home, LayoutDashboard, ListOrdered } from "lucide-react";
+import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogIn, LogOut, UserPlus } from "lucide-react";
 import { useEffect } from "react";
+import logo from "@/assets/dalti-logo.png";
+import { useUserAuthStore } from "@/store/userAuthStore";
 
 export default function Header() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   const isDashboard = location.pathname.startsWith("/dashboard");
+
+  const currentUserId = useUserAuthStore((s) => s.currentUserId);
+  const users = useUserAuthStore((s) => s.users);
+  const logout = useUserAuthStore((s) => s.logout);
+  const user = currentUserId ? users.find((u) => u.id === currentUserId) : null;
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
@@ -24,9 +32,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg text-primary">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-black">D</span>
-          {t("appName")}
+        <Link to="/" className="flex items-center gap-2 font-bold text-base text-foreground">
+          <img src={logo} alt="DALTI" className="h-8 w-auto object-contain" />
         </Link>
 
         <nav className="flex items-center gap-1">
@@ -38,6 +45,20 @@ export default function Header() {
               <Button variant="ghost" size="sm" asChild>
                 <Link to="/my-ticket"><Ticket className="h-4 w-4 mr-1" />{t("myTicket")}</Link>
               </Button>
+              {user ? (
+                <Button variant="ghost" size="sm" onClick={() => { logout(); navigate("/"); }} title={user.fullName}>
+                  <LogOut className="h-4 w-4 mr-1" />{t("logout")}
+                </Button>
+              ) : (
+                <>
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link to="/login"><LogIn className="h-4 w-4 mr-1" />{t("login")}</Link>
+                  </Button>
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link to="/signup"><UserPlus className="h-4 w-4 mr-1" />{t("signup") || "Sign up"}</Link>
+                  </Button>
+                </>
+              )}
             </>
           ) : (
             <>
