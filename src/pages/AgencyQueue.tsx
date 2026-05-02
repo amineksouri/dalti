@@ -1,10 +1,12 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueueStore } from "@/store/queueStore";
+import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Ticket, Clock, Users, Hash } from "lucide-react";
+import { toast } from "sonner";
 
 export default function AgencyQueue() {
   const { t } = useTranslation();
@@ -12,13 +14,19 @@ export default function AgencyQueue() {
   const navigate = useNavigate();
   const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId));
   const takeTicket = useQueueStore((s) => s.takeTicket);
+  const currentUserId = useUserAuthStore((s) => s.currentUserId);
 
   if (!agency) return <p className="p-8 text-center text-muted-foreground">Agency not found</p>;
 
   const estimatedWait = agency.queueNumbers.length * 3;
 
   const handleTakeTicket = () => {
-    takeTicket(agency.id);
+    if (!currentUserId) {
+      toast(t("loginToBook") || "Please log in to book a ticket");
+      navigate(`/login?next=/agency/${agency.id}`);
+      return;
+    }
+    takeTicket(agency.id, { userId: currentUserId, source: "online" });
     navigate("/my-ticket");
   };
 
@@ -26,7 +34,7 @@ export default function AgencyQueue() {
     <div className="mx-auto max-w-lg px-4 py-6">
       <div className="mb-6 flex items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
-          <Link to={-1 as any}><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
         <div>
           <h1 className="text-lg font-bold truncate">{agency.name}</h1>

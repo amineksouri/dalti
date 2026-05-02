@@ -1,43 +1,38 @@
 import { useTranslation } from "react-i18next";
-import { useQueueStore } from "@/store/queueStore";
+import { useQueueStore, type Ticket } from "@/store/queueStore";
+import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import { Ticket, Bell, ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { Link, Navigate } from "react-router-dom";
+import { Ticket as TicketIcon, MapPin, Building2, Calendar, Globe, Monitor } from "lucide-react";
+
+function SourceBadge({ source }: { source: Ticket["source"] }) {
+  const isOnline = source === "online";
+  return (
+    <Badge variant="outline" className="text-[10px] gap-1">
+      {isOnline ? <Globe className="h-3 w-3" /> : <Monitor className="h-3 w-3" />}
+      {isOnline ? "Online booking" : "Physical machine"}
+    </Badge>
+  );
+}
 
 export default function MyTicket() {
   const { t } = useTranslation();
-  const userTicket = useQueueStore((s) => s.userTicket);
+  const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const allAgencies = useQueueStore((s) => s.agencies);
-  const agency = userTicket ? allAgencies.find((a) => a.id === userTicket.ticket.agencyId) : null;
-  const [notified, setNotified] = useState(false);
+  const allTickets = useQueueStore((s) => s.tickets);
 
-  const peopleAhead = agency && userTicket
-    ? Math.max(0, userTicket.ticket.number - agency.currentNumber - 1)
-    : 0;
+  if (!currentUserId) return <Navigate to="/login?next=/my-ticket" replace />;
 
-  const progress = agency && userTicket
-    ? Math.min(100, Math.max(0, ((agency.currentNumber - (userTicket.ticket.number - 20)) / 20) * 100))
-    : 0;
+  const tickets = allTickets
+    .filter((tk) => tk.userId === currentUserId)
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 
-  useEffect(() => {
-    if (peopleAhead <= 3 && peopleAhead > 0 && !notified && userTicket) {
-      toast(t("almostYourTurn"), { icon: <Bell className="h-4 w-4" /> });
-      setNotified(true);
-    }
-    if (peopleAhead === 0 && userTicket && userTicket.ticket.status === "called") {
-      toast.success(t("yourTurnNow"));
-    }
-  }, [peopleAhead, notified, userTicket, t]);
-
-  if (!userTicket) {
+  if (tickets.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-16 text-center">
-        <Ticket className="h-12 w-12 text-muted-foreground mb-4" />
+        <TicketIcon className="h-12 w-12 text-muted-foreground mb-4" />
         <p className="text-muted-foreground mb-4">{t("noTicket")}</p>
         <Button asChild><Link to="/">{t("backToHome")}</Link></Button>
       </div>
@@ -45,44 +40,70 @@ export default function MyTicket() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-6">
-      <div className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
-          <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
-        </Button>
-        <h1 className="text-lg font-bold">{t("yourTicket")}</h1>
-      </div>
+    <div className="mx-auto max-w-2xl px-4 py-6">
+      <h1 className="text-xl font-bold mb-4">{t("myTickets") || "My Tickets"}</h1>
 
-      <Card className="mb-6 overflow-hidden">
-        <div className="bg-primary p-6 text-center text-primary-foreground">
-          <p className="text-sm opacity-80">{t("ticketNumber")}</p>
-          <p className="text-5xl font-black mt-1">{userTicket.ticket.number}</p>
-        </div>
-        <CardContent className="p-4 space-y-4">
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{t("agencyName")}</span>
-            <span className="font-medium truncate ml-4">{userTicket.agencyName}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{t("currentNumber")}</span>
-            <span className="font-bold text-primary">{agency?.currentNumber}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{t("peopleAhead")}</span>
-            <Badge variant={peopleAhead <= 3 ? "default" : "secondary"}>{peopleAhead}</Badge>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{t("status")}</span>
-            <Badge variant={userTicket.ticket.status === "called" ? "default" : "secondary"}>
-              {t(userTicket.ticket.status)}
-            </Badge>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">{t("queueProgress")}</p>
-            <Progress value={100 - (peopleAhead / Math.max(1, (agency?.queueNumbers.length ?? 1))) * 100} className="h-3" />
-          </div>
-        </CardContent>
-      </Card>
+      <div className="space-y-3">
+        {tickets.map((tk) => {
+          const agency = allAgencies.find((a) => a.id === tk.agencyId);
+          const peopleAhead = agency
+            ? Math.max(0, tk.ticketNumber - agency.currentNumber - 1)
+            : 0;
+          const queuePosition = agency
+            ? Math.max(0, agency.queueNumbers.indexOf(tk.ticketNumber) + 1)
+            : 0;
+          const isCurrent = agency?.currentNumber === tk.ticketNumber;
+          return (
+            <Card key={tk.id} className="overflow-hidden">
+              <div className="bg-primary/10 px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xl font-black">
+                    {tk.ticketNumber}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold truncate">{tk.agencyName}</p>
+                    <p className="text-xs text-muted-foreground">{tk.serviceType}</p>
+                  </div>
+                </div>
+                <SourceBadge source={tk.source} />
+              </div>
+              <CardContent className="p-4 space-y-2 text-sm">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>{tk.city}, {tk.wilaya}</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Building2 className="h-3.5 w-3.5" />
+                  <span>{tk.serviceType}</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>{new Date(tk.createdAt).toLocaleString()}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t">
+                  <div className="text-center">
+                    <p className="text-[10px] text-muted-foreground">{t("queuePosition") || "Position"}</p>
+                    <p className="font-bold">{queuePosition || "—"}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[10px] text-muted-foreground">{t("peopleAhead")}</p>
+                    <p className="font-bold">{peopleAhead}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[10px] text-muted-foreground">{t("status")}</p>
+                    <Badge
+                      variant={isCurrent || tk.status === "called" ? "default" : "secondary"}
+                      className="text-[10px]"
+                    >
+                      {t(isCurrent ? "called" : tk.status)}
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
     </div>
   );
 }

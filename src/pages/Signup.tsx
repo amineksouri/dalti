@@ -1,0 +1,79 @@
+import { useState } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useUserAuthStore } from "@/store/userAuthStore";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { UserPlus } from "lucide-react";
+import { toast } from "sonner";
+import logo from "@/assets/dalti-logo.png";
+
+export default function Signup() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get("next") || "/";
+  const signup = useUserAuthStore((s) => s.signup);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+
+  const handleSignup = () => {
+    if (!fullName || !email || !phone || !password) return toast.error(t("fillAllFields") || "Please fill all fields");
+    if (password.length < 6) return toast.error(t("passwordTooShort") || "Password must be at least 6 characters");
+    if (password !== confirm) return toast.error(t("passwordsDontMatch") || "Passwords do not match");
+    const r = signup({ fullName, email, phone, password });
+    if (r.ok) {
+      toast.success(t("accountCreated") || "Account created");
+      navigate(next, { replace: true });
+    } else {
+      toast.error(r.error);
+    }
+  };
+
+  return (
+    <div className="flex flex-1 items-center justify-center px-4 py-12">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <img src={logo} alt="DALTI" className="h-12 w-auto mx-auto mb-2 object-contain" />
+          <CardTitle className="text-xl">{t("signup") || "Sign up"}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t("fullName") || "Full name"}</label>
+            <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t("email") || "Email"}</label>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t("phone") || "Phone"}</label>
+            <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+213..." />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t("password") || "Password"}</label>
+            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t("confirmPassword") || "Confirm password"}</label>
+            <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          </div>
+          <Button onClick={handleSignup} className="w-full" size="lg">
+            <UserPlus className="h-4 w-4 mr-2" />
+            {t("createAccount") || "Create account"}
+          </Button>
+          <p className="text-sm text-center text-muted-foreground">
+            {t("haveAccount") || "Already have an account?"}{" "}
+            <Link to={`/login?next=${encodeURIComponent(next)}`} className="text-primary font-medium hover:underline">
+              {t("login")}
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
