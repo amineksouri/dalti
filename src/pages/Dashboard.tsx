@@ -72,10 +72,17 @@ export default function Dashboard() {
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">{t("status")}</p>
-            <Badge variant={agency.status === "open" ? "default" : "secondary"} className="text-sm">
-              {t(agency.status)}
-            </Badge>
+            <p className="text-xs text-muted-foreground mb-1">{t("source") || "Source"}</p>
+            <div className="flex items-center justify-center gap-2">
+              <Badge variant="outline" className="text-[10px] gap-1">
+                <Globe className="h-3 w-3" />
+                Online {tickets.filter((tk) => tk.source === "online").length}
+              </Badge>
+              <Badge variant="outline" className="text-[10px] gap-1">
+                <Monitor className="h-3 w-3" />
+                Physical {tickets.filter((tk) => tk.source === "physical").length}
+              </Badge>
+            </div>
           </CardContent>
         </Card>
       </div>
