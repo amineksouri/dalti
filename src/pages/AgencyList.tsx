@@ -1,6 +1,7 @@
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueueStore } from "@/store/queueStore";
+import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,8 +13,10 @@ export default function AgencyList() {
   const [params] = useSearchParams();
   const wilayaId = Number(params.get("wilaya"));
   const cityName = params.get("city") || "";
+  const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const allAgencies = useQueueStore((s) => s.agencies);
   const agencies = useMemo(() => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName), [allAgencies, wilayaId, cityName]);
+  if (!currentUserId) return <Navigate to={`/login?next=${encodeURIComponent(`/agencies?wilaya=${wilayaId}&city=${cityName}`)}`} replace />;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">

@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { wilayas } from "@/data/wilayas";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search, MapPin, Building2, LogIn } from "lucide-react";
+import { useUserAuthStore } from "@/store/userAuthStore";
 import logo from "@/assets/dalti-logo.png";
 
 export default function Index() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const currentUserId = useUserAuthStore((s) => s.currentUserId);
+  if (!currentUserId) return <Navigate to="/login?next=/" replace />;
   const [selectedWilaya, setSelectedWilaya] = useState<string>("");
   const [selectedCity, setSelectedCity] = useState<string>("");
 

@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueueStore } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
@@ -15,6 +15,8 @@ export default function AgencyQueue() {
   const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId));
   const takeTicket = useQueueStore((s) => s.takeTicket);
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
+
+  if (!currentUserId) return <Navigate to={`/login?next=/agency/${agencyId}`} replace />;
 
   if (!agency) return <p className="p-8 text-center text-muted-foreground">Agency not found</p>;
 
