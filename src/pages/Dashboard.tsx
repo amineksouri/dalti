@@ -73,16 +73,20 @@ export default function Dashboard() {
         <Card>
           <CardContent className="p-4 text-center">
             <p className="text-xs text-muted-foreground mb-1">{t("source") || "Source"}</p>
-            <div className="flex items-center justify-center gap-2">
-              <Badge variant="outline" className="text-[10px] gap-1">
-                <Globe className="h-3 w-3" />
-                Online {tickets.filter((tk) => tk.source === "online").length}
-              </Badge>
-              <Badge variant="outline" className="text-[10px] gap-1">
-                <Monitor className="h-3 w-3" />
-                Physical {tickets.filter((tk) => tk.source === "physical").length}
-              </Badge>
-            </div>
+            {(() => {
+              const currentTicket = tickets.find((tk) => tk.ticketNumber === agency.currentNumber);
+              const src = currentTicket?.source;
+              if (!src) {
+                return <p className="text-sm text-muted-foreground">—</p>;
+              }
+              const isOnline = src === "online";
+              return (
+                <Badge variant="outline" className="text-xs gap-1">
+                  {isOnline ? <Globe className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
+                  {isOnline ? "Online" : "Physical"}
+                </Badge>
+              );
+            })()}
           </CardContent>
         </Card>
       </div>
