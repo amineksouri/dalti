@@ -32,7 +32,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2 font-bold text-base text-foreground">
+        <Link to={user ? "/" : "/login"} className="flex items-center gap-2 font-bold text-base text-foreground">
           <img src={logo} alt="DALTI" className="h-8 w-auto object-contain" />
         </Link>
 
