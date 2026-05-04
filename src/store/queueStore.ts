@@ -32,9 +32,34 @@ interface QueueStore {
   getAgency: (id: string) => Agency | undefined;
 }
 
+// Seed mock tickets for the queue numbers already present on each agency,
+// randomly assigning a source (online / physical) so the dashboard reflects
+// realistic mixed traffic for the prototype.
+function seedTickets(agencies: Agency[]): Ticket[] {
+  const seeded: Ticket[] = [];
+  for (const a of agencies) {
+    for (const num of a.queueNumbers) {
+      seeded.push({
+        id: `seed-${a.id}-${num}`,
+        userId: null,
+        ticketNumber: num,
+        agencyId: a.id,
+        agencyName: a.name,
+        wilaya: a.wilayaName,
+        city: a.cityName,
+        serviceType: a.type,
+        status: "waiting",
+        source: Math.random() < 0.5 ? "online" : "physical",
+        createdAt: new Date(Date.now() - num * 60_000).toISOString(),
+      });
+    }
+  }
+  return seeded;
+}
+
 export const useQueueStore = create<QueueStore>((set, get) => ({
   agencies: [...allAgencies],
-  tickets: [],
+  tickets: seedTickets(allAgencies),
   dashboardAgencyId: null,
 
   getAgency: (id) => get().agencies.find((a) => a.id === id),
