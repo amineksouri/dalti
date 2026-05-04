@@ -3,10 +3,9 @@ import { useQueueStore } from "@/store/queueStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link, Navigate } from "react-router-dom";
-import { Hash, Users, Clock, ListOrdered, LogOut, Globe, Monitor, Mail, Plus } from "lucide-react";
+import { Hash, Users, Clock, ListOrdered, LogOut, Globe, Monitor, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { emailForAgency, UNIVERSAL_PASSWORD } from "@/data/agencyAccounts";
-import { toast } from "sonner";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -14,7 +13,6 @@ export default function Dashboard() {
   const allAgencies = useQueueStore((s) => s.agencies);
   const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
   const allTickets = useQueueStore((s) => s.tickets);
-  const takeTicket = useQueueStore((s) => s.takeTicket);
   const logout = useQueueStore((s) => s.logoutDashboard);
 
   if (!agencyId) return <Navigate to="/dashboard/login" replace />;
@@ -26,11 +24,6 @@ export default function Dashboard() {
   const tickets = allTickets
     .filter((tk) => tk.agencyId === agencyId)
     .sort((a, b) => a.ticketNumber - b.ticketNumber);
-
-  const addPhysicalTicket = () => {
-    takeTicket(agencyId, { userId: null, source: "physical" });
-    toast.success(t("physicalTicketAdded") || "Physical ticket added");
-  };
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
@@ -87,14 +80,11 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mb-6">
-        <Button asChild size="lg">
+      <div className="mb-6">
+        <Button asChild size="lg" className="w-full">
           <Link to="/dashboard/queue">
             <ListOrdered className="h-4 w-4 mr-2" />{t("queueControl")}
           </Link>
-        </Button>
-        <Button onClick={addPhysicalTicket} variant="outline" size="lg">
-          <Plus className="h-4 w-4 mr-2" />{t("addPhysicalTicket") || "Physical ticket"}
         </Button>
       </div>
 
