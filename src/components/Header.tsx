@@ -13,10 +13,8 @@ export default function Header() {
   const navigate = useNavigate();
   const isDashboard = location.pathname.startsWith("/dashboard");
 
-  const currentUserId = useUserAuthStore((s) => s.currentUserId);
-  const users = useUserAuthStore((s) => s.users);
+  const user = useUserAuthStore((s) => s.currentUser);
   const logout = useUserAuthStore((s) => s.logout);
-  const user = currentUserId ? users.find((u) => u.id === currentUserId) : null;
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
@@ -47,7 +45,7 @@ export default function Header() {
                   <Button variant="ghost" size="sm" asChild>
                     <Link to="/my-ticket"><Ticket className="h-4 w-4 mr-1" />{t("myTicket")}</Link>
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => { logout(); navigate("/"); }} title={user.fullName}>
+                  <Button variant="ghost" size="sm" onClick={async () => { await logout(); navigate("/"); }} title={user.fullName}>
                     <LogOut className="h-4 w-4 mr-1" />{t("logout")}
                   </Button>
                 </>

@@ -15,20 +15,26 @@ export default function AgencyQueue() {
   const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId));
   const takeTicket = useQueueStore((s) => s.takeTicket);
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
+  const authReady = useUserAuthStore((s) => s.ready);
 
+  if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=/agency/${agencyId}`} replace />;
 
   if (!agency) return <p className="p-8 text-center text-muted-foreground">Agency not found</p>;
 
   const estimatedWait = agency.queueNumbers.length * 3;
 
-  const handleTakeTicket = () => {
+  const handleTakeTicket = async () => {
     if (!currentUserId) {
       toast(t("loginToBook") || "Please log in to book a ticket");
       navigate(`/login?next=/agency/${agency.id}`);
       return;
     }
-    takeTicket(agency.id, { userId: currentUserId, source: "online" });
+    const tk = await takeTicket(agency.id, { userId: currentUserId, source: "online" });
+    if (!tk) {
+      toast.error("Could not book ticket. Please try again.");
+      return;
+    }
     navigate("/my-ticket");
   };
 

@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      tickets: {
+        Row: {
+          agency_id: string
+          agency_name: string
+          city: string
+          created_at: string
+          id: string
+          service_type: string
+          source: string
+          status: string
+          ticket_number: number
+          user_id: string | null
+          wilaya: string
+        }
+        Insert: {
+          agency_id: string
+          agency_name: string
+          city: string
+          created_at?: string
+          id?: string
+          service_type: string
+          source?: string
+          status?: string
+          ticket_number: number
+          user_id?: string | null
+          wilaya: string
+        }
+        Update: {
+          agency_id?: string
+          agency_name?: string
+          city?: string
+          created_at?: string
+          id?: string
+          service_type?: string
+          source?: string
+          status?: string
+          ticket_number?: number
+          user_id?: string | null
+          wilaya?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -21,11 +21,14 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
 
-  const handleSignup = () => {
+  const [busy, setBusy] = useState(false);
+  const handleSignup = async () => {
     if (!fullName || !email || !phone || !password) return toast.error(t("fillAllFields") || "Please fill all fields");
     if (password.length < 6) return toast.error(t("passwordTooShort") || "Password must be at least 6 characters");
     if (password !== confirm) return toast.error(t("passwordsDontMatch") || "Passwords do not match");
-    const r = signup({ fullName, email, phone, password });
+    setBusy(true);
+    const r = await signup({ fullName, email, phone, password });
+    setBusy(false);
     if (r.ok) {
       toast.success(t("accountCreated") || "Account created");
       navigate(next, { replace: true });
@@ -62,7 +65,7 @@ export default function Signup() {
             <label className="text-sm font-medium">{t("confirmPassword") || "Confirm password"}</label>
             <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           </div>
-          <Button onClick={handleSignup} className="w-full" size="lg">
+          <Button onClick={handleSignup} disabled={busy} className="w-full" size="lg">
             <UserPlus className="h-4 w-4 mr-2" />
             {t("createAccount") || "Create account"}
           </Button>

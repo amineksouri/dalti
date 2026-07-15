@@ -18,8 +18,12 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = () => {
-    const r = login(email, password);
+  const [busy, setBusy] = useState(false);
+
+  const handleLogin = async () => {
+    setBusy(true);
+    const r = await login(email, password);
+    setBusy(false);
     if (r.ok) {
       toast.success(t("welcomeBack") || "Welcome back");
       navigate(next, { replace: true });
@@ -44,7 +48,7 @@ export default function Login() {
             <label className="text-sm font-medium">{t("password") || "Password"}</label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          <Button onClick={handleLogin} disabled={!email || !password} className="w-full" size="lg">
+          <Button onClick={handleLogin} disabled={busy || !email || !password} className="w-full" size="lg">
             <LogIn className="h-4 w-4 mr-2" />
             {t("login")}
           </Button>
