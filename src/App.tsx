@@ -14,6 +14,8 @@ import Dashboard from "./pages/Dashboard";
 import QueueControl from "./pages/QueueControl";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import Auth from "./pages/Auth";
+import OAuthConsent from "./pages/OAuthConsent";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +36,8 @@ const App = () => (
               <Route path="/my-ticket" element={<MyTicket />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/dashboard/login" element={<DashboardLogin />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/queue" element={<QueueControl />} />
