@@ -22,13 +22,17 @@ export default function AgencyQueue() {
 
   const estimatedWait = agency.queueNumbers.length * 3;
 
-  const handleTakeTicket = () => {
+  const handleTakeTicket = async () => {
     if (!currentUserId) {
       toast(t("loginToBook") || "Please log in to book a ticket");
       navigate(`/login?next=/agency/${agency.id}`);
       return;
     }
-    takeTicket(agency.id, { userId: currentUserId, source: "online" });
+    const tk = await takeTicket(agency.id, { userId: currentUserId, source: "online" });
+    if (!tk) {
+      toast.error("Could not book ticket. Please try again.");
+      return;
+    }
     navigate("/my-ticket");
   };
 
