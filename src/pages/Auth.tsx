@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -47,14 +48,17 @@ export default function Auth() {
 
   async function handleGoogle() {
     setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin + "/auth?next=" + encodeURIComponent(next) },
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin + "/auth?next=" + encodeURIComponent(next),
     });
-    if (error) {
+    if (result.error) {
       setBusy(false);
-      toast.error(error.message);
+      toast.error(result.error.message ?? String(result.error));
+      return;
     }
+    if (result.redirected) return;
+    // Tokens received & session set — go to next
+    navigate(next, { replace: true });
   }
 
   return (
