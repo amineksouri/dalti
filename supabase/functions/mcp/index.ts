@@ -7,7 +7,81 @@ import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.22.0";
 
 // src/lib/mcp/tools/list-wilayas.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.22.0";
-import { wilayas } from "npm:@/data/wilayas";
+
+// src/data/wilayas.ts
+var wilayas = [
+  { id: 1, name: "Adrar", cities: ["Adrar", "Timimoun", "Reggane", "Aoulef", "Tsabit", "In Salah", "Zaouiet Kounta", "Fenoughil", "Tamest", "Bordj Badji Mokhtar", "Charouine", "Tinerkouk", "Sali", "Ouled Ahmed Timmi", "Bouda", "Timokten", "Deldoul", "Metarfa"] },
+  { id: 2, name: "Chlef", cities: ["Chlef", "T\xE9n\xE8s", "El Karimia", "Oued Fodda", "Boukadir", "Beni Haoua", "Ain Merane", "Ouled Fares", "Sobha", "Chettia", "Oued Sly", "Abou El Hassan", "El Marsa", "Tadjena", "Taougrit", "Breira", "Harchoun", "Zeboudja", "Sendjas", "Moussadek"] },
+  { id: 3, name: "Laghouat", cities: ["Laghouat", "Aflou", "Ksar El Hirane", "Hassi R'Mel", "Ain Madhi", "Tadjemout", "Brida", "Gueltat Sidi Saad", "Hassi Delaa", "Oued Morra", "El Ghicha", "Sidi Bouzid", "Taouiala", "El Assafia", "Hadj Mechri"] },
+  { id: 4, name: "Oum El Bouaghi", cities: ["Oum El Bouaghi", "Ain Beida", "Ain M'lila", "Sigus", "Ain Fakroun", "Ksar Sbahi", "Dhalaa", "Meskiana", "Ain Kercha", "Souk Naamane", "F'Kirina", "Berriche", "Ouled Hamla", "Hanchir Toumghani", "El Belala"] },
+  { id: 5, name: "Batna", cities: ["Batna", "Barika", "N'Gaous", "Ain Touta", "Merouana", "Tazoult", "Arris", "El Madher", "Timgad", "Seriana", "Menaa", "Ichemoul", "Theniet El Abed", "Oued Chaaba", "Tkout", "Chemora", "Ouyoun El Assafir", "Bouzina"] },
+  { id: 6, name: "B\xE9ja\xEFa", cities: ["B\xE9ja\xEFa", "Akbou", "El Kseur", "Sidi A\xEFch", "Amizour", "Kherrata", "Tichy", "Souk El T\xE9nine", "Aokas", "Tazmalt", "Seddouk", "Adekar", "Chemini", "Darguina", "Barbacha", "Ighil Ali", "Toudja", "Ouzellaguen", "Feraoun", "Melbou"] },
+  { id: 7, name: "Biskra", cities: ["Biskra", "Ouled Djellal", "Tolga", "Sidi Okba", "El Kantara", "Zeribet El Oued", "Djamora", "Foughala", "Sidi Khaled", "Ourlal", "M'Chouneche", "Lioua", "El Outaya", "Lichana", "Branis", "Doucen", "Chaiba"] },
+  { id: 8, name: "B\xE9char", cities: ["B\xE9char", "Kenadsa", "Abadla", "Beni Ounif", "Taghit", "Igli", "Lahmar", "Bouka\xEFs", "Meridja", "Mogheul", "Tabelbala", "El Ouata", "Beni Ikhlef", "Moughel", "Kerzaz"] },
+  { id: 9, name: "Blida", cities: ["Blida", "Boufarik", "Bougara", "Meftah", "Larbaa", "Mouzaia", "Oued El Alleug", "Bouinan", "Soumaa", "Chiffa", "El Affroun", "Chebli", "Ouled Ya\xEFch", "Beni Mered", "Guerrouaou", "Ain Romana", "Djebabra", "Hammam Melouane", "Ben Khelil", "Oued Djer"] },
+  { id: 10, name: "Bouira", cities: ["Bouira", "Lakhdaria", "Sour El Ghozlane", "Ain Bessem", "M'Chedallah", "Bordj Okhriss", "El Hachimia", "Bechloul", "Haizer", "Kadiria", "Aghbalou", "Taghzout", "Chorfa", "El Asnam", "Bir Ghbalou", "Ahl El Ksar", "Maala", "Djebahia"] },
+  { id: 11, name: "Tamanrasset", cities: ["Tamanrasset", "In Guezzam", "Abalessa", "In Salah", "Tazrouk", "Ideles", "Tin Zaouatine", "In Amguel", "Idles", "Tahagart", "In Rhar", "Tit", "Foggaret Ezzoubia"] },
+  { id: 12, name: "T\xE9bessa", cities: ["T\xE9bessa", "Bir El Ater", "Cheria", "El Aouinet", "Morsott", "Ouenza", "El Kouif", "Bekkaria", "Negrine", "Hammamet", "El Ogla", "Stah Guentis", "Ferkane", "El Ma El Abiod", "Boukhadra", "Bir Mokkadem", "Thlidjene"] },
+  { id: 13, name: "Tlemcen", cities: ["Tlemcen", "Maghnia", "Ghazaouet", "Remchi", "Nedroma", "Sebdou", "Hennaya", "Bab El Assa", "Mansourah", "Ouled Mimoun", "Ain Fezza", "Chetouane", "Ain Youcef", "Sidi Djillali", "Fellaoucen", "Beni Boussaid", "Hona\xEFne", "Beni Snous", "Sabra", "Terny Beni Hediel"] },
+  { id: 14, name: "Tiaret", cities: ["Tiaret", "Frenda", "Sougueur", "Ain Deheb", "Ksar Chellala", "Mahdia", "Oued Lilli", "Rahouia", "Mechraa Sfa", "Hamadia", "Dahmouni", "Medroussa", "Ain Bouchekif", "Ain Kermes", "Sidi Hosni", "Meghila", "Guertoufa", "Djillali Ben Amar"] },
+  { id: 15, name: "Tizi Ouzou", cities: ["Tizi Ouzou", "Azazga", "Draa El Mizan", "Ain El Hammam", "Larbaa Nath Irathen", "Ouaguenoun", "Boghni", "Tigzirt", "Beni Douala", "Maatkas", "Mekla", "Bouzeguene", "Iferhounene", "Ouadhia", "Beni Yenni", "Iflissen", "Azeffoun", "Tirmitine", "Djemaa Saharidj", "Tadmait"] },
+  { id: 16, name: "Alger", cities: ["Bab Ezzouar", "Dar El Beida", "Hussein Dey", "Kouba", "El Harrach", "Birkhadem", "Bologhine", "Bab El Oued", "El Biar", "Hydra", "Cheraga", "Staoueli", "Zeralda", "Rouiba", "Reghaia", "Bordj El Bahri", "El Marsa", "Ain Benian", "Sidi Moussa", "Baraki", "Bir Mourad Rais", "Bouzareah", "Draria", "Dely Ibrahim", "Ben Aknoun", "El Mouradia", "Oued Smar", "Mohammadia", "Bachdjerrah", "Bourouba", "Les Eucalyptus", "Birtouta", "Tessala El Merdja", "Ouled Chebel", "Saoula", "Ain Taya", "Bordj El Kiffan", "El Magharia", "Belouizdad", "Casbah", "Oued Koriche", "Hammamet", "Rais Hamidou", "Djasr Kasentina", "El Achour", "Khraicia", "Douera", "Baba Hassen", "Souidania", "Mahelma", "Rahmania", "Ain Naadja", "Gu\xE9 de Constantine"] },
+  { id: 17, name: "Djelfa", cities: ["Djelfa", "Messaad", "Ain Oussera", "Hassi Bahbah", "Charef", "Moudjbara", "El Idrissia", "Birine", "Sed Rahal", "Faidh El Botma", "Dar Chioukh", "M'Liliha", "Had Sahary", "Ain Maabed", "Selmana", "Zaafrane", "Douis", "Ain El Ibel", "Beni Yagoub", "Guernini"] },
+  { id: 18, name: "Jijel", cities: ["Jijel", "El Milia", "Taher", "Chekfa", "Sidi Maarouf", "Ziama Mansouriah", "Texenna", "El Ancer", "Settara", "Djimla", "Kaous", "El Aouana", "Boudria", "Bordj T'Har", "Sidi Abdelaziz", "Emir Abdelkader", "Ouled Yahia Khedrouche"] },
+  { id: 19, name: "S\xE9tif", cities: ["S\xE9tif", "El Eulma", "Ain Oulmene", "Bougaa", "Ain Arnat", "Ain Azel", "Beni Ourtilane", "Guenzet", "Babor", "Ain El Kebira", "Bouandas", "Beni Aziz", "Salah Bey", "Amoucha", "Hammam Guergour", "Hammam Soukhna", "Djemila", "Ain Lahdjar", "Mezloug", "Ouled Sidi Ahmed"] },
+  { id: 20, name: "Sa\xEFda", cities: ["Sa\xEFda", "Ain El Hadjar", "Youb", "Hassasna", "Sidi Boubekeur", "Ouled Khaled", "Doui Thabet", "Moulay Larbi", "Ain Sekhouna", "Tircine", "Sidi Ahmed", "Ouled Brahim", "Ain El Hadjar Centre"] },
+  { id: 21, name: "Skikda", cities: ["Skikda", "Azzaba", "El Harrouch", "Tamalous", "Collo", "Ramdane Djamel", "Ain Kechra", "Oued Zhour", "Ben Azzouz", "Es Sebt", "Sidi Mezghiche", "Hammadi Krouma", "Filfila", "El Hadaiek", "Salah Bouchaour", "Kerkera", "Bekkouche Lakhdar", "Beni Bechir"] },
+  { id: 22, name: "Sidi Bel Abb\xE8s", cities: ["Sidi Bel Abb\xE8s", "Ben Badis", "Ain El Berd", "Sfissef", "Telagh", "Ras El Ma", "Sidi Lahcene", "Tessala", "Mostefa Ben Brahim", "Merine", "Sidi Ali Benyoub", "Lamtar", "Tenira", "Marhoum", "Hassi Zahana", "Sidi Hamadouche", "Ain Tindamine", "Makedra"] },
+  { id: 23, name: "Annaba", cities: ["Annaba", "El Bouni", "El Hadjar", "Berrahal", "Ain El Berda", "Seraidi", "Chetaibi", "Treat", "El Eulma", "Oued El Aneb", "Cheurfa", "El Cheurfa"] },
+  { id: 24, name: "Guelma", cities: ["Guelma", "Bouchegouf", "Oued Zenati", "H\xE9liopolis", "Ain Makhlouf", "Hammam Debagh", "Khezaras", "Ain Ben Beida", "Houari Boumediene", "Nechmaya", "Hammam N'Bail", "Djebala Khemissi", "Belkheir", "Tamlouka", "Medjez Amar", "Sellaoua Announa", "Ras El Agba", "Ben Djerrah"] },
+  { id: 25, name: "Constantine", cities: ["Constantine", "El Khroub", "Ain Smara", "Hamma Bouziane", "Didouche Mourad", "Zighoud Youcef", "Ain Abid", "Beni Hamidane", "Ibn Ziad", "Ouled Rahmoune", "Messaoud Boudjeriou", "Ain El Bey"] },
+  { id: 26, name: "M\xE9d\xE9a", cities: ["M\xE9d\xE9a", "Berrouaghia", "Ksar El Boukhari", "Tablat", "Beni Slimane", "Ain Boucif", "Chahbounia", "Ouamri", "Aissaouia", "Seghouane", "El Omaria", "Souagui", "Ouled Bouachra", "Cheniguel", "Draa Essamar", "Si Mahdjoub", "Meftaha", "Tizi Mahdi", "Boughezoul", "Aziz"] },
+  { id: 27, name: "Mostaganem", cities: ["Mostaganem", "Ain Nouissy", "Hassi Mam\xE8che", "Sidi Ali", "Ain Tedeles", "Achaacha", "Bouguirat", "Sirat", "Mesra", "Fornaka", "Mazagran", "Stidia", "Kheir Eddine", "Souaflia", "Mansourah", "Ouled Boughalem", "Hadjadj", "Tazgait", "Safsaf", "Oued El Kheir"] },
+  { id: 28, name: "M'sila", cities: ["M'Sila", "Bou Sa\xE2da", "Ain El Melh", "Sidi Aissa", "Hammam Dalaa", "Magra", "Khoubana", "Djebel Messaad", "Ouled Derradj", "Ben Srour", "Medjedel", "Berhoum", "Ain El Hadjel", "M'Tarfa", "Chellal", "Ouled Addi Guebala", "Maadid", "Tarmount", "Ouanougha", "Slim"] },
+  { id: 29, name: "Mascara", cities: ["Mascara", "Sig", "Tighennif", "Mohammadia", "Bouhanifia", "Ghriss", "Ain Fares", "Oggaz", "Ain Fekan", "El Bordj", "Hachem", "Ain Fras", "Oued Taria", "El Guettana", "Matemore", "Froha", "Tizi", "Ferraguig", "El Keurt", "Bou Hanifia El Hamamat"] },
+  { id: 30, name: "Ouargla", cities: ["Ouargla", "Hassi Messaoud", "Touggourt", "Taibet", "Temacine", "Rouissat", "N'Goussa", "El Hadjira", "Sidi Khouiled", "Ain Beida", "El Alia", "Nezla", "Megarine", "Balidat Ameur", "Benaceur", "Hassi Ben Abdallah"] },
+  { id: 31, name: "Oran", cities: ["Oran", "Bir El Djir", "Es Senia", "Ain Turk", "Arzew", "Bethioua", "Hassi Bounif", "El Kerma", "Gdyel", "Bousfer", "Mers El Kebir", "Ain El Bia", "Hassi Mefsoukh", "Sidi Chahmi", "Boutlelis", "Misserghin", "El Braya", "Hassi Ben Okba", "Ben Freha", "Oued Tlelat"] },
+  { id: 32, name: "El Bayadh", cities: ["El Bayadh", "Bougtob", "Brezina", "El Abiodh Sidi Cheikh", "Ain El Orak", "Rogassa", "Boualem", "Chellala", "Kef El Ahmar", "Stidia", "Krakda", "Ghassoul", "Tousmouline", "Stitten", "Boussemghoun"] },
+  { id: 33, name: "Illizi", cities: ["Illizi", "Djanet", "In Amenas", "Bordj Omar Driss", "Debdeb", "Tin Alkoum", "Afara", "Ihrir", "Fadnoun", "Zaouatallaz"] },
+  { id: 34, name: "Bordj Bou Arr\xE9ridj", cities: ["Bordj Bou Arr\xE9ridj", "Ras El Oued", "Bordj Zemoura", "Mansourah", "El Achir", "Medjana", "Djaafra", "Bordj Ghedir", "Ain Taghrout", "Hasnaoua", "Bir Kasdali", "El Hamadia", "Belimour", "Colla", "Tassameurt", "Ouled Brahem", "Teniet En Nasr", "Ksour"] },
+  { id: 35, name: "Boumerd\xE8s", cities: ["Boumerd\xE8s", "Dellys", "Bordj Mena\xEFel", "Khemis El Khechna", "Naciria", "Th\xE9nia", "Boudouaou", "Ouled Moussa", "Hammadi", "Corso", "Zemmouri", "Si Mustapha", "Tidjelabine", "Issers", "Afir", "Ben Choud", "Timezrit", "Chabet El Ameur", "Ouled Aissa", "Ammal"] },
+  { id: 36, name: "El Tarf", cities: ["El Tarf", "El Kala", "Besbes", "Ben M'Hidi", "Bouhadjar", "Drean", "Bouteldja", "Lac des Oiseaux", "Ain Assel", "Zerizer", "Chihani", "Asfour", "Raml Souk", "Chatt", "Ain Kerma", "Hammam Beni Salah", "Bougous", "El Aioun"] },
+  { id: 37, name: "Tindouf", cities: ["Tindouf", "Oum El Assel", "Ghar Djebilet"] },
+  { id: 38, name: "Tissemsilt", cities: ["Tissemsilt", "Theniet El Had", "Bordj Bou Naama", "Lardjem", "Khemisti", "Lazharia", "Beni Chaib", "Ammari", "Ouled Bessam", "Layoune", "Sidi Abed", "Sidi Boutouchent", "Boucaid", "Tamalaht", "Sidi Lantri", "Maasem", "Ouled Hriz"] },
+  { id: 39, name: "El Oued", cities: ["El Oued", "Bayadha", "Guemar", "Robbah", "Djamaa", "Magrane", "Still", "Kouinine", "Hassani Abdelkrim", "Oued El Alenda", "Debila", "Reguiba", "Hassi Khalifa", "Taleb Larbi", "Nakhla", "Trifaoui", "Hamraia", "Ben Guecha", "Ogla", "Mih Ouensa"] },
+  { id: 40, name: "Khenchela", cities: ["Khenchela", "Kais", "Ain Touila", "Babar", "Chechar", "El Hamma", "Bouhmama", "El Mahmal", "Tamza", "Ouled Rechache", "Ain Mimoun", "Mtoussa", "Djellal", "Remila", "Baghai", "Ensigha", "Taouzianat"] },
+  { id: 41, name: "Souk Ahras", cities: ["Souk Ahras", "Sedrata", "Taoura", "M'Daourouch", "Hanancha", "Ain Zana", "Oued Keberit", "Mechroha", "Bir Bouhouche", "Ouled Driss", "Merahna", "Khemissa", "Sidi Fredj", "Zaarouria", "Dr\xE9a", "Tiffech", "Ouillen", "Ain Soltane"] },
+  { id: 42, name: "Tipaza", cities: ["Tipaza", "Kolea", "Hadjout", "Cherchell", "Bou Isma\xEFl", "Fouka", "Ahmer El Ain", "Sidi Amar", "Gouraya", "Damous", "Nador", "Sidi Ghiles", "Attatba", "Ain Tagourait", "Chaiba", "Menaceur", "Larhat", "Messelmoun", "Bou Haroun", "Sidi Rached"] },
+  { id: 43, name: "Mila", cities: ["Mila", "Ferdjioua", "Chelghoum La\xEFd", "Grarem Gouga", "Oued Athmania", "Rouached", "Tassadane Haddada", "Ain Tine", "Teleghma", "Sidi Merouane", "Zeghaia", "Oued Endja", "Terrai Ba\xEFnen", "Tiberguent", "Bouhatem", "Ahmed Rachedi", "Benyahia Abderrahmane", "Derrahi Bousselah", "Amira Arr\xE8s", "Ain Beida Harriche"] },
+  { id: 44, name: "A\xEFn Defla", cities: ["A\xEFn Defla", "Miliana", "Khemis Miliana", "Djelida", "El Attaf", "Boumedfaa", "Hammam Righa", "El Abadia", "Rouina", "Ain Lechiakh", "Ain Torki", "Bir Ould Khelifa", "Tacheta Zougagha", "Arib", "Mekhatria", "Zeddine", "Bathia", "El Hassania", "Djendel", "Bourached"] },
+  { id: 45, name: "Na\xE2ma", cities: ["Na\xE2ma", "Mecheria", "Ain Sefra", "Tiout", "Sfissifa", "Moghrar", "Djenien Bourezg", "Asla", "Kasdir", "Mekmen Ben Amar", "Ain Ben Khelil", "El Biodh"] },
+  { id: 46, name: "A\xEFn T\xE9mouchent", cities: ["A\xEFn T\xE9mouchent", "El Malah", "El Amria", "Hammam Bou Hadjar", "Beni Saf", "Ain El Arbaa", "Aghlal", "Chentouf", "Ain Kihal", "Aoubellil", "Sidi Ben Adda", "Sidi Safi", "Terga", "Oulha\xE7a", "Oued Berk\xE8che", "Hassi El Ghella", "Ain Tolba", "Chaabat El Leham"] },
+  { id: 47, name: "Gharda\xEFa", cities: ["Gharda\xEFa", "Metlili", "El Meniaa", "Berriane", "Guerrara", "El Atteuf", "Daya Ben Dahoua", "Bounoura", "Mansourah", "Sebseb", "Zelfana", "Hassi El Gara", "Hassi Lefhal"] },
+  { id: 48, name: "Relizane", cities: ["Relizane", "Oued Rhiou", "Mazouna", "Zemmora", "Djidiouia", "Ain Tarek", "Yellel", "Sidi M'Hamed Ben Ali", "Ouarizane", "Mendes", "Oued Djemaa", "Bendaoud", "El Hamadna", "Had Echkala", "El Matmar", "Sidi Lazreg", "Sidi Khettab", "Ammi Moussa", "Dar Ben Abdellah", "Ramka"] },
+  { id: 49, name: "Timimoun", cities: ["Timimoun", "Charouine", "Aougrout", "Metarfa", "Ouled Said", "Talmine", "Deldoul", "Tinerkouk", "Kali"] },
+  { id: 50, name: "Bordj Badji Mokhtar", cities: ["Bordj Badji Mokhtar", "Timiaouine", "Tabelbala"] },
+  { id: 51, name: "Ouled Djellal", cities: ["Ouled Djellal", "Sidi Khaled", "Doucen", "Chaiba", "Ech Cha\xEFba", "Besbes", "Lioua", "Ras El Miad"] },
+  { id: 52, name: "B\xE9ni Abb\xE8s", cities: ["B\xE9ni Abb\xE8s", "El Ouata", "Igli", "Tamtert", "Kerzaz", "Ouled Khoudir", "Beni Ikhlef"] },
+  { id: 53, name: "In Salah", cities: ["In Salah", "In Ghar", "Foggaret Ezzoubia", "Ain Salah Centre", "Hassi El Khefif"] },
+  { id: 54, name: "In Guezzam", cities: ["In Guezzam", "Tin Zaouatine", "Assamaka"] },
+  { id: 55, name: "Touggourt", cities: ["Touggourt", "Temacine", "Megarine", "Blidet Amor", "Taibet", "Benaceur", "Nezla", "El Hadjira"] },
+  { id: 56, name: "Djanet", cities: ["Djanet", "Bordj El Haoues", "Tin Alkoum", "Afara"] },
+  { id: 57, name: "El M'Ghair", cities: ["El M'Ghair", "Djamaa", "Still", "Oum Touyour", "Sidi Khellil", "Tendla", "M'Rara", "Sidi Amrane"] },
+  { id: 58, name: "El Meniaa", cities: ["El Meniaa", "Hassi El Gara", "Hassi Lefhal", "Mansourah"] },
+  { id: 59, name: "Hassi Messaoud", cities: ["Hassi Messaoud", "Hassi Ben Abdallah", "El Borma", "Rhourd El Baguel"] },
+  { id: 60, name: "Hassi R'Mel", cities: ["Hassi R'Mel", "Oued Noumer", "Berriane Centre", "Zelfana Centre"] },
+  { id: 61, name: "Touat", cities: ["Touat", "Adrar Centre", "Tamest", "Fenoughil", "Sali", "Bouda", "In Zghmir", "Ouled Ahmed Timmi"] },
+  { id: 62, name: "Gourara", cities: ["Gourara", "Timimoun Centre", "Charouine Centre", "Aougrout Centre", "Deldoul Centre", "Talmine Centre", "Metarfa Centre"] },
+  { id: 63, name: "Tidikelt", cities: ["Tidikelt", "In Salah Centre", "Ain Salah", "In Ghar Centre", "Foggaret Centre"] },
+  { id: 64, name: "Saoura", cities: ["Saoura", "B\xE9char Centre", "Kenadsa Centre", "Beni Ounif Centre", "Abadla Centre", "Taghit Centre", "Igli Centre"] },
+  { id: 65, name: "Hoggar", cities: ["Hoggar", "Tamanrasset Centre", "Abalessa Centre", "Tazrouk Centre", "Ideles Centre", "In Amguel Centre", "Tit Centre"] },
+  { id: 66, name: "Tassili", cities: ["Tassili", "Djanet Centre", "Illizi Centre", "Bordj Omar Driss Centre", "In Amenas Centre", "Debdeb Centre"] },
+  { id: 67, name: "Cheliff Sud", cities: ["Cheliff Sud", "Chlef Centre", "Oued Fodda Centre", "Boukadir Centre", "El Karimia Centre", "Chettia Centre", "Sendjas Centre", "Oued Sly Centre"] },
+  { id: 68, name: "Aur\xE8s Est", cities: ["Aur\xE8s Est", "Batna Centre", "Arris Centre", "Menaa Centre", "Ichemoul Centre", "Theniet El Abed Centre", "Tkout Centre", "Bouzina Centre"] },
+  { id: 69, name: "Aur\xE8s Ouest", cities: ["Aur\xE8s Ouest", "Barika Centre", "N'Gaous Centre", "Ain Touta Centre", "Merouana Centre", "Seriana Centre", "Chemora Centre", "Bitam"] }
+];
+
+// src/lib/mcp/tools/list-wilayas.ts
 var list_wilayas_default = defineTool({
   name: "list_wilayas",
   title: "List wilayas",
@@ -31,7 +105,60 @@ var list_wilayas_default = defineTool({
 // src/lib/mcp/tools/list-agencies.ts
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.22.0";
 import { z } from "npm:zod@^4.4.3";
-import { allAgencies } from "npm:@/data/agencies";
+
+// src/data/agencies.ts
+var baseAgencyTypes = [
+  { type: "Alg\xE9rie Poste", nameTemplate: (c) => `Alg\xE9rie Poste \u2013 Agence Centrale ${c}` },
+  { type: "Alg\xE9rie T\xE9l\xE9com", nameTemplate: (c) => `Alg\xE9rie T\xE9l\xE9com \u2013 Agence Commerciale ${c}` },
+  { type: "Ooredoo", nameTemplate: (c) => `Ooredoo \u2013 Espace Service ${c}` },
+  { type: "Mobilis", nameTemplate: (c) => `Mobilis \u2013 Agence ${c}` },
+  { type: "Djezzy", nameTemplate: (c) => `Djezzy \u2013 Service Client ${c}` },
+  { type: "Public Hospital", nameTemplate: (c) => `H\xF4pital Public de ${c}` },
+  { type: "Public Clinic", nameTemplate: (c) => `Clinique Publique ${c}` },
+  { type: "Private Clinic", nameTemplate: (c) => `Clinique Priv\xE9e El Amel \u2013 ${c}` },
+  { type: "CPA Bank", nameTemplate: (c) => `CPA \u2013 Agence ${c}` },
+  { type: "BNA Bank", nameTemplate: (c) => `BNA \u2013 Agence ${c}` },
+  { type: "BEA Bank", nameTemplate: (c) => `BEA \u2013 Agence ${c}` },
+  { type: "BADR Bank", nameTemplate: (c) => `BADR \u2013 Agence ${c}` },
+  { type: "Insurance Office", nameTemplate: (c) => `SAA Assurances \u2013 ${c}` },
+  { type: "CNAS Office", nameTemplate: (c) => `CNAS \u2013 Antenne ${c}` },
+  { type: "CASNOS Office", nameTemplate: (c) => `CASNOS \u2013 Bureau ${c}` },
+  { type: "Municipality Service Center", nameTemplate: (c) => `APC ${c} \u2013 Service \xC9tat Civil` },
+  { type: "Water Utility Office", nameTemplate: (c) => `ADE \u2013 Agence ${c}` },
+  { type: "Electricity Office", nameTemplate: (c) => `Sonelgaz \u2013 Agence ${c}` },
+  { type: "Transport Office", nameTemplate: (c) => `Gare Routi\xE8re ${c} \u2013 Billetterie` },
+  { type: "Administrative Service Office", nameTemplate: (c) => `Da\xEFra de ${c} \u2013 Guichet` }
+];
+function generateAgenciesForCity(wilayaId, wilayaName, city, cityIndex) {
+  const agencies = [];
+  const count = baseAgencyTypes.length;
+  for (let i = 0; i < count; i++) {
+    const tpl = baseAgencyTypes[i];
+    const id = `${wilayaId}-${cityIndex}-${i + 1}`;
+    const queueStart = 100 + Math.floor(Math.random() * 50);
+    const queueLen = 3 + Math.floor(Math.random() * 10);
+    const queueNumbers = [];
+    for (let j = 1; j <= queueLen; j++) queueNumbers.push(queueStart + j);
+    agencies.push({
+      id,
+      name: tpl.nameTemplate(city),
+      type: tpl.type,
+      address: `${city}, ${wilayaName}`,
+      cityName: city,
+      wilayaId,
+      wilayaName,
+      currentNumber: queueStart,
+      queueNumbers,
+      status: "open"
+    });
+  }
+  return agencies;
+}
+var allAgencies = wilayas.flatMap(
+  (w) => w.cities.flatMap((city, idx) => generateAgenciesForCity(w.id, w.name, city, idx))
+);
+
+// src/lib/mcp/tools/list-agencies.ts
 var list_agencies_default = defineTool2({
   name: "list_agencies",
   title: "List agencies",
@@ -67,7 +194,6 @@ var list_agencies_default = defineTool2({
 // src/lib/mcp/tools/get-agency-queue.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.22.0";
 import { z as z2 } from "npm:zod@^4.4.3";
-import { allAgencies as allAgencies2 } from "npm:@/data/agencies";
 var get_agency_queue_default = defineTool3({
   name: "get_agency_queue",
   title: "Get agency queue status",
@@ -77,7 +203,7 @@ var get_agency_queue_default = defineTool3({
   },
   annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
   handler: ({ agencyId }) => {
-    const a = allAgencies2.find((x) => x.id === agencyId);
+    const a = allAgencies.find((x) => x.id === agencyId);
     if (!a) {
       return {
         content: [{ type: "text", text: `Agency not found: ${agencyId}` }],
