@@ -15,7 +15,9 @@ export default function AgencyQueue() {
   const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId));
   const takeTicket = useQueueStore((s) => s.takeTicket);
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
+  const authReady = useUserAuthStore((s) => s.ready);
 
+  if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=/agency/${agencyId}`} replace />;
 
   if (!agency) return <p className="p-8 text-center text-muted-foreground">Agency not found</p>;

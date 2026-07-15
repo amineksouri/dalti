@@ -14,8 +14,10 @@ export default function AgencyList() {
   const wilayaId = Number(params.get("wilaya"));
   const cityName = params.get("city") || "";
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
+  const authReady = useUserAuthStore((s) => s.ready);
   const allAgencies = useQueueStore((s) => s.agencies);
   const agencies = useMemo(() => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName), [allAgencies, wilayaId, cityName]);
+  if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=${encodeURIComponent(`/agencies?wilaya=${wilayaId}&city=${cityName}`)}`} replace />;
 
   return (

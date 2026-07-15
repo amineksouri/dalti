@@ -13,6 +13,8 @@ export default function Index() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
+  const authReady = useUserAuthStore((s) => s.ready);
+  if (!authReady) return null;
   if (!currentUserId) return <Navigate to="/login?next=/" replace />;
   const [selectedWilaya, setSelectedWilaya] = useState<string>("");
   const [selectedCity, setSelectedCity] = useState<string>("");

@@ -20,9 +20,11 @@ function SourceBadge({ source }: { source: Ticket["source"] }) {
 export default function MyTicket() {
   const { t } = useTranslation();
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
+  const authReady = useUserAuthStore((s) => s.ready);
   const allAgencies = useQueueStore((s) => s.agencies);
   const allTickets = useQueueStore((s) => s.tickets);
 
+  if (!authReady) return null;
   if (!currentUserId) return <Navigate to="/login?next=/my-ticket" replace />;
 
   const tickets = allTickets
