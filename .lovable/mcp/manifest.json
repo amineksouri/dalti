@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "sdk_version": "0.22.0",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://jrnlkpuoyamkqkajwxri.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "dalti-mcp",
+      "version": "0.1.0",
+      "title": "DALTI Queue Platform"
+    },
+    "tools": [
+      {
+        "name": "list_wilayas",
+        "title": "List wilayas",
+        "description": "List all 69 Algerian wilayas (provinces) known to DALTI, with their id, name, and the cities/communes they contain.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_agencies",
+        "title": "List agencies",
+        "description": "List DALTI agencies, optionally filtered by wilaya name, city name, and/or agency type (e.g. 'Algérie Poste', 'CPA Bank'). Returns the first 50 matches with live queue info.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "wilaya": {
+              "description": "Wilaya (province) name filter, case-insensitive substring.",
+              "type": "string"
+            },
+            "city": {
+              "description": "City / commune name filter, case-insensitive substring.",
+              "type": "string"
+            },
+            "type": {
+              "description": "Agency type filter, case-insensitive substring.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_agency_queue",
+        "title": "Get agency queue status",
+        "description": "Return live queue status for a specific DALTI agency: current number being served, number of people waiting, and estimated wait in minutes (3 min per ticket).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "agencyId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Agency id from list_agencies."
+            }
+          },
+          "required": [
+            "agencyId"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
