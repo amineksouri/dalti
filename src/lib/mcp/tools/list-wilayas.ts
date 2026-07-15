@@ -1,5 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
-import { wilayas } from "@/data/wilayas";
+import { wilayas } from "../../data/wilayas";
 
 export default defineTool({
   name: "list_wilayas",

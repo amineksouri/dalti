@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { allAgencies } from "@/data/agencies";
+import { allAgencies } from "../../data/agencies";
 
 export default defineTool({
   name: "get_agency_queue",
