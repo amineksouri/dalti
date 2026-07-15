@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { allAgencies, type Agency } from "@/data/agencies";
+import { supabase } from "@/integrations/supabase/client";
 
 export type TicketSource = "online" | "physical";
 
@@ -22,7 +23,7 @@ interface QueueStore {
   tickets: Ticket[];
   dashboardAgencyId: string | null;
 
-  takeTicket: (agencyId: string, opts: { userId: string | null; source: TicketSource }) => Ticket | null;
+  takeTicket: (agencyId: string, opts: { userId: string | null; source: TicketSource }) => Promise<Ticket | null>;
   nextClient: (agencyId: string) => void;
   skipTicket: (agencyId: string) => void;
   recallTicket: (agencyId: string) => void;
@@ -34,7 +35,7 @@ interface QueueStore {
 
 // Seed mock tickets for the queue numbers already present on each agency,
 // randomly assigning a source (online / physical) so the dashboard reflects
-// realistic mixed traffic for the prototype.
+// realistic mixed traffic for the prototype. These stay local — never persisted.
 function seedTickets(agencies: Agency[]): Ticket[] {
   const seeded: Ticket[] = [];
   for (const a of agencies) {
@@ -57,6 +58,36 @@ function seedTickets(agencies: Agency[]): Ticket[] {
   return seeded;
 }
 
+type RemoteRow = {
+  id: string;
+  user_id: string | null;
+  ticket_number: number;
+  agency_id: string;
+  agency_name: string;
+  wilaya: string;
+  city: string;
+  service_type: string;
+  status: string;
+  source: string;
+  created_at: string;
+};
+
+function toTicket(row: RemoteRow): Ticket {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    ticketNumber: row.ticket_number,
+    agencyId: row.agency_id,
+    agencyName: row.agency_name,
+    wilaya: row.wilaya,
+    city: row.city,
+    serviceType: row.service_type,
+    status: (row.status as Ticket["status"]) ?? "waiting",
+    source: (row.source as TicketSource) ?? "online",
+    createdAt: row.created_at,
+  };
+}
+
 export const useQueueStore = create<QueueStore>((set, get) => ({
   agencies: [...allAgencies],
   tickets: seedTickets(allAgencies),
@@ -64,7 +95,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
 
   getAgency: (id) => get().agencies.find((a) => a.id === id),
 
-  takeTicket: (agencyId, { userId, source }) => {
+  takeTicket: async (agencyId, { userId, source }) => {
     const agencyBefore = get().agencies.find((a) => a.id === agencyId);
     if (!agencyBefore) return null;
     const maxNum =
@@ -73,26 +104,42 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
         : agencyBefore.currentNumber;
     const newNum = maxNum + 1;
 
-    const ticket: Ticket = {
-      id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      userId,
-      ticketNumber: newNum,
-      agencyId,
-      agencyName: agencyBefore.name,
-      wilaya: agencyBefore.wilayaName,
-      city: agencyBefore.cityName,
-      serviceType: agencyBefore.type,
-      status: "waiting",
-      source,
-      createdAt: new Date().toISOString(),
-    };
-
+    // Update local queueNumbers immediately so the client sees position/wait.
     set((state) => ({
       agencies: state.agencies.map((a) =>
         a.id === agencyId ? { ...a, queueNumbers: [...a.queueNumbers, newNum] } : a
       ),
-      tickets: [...state.tickets, ticket],
     }));
+
+    // Persist to the shared backend. Realtime will echo the row into
+    // `tickets` for every open client / dashboard.
+    const { data, error } = await supabase
+      .from("tickets")
+      .insert({
+        user_id: userId,
+        ticket_number: newNum,
+        agency_id: agencyId,
+        agency_name: agencyBefore.name,
+        wilaya: agencyBefore.wilayaName,
+        city: agencyBefore.cityName,
+        service_type: agencyBefore.type,
+        status: "waiting",
+        source, // client always passes "online"
+      })
+      .select()
+      .single();
+
+    if (error || !data) {
+      console.error("takeTicket insert failed", error);
+      return null;
+    }
+    const ticket = toTicket(data as RemoteRow);
+    // Optimistic local insert (dedup by id if realtime beat us).
+    set((state) =>
+      state.tickets.find((t) => t.id === ticket.id)
+        ? state
+        : { ...state, tickets: [...state.tickets, ticket] }
+    );
     return ticket;
   },
 
@@ -143,3 +190,62 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
   loginDashboard: (agencyId) => set({ dashboardAgencyId: agencyId }),
   logoutDashboard: () => set({ dashboardAgencyId: null }),
 }));
+
+// -------- Realtime sync with the backend --------
+// One-shot bootstrap so every mounted client (agency dashboard or user app)
+// sees the same tickets and stays in sync live.
+let syncStarted = false;
+function upsertTicket(row: RemoteRow) {
+  const incoming = toTicket(row);
+  useQueueStore.setState((s) => {
+    const idx = s.tickets.findIndex((t) => t.id === incoming.id);
+    if (idx === -1) return { tickets: [...s.tickets, incoming] };
+    const copy = s.tickets.slice();
+    copy[idx] = incoming;
+    return { tickets: copy };
+  });
+  // Also reflect the ticket in the agency's local queueNumbers so dashboards
+  // opened on another device show correct wait metrics.
+  useQueueStore.setState((s) => ({
+    agencies: s.agencies.map((a) => {
+      if (a.id !== incoming.agencyId) return a;
+      if (a.queueNumbers.includes(incoming.ticketNumber)) return a;
+      if (incoming.status !== "waiting") return a;
+      return { ...a, queueNumbers: [...a.queueNumbers, incoming.ticketNumber] };
+    }),
+  }));
+}
+
+export function startTicketSync() {
+  if (syncStarted) return;
+  syncStarted = true;
+  supabase
+    .from("tickets")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .then(({ data }) => {
+      if (!data) return;
+      for (const row of data as RemoteRow[]) upsertTicket(row);
+    });
+
+  supabase
+    .channel("public:tickets")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "tickets" },
+      (payload) => {
+        if (payload.eventType === "DELETE") {
+          const oldRow = payload.old as { id?: string };
+          if (!oldRow?.id) return;
+          useQueueStore.setState((s) => ({
+            tickets: s.tickets.filter((t) => t.id !== oldRow.id),
+          }));
+          return;
+        }
+        upsertTicket(payload.new as RemoteRow);
+      }
+    )
+    .subscribe();
+}
+
+startTicketSync();
