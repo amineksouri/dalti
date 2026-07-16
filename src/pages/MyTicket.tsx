@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useQueueStore, type Ticket } from "@/store/queueStore";
+import { useQueueStore, currentBusinessDayStart, type Ticket } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
