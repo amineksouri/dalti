@@ -32,6 +32,7 @@ const App = () => (
           <main className="flex-1 flex flex-col">
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/search" element={<Search />} />
               <Route path="/agencies" element={<AgencyList />} />
               <Route path="/agency/:agencyId" element={<AgencyQueue />} />
               <Route path="/my-ticket" element={<MyTicket />} />
