@@ -5,9 +5,8 @@ import { wilayas } from "@/data/wilayas";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search as SearchIcon, MapPin, Building2, LogIn, ArrowRight, Ticket, Clock, ShieldCheck } from "lucide-react";
+import { Search as SearchIcon, MapPin, Building2, LogIn, ArrowRight } from "lucide-react";
 import { useUserAuthStore } from "@/store/userAuthStore";
-import logo from "@/assets/dalti-logo.png";
 
 export default function Search() {
   const { t } = useTranslation();
