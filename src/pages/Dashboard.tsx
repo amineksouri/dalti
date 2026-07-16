@@ -114,18 +114,37 @@ export default function Dashboard() {
                   <p className="text-[11px] uppercase tracking-widest opacity-70 font-semibold flex items-center gap-2">
                     <Activity className="h-3.5 w-3.5" /> Now serving
                   </p>
-                  <div className="mt-3 flex items-baseline gap-4">
+                  <div className="mt-3 flex items-baseline gap-4 flex-wrap">
                     <span className="text-7xl sm:text-8xl font-black tabular-nums leading-none">
                       {String(agency.currentNumber).padStart(3, "0")}
                     </span>
                     {currentTicket && (
-                      <Badge variant="outline" className="border-white/20 bg-white/10 text-primary-foreground gap-1">
-                        {currentTicket.source === "online" ? <Globe className="h-3 w-3" /> : <Monitor className="h-3 w-3" />}
-                        {currentTicket.source === "online" ? "Online" : "Physical"}
-                      </Badge>
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant="outline" className="border-white/20 bg-white/10 text-primary-foreground gap-1">
+                          {currentTicket.source === "online" ? <Globe className="h-3 w-3" /> : <Monitor className="h-3 w-3" />}
+                          {currentTicket.source === "online" ? "Online" : "Physical"}
+                        </Badge>
+                        <Badge variant="outline" className="border-white/20 bg-white/10 text-primary-foreground gap-1">
+                          <DoorOpen className="h-3 w-3" />
+                          Counter {((currentTicket.ticketNumber - 1) % 4) + 1}
+                        </Badge>
+                      </div>
                     )}
                   </div>
-                  <p className="mt-3 text-sm opacity-70">{waiting} clients waiting · {t("recallTicket")} available</p>
+                  {currentTicket ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm opacity-80">
+                      <span className="inline-flex items-center gap-1.5">
+                        {currentTicket.source === "online" ? <Globe className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
+                        Source: <span className="font-semibold">{currentTicket.source === "online" ? "Online" : "Physical"}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <DoorOpen className="h-3.5 w-3.5" />
+                        Counter: <span className="font-semibold">Counter {((currentTicket.ticketNumber - 1) % 4) + 1}</span>
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm opacity-70">{waiting} clients waiting · {t("recallTicket")} available</p>
+                  )}
                 </div>
                 <div className="hidden sm:flex flex-col items-end gap-2">
                   <div className={`h-3 w-3 rounded-full ${isPaused ? "bg-warning" : "bg-success animate-pulse-ring"}`} />
