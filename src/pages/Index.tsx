@@ -1,39 +1,45 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { wilayas } from "@/data/wilayas";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, MapPin, Building2, LogIn, ArrowRight, Ticket, Clock, ShieldCheck } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { LogIn, Ticket, Clock, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import logo from "@/assets/dalti-logo.png";
 
 export default function Index() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get("next") || "/search";
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
-  const [selectedWilaya, setSelectedWilaya] = useState<string>("");
-  const [selectedCity, setSelectedCity] = useState<string>("");
+  const login = useUserAuthStore((s) => s.login);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const wilaya = wilayas.find((w) => w.id.toString() === selectedWilaya);
-  const cities = wilaya?.cities ?? [];
+  if (authReady && currentUserId) return <Navigate to={next} replace />;
 
-  const handleSearch = () => {
-    if (selectedWilaya && selectedCity) {
-      navigate(`/agencies?wilaya=${selectedWilaya}&city=${encodeURIComponent(selectedCity)}`);
+  const handleLogin = async () => {
+    setBusy(true);
+    const r = await login(email, password);
+    setBusy(false);
+    if (r.ok) {
+      toast.success(t("welcomeBack") || "Welcome back");
+      navigate(next, { replace: true });
+    } else {
+      toast.error((r as { ok: false; error: string }).error);
     }
   };
-
-  if (!authReady) return null;
-  if (!currentUserId) return <Navigate to="/login?next=/" replace />;
 
   return (
     <div className="relative min-h-[calc(100vh-4rem)] bg-mesh overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:py-20 grid lg:grid-cols-5 gap-10 items-center">
-        {/* Left: pitch */}
+        {/* Hero */}
         <div className="lg:col-span-3 animate-fade-in">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
@@ -63,56 +69,55 @@ export default function Index() {
           </div>
         </div>
 
-        {/* Right: search card */}
+        {/* Login form */}
         <div className="lg:col-span-2 animate-scale-in">
           <Card className="shadow-elevated border-border/60">
             <CardContent className="p-6 space-y-5">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">Find an agency</p>
-                <h2 className="mt-1 text-xl font-bold tracking-tight">Where are you today?</h2>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">Welcome back</p>
+                <h2 className="mt-1 text-xl font-bold tracking-tight">{t("login")}</h2>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold flex items-center gap-2 text-foreground">
-                  <MapPin className="h-3.5 w-3.5 text-primary" />{t("selectWilaya")}
-                </label>
-                <Select value={selectedWilaya} onValueChange={(v) => { setSelectedWilaya(v); setSelectedCity(""); }}>
-                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder={t("selectWilaya")} /></SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    {wilayas.map((w) => (
-                      <SelectItem key={w.id} value={w.id.toString()}>
-                        {w.id.toString().padStart(2, "0")} – {w.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <label className="text-xs font-semibold text-foreground">{t("email") || "Email"}</label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="h-11 rounded-xl"
+                  onKeyDown={(e) => { if (e.key === "Enter" && email && password) handleLogin(); }}
+                />
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold flex items-center gap-2 text-foreground">
-                  <Building2 className="h-3.5 w-3.5 text-primary" />{t("selectCity")}
-                </label>
-                <Select value={selectedCity} onValueChange={setSelectedCity} disabled={!selectedWilaya}>
-                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder={t("selectCity")} /></SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    {cities.map((c) => (<SelectItem key={c} value={c}>{c}</SelectItem>))}
-                  </SelectContent>
-                </Select>
+                <label className="text-xs font-semibold text-foreground">{t("password") || "Password"}</label>
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-11 rounded-xl"
+                  onKeyDown={(e) => { if (e.key === "Enter" && email && password) handleLogin(); }}
+                />
               </div>
 
-              <Button onClick={handleSearch} disabled={!selectedWilaya || !selectedCity} className="w-full h-12" size="lg">
-                <Search className="h-4 w-4" />{t("search")}
-                <ArrowRight className="h-4 w-4 ml-auto" />
+              <Button onClick={handleLogin} disabled={busy || !email || !password} className="w-full h-12" size="lg">
+                <LogIn className="h-4 w-4 mr-2" />
+                {t("login")}
               </Button>
+
+              <p className="text-sm text-center text-muted-foreground">
+                {t("noAccount") || "No account?"}{" "}
+                <Link to={`/signup?next=${encodeURIComponent(next)}`} className="text-primary font-medium hover:underline">
+                  {t("signup") || "Sign up"}
+                </Link>
+              </p>
 
               <div className="pt-3 border-t border-dashed border-border flex items-center justify-between text-xs text-muted-foreground">
                 <span>Are you an agency operator?</span>
-                <button
-                  onClick={() => navigate("/dashboard/login")}
-                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                >
+                <Link to="/dashboard/login" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
                   <LogIn className="h-3 w-3" /> {t("agencyLogin") || "Agency Login"}
-                </button>
+                </Link>
               </div>
             </CardContent>
           </Card>
