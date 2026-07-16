@@ -240,6 +240,16 @@ const resources = {
       queuePosition: "Position",
       skipped: "Skipped",
       served: "Served",
+      heroBadge: "Smart Queue Management · Algeria",
+      heroTitle1: "Skip the wait.",
+      heroTitle2: "Book your spot.",
+      heroSubtitle: "Reserve tickets at banks, post offices, telecom agencies and hospitals across all 58 wilayas — live, from your phone.",
+      featInstant: "Instant tickets",
+      featLive: "Live wait times",
+      featNoSignup: "No signup at agency",
+      findAgency: "Find an agency",
+      whereToday: "Where are you today?",
+      agencyOperator: "Are you an agency operator?",
     },
   },
 };
@@ -249,7 +259,10 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
+    lng: "fr",
     fallbackLng: "fr",
+    supportedLngs: ["fr", "ar", "en"],
+    detection: { order: ["localStorage"], caches: ["localStorage"] },
     interpolation: { escapeValue: false },
   });
 
