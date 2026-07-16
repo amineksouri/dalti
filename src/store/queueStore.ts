@@ -144,40 +144,89 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
   },
 
   nextClient: (agencyId) => {
-    set((state) => {
-      const agency = state.agencies.find((a) => a.id === agencyId);
-      if (!agency || agency.queueNumbers.length === 0) return state;
-      const [calledNumber, ...rest] = agency.queueNumbers;
-      const newCurrent = calledNumber;
-      const agencies = state.agencies.map((a) =>
+    const state = get();
+    const agency = state.agencies.find((a) => a.id === agencyId);
+    if (!agency || agency.queueNumbers.length === 0) return;
+    const [calledNumber, ...rest] = agency.queueNumbers;
+    const newCurrent = calledNumber;
+
+    const previouslyCalled = state.tickets.find(
+      (t) => t.agencyId === agencyId && t.status === "called"
+    );
+    const nowCalled = state.tickets.find(
+      (t) => t.agencyId === agencyId && t.ticketNumber === newCurrent
+    );
+
+    set((s) => ({
+      agencies: s.agencies.map((a) =>
         a.id === agencyId ? { ...a, currentNumber: newCurrent, queueNumbers: rest } : a
-      );
-      const tickets = state.tickets.map((t) => {
+      ),
+      tickets: s.tickets.map((t) => {
         if (t.agencyId !== agencyId) return t;
         if (t.ticketNumber === newCurrent) return { ...t, status: "called" as const };
         if (t.status === "called") return { ...t, status: "served" as const };
         return t;
-      });
-      return { ...state, agencies, tickets };
-    });
+      }),
+    }));
+
+    // Persist so client apps subscribed via realtime see the new status.
+    if (previouslyCalled && !previouslyCalled.id.startsWith("seed-")) {
+      supabase.from("tickets").update({ status: "served" }).eq("id", previouslyCalled.id).then(() => {});
+    }
+    if (nowCalled && !nowCalled.id.startsWith("seed-")) {
+      supabase.from("tickets").update({ status: "called" }).eq("id", nowCalled.id).then(() => {});
+    }
   },
 
   skipTicket: (agencyId) => {
-    set((state) => {
-      const agency = state.agencies.find((a) => a.id === agencyId);
-      if (!agency || agency.queueNumbers.length === 0) return state;
-      const [skipped, ...rest] = agency.queueNumbers;
-      const agencies = state.agencies.map((a) =>
+    const state = get();
+    const agency = state.agencies.find((a) => a.id === agencyId);
+    if (!agency || agency.queueNumbers.length === 0) return;
+    const [skipped, ...rest] = agency.queueNumbers;
+    const skippedTicket = state.tickets.find(
+      (t) => t.agencyId === agencyId && t.ticketNumber === skipped
+    );
+
+    set((s) => ({
+      agencies: s.agencies.map((a) =>
         a.id === agencyId ? { ...a, queueNumbers: [...rest, skipped] } : a
-      );
-      const tickets = state.tickets.map((t) =>
-        t.agencyId === agencyId && t.ticketNumber === skipped ? { ...t, status: "skipped" as const } : t
-      );
-      return { ...state, agencies, tickets };
-    });
+      ),
+      tickets: s.tickets.map((t) =>
+        t.agencyId === agencyId && t.ticketNumber === skipped
+          ? { ...t, status: "skipped" as const }
+          : t
+      ),
+    }));
+
+    if (skippedTicket && !skippedTicket.id.startsWith("seed-")) {
+      supabase.from("tickets").update({ status: "skipped" }).eq("id", skippedTicket.id).then(() => {});
+    }
   },
 
-  recallTicket: () => set((state) => ({ ...state })),
+  recallTicket: (agencyId) => {
+    const state = get();
+    const agency = state.agencies.find((a) => a.id === agencyId);
+    if (!agency) return;
+    const skipped = [...state.tickets]
+      .filter((t) => t.agencyId === agencyId && t.status === "skipped")
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0];
+    if (!skipped) return;
+
+    set((s) => ({
+      agencies: s.agencies.map((a) => {
+        if (a.id !== agencyId) return a;
+        const filtered = a.queueNumbers.filter((n) => n !== skipped.ticketNumber);
+        return { ...a, queueNumbers: [skipped.ticketNumber, ...filtered] };
+      }),
+      tickets: s.tickets.map((t) =>
+        t.id === skipped.id ? { ...t, status: "waiting" as const } : t
+      ),
+    }));
+
+    if (!skipped.id.startsWith("seed-")) {
+      supabase.from("tickets").update({ status: "waiting" }).eq("id", skipped.id).then(() => {});
+    }
+  },
 
   togglePause: (agencyId) => {
     set((state) => ({
@@ -190,6 +239,48 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
   loginDashboard: (agencyId) => set({ dashboardAgencyId: agencyId }),
   logoutDashboard: () => set({ dashboardAgencyId: null }),
 }));
+
+// -------- Business-day boundary (queues reset at 19:00 local time) --------
+export const BUSINESS_DAY_END_HOUR = 19;
+
+export function currentBusinessDayStart(now: Date = new Date()): Date {
+  const start = new Date(now);
+  start.setHours(BUSINESS_DAY_END_HOUR, 0, 0, 0);
+  if (now.getTime() < start.getTime()) {
+    start.setDate(start.getDate() - 1);
+  }
+  return start;
+}
+
+function resetLocalQueues() {
+  const cutoff = currentBusinessDayStart().getTime();
+  useQueueStore.setState((s) => ({
+    agencies: s.agencies.map((a) => ({ ...a, currentNumber: 0, queueNumbers: [] })),
+    tickets: s.tickets.filter((t) => new Date(t.createdAt).getTime() >= cutoff),
+  }));
+}
+
+async function archivePreviousBusinessDayTickets() {
+  const cutoff = currentBusinessDayStart().toISOString();
+  await supabase
+    .from("tickets")
+    .update({ status: "served" })
+    .lt("created_at", cutoff)
+    .in("status", ["waiting", "called", "skipped"]);
+}
+
+let lastBusinessDayStart = currentBusinessDayStart().getTime();
+function checkDailyReset() {
+  const nowStart = currentBusinessDayStart().getTime();
+  if (nowStart !== lastBusinessDayStart) {
+    lastBusinessDayStart = nowStart;
+    archivePreviousBusinessDayTickets().catch(() => {});
+    resetLocalQueues();
+  }
+}
+if (typeof window !== "undefined") {
+  setInterval(checkDailyReset, 30_000);
+}
 
 // -------- Realtime sync with the backend --------
 // One-shot bootstrap so every mounted client (agency dashboard or user app)
@@ -204,14 +295,24 @@ function upsertTicket(row: RemoteRow) {
     copy[idx] = incoming;
     return { tickets: copy };
   });
-  // Also reflect the ticket in the agency's local queueNumbers so dashboards
-  // opened on another device show correct wait metrics.
+  // Keep the agency's local queueNumbers / currentNumber in sync so dashboards
+  // opened on another device reflect the same state.
   useQueueStore.setState((s) => ({
     agencies: s.agencies.map((a) => {
       if (a.id !== incoming.agencyId) return a;
-      if (a.queueNumbers.includes(incoming.ticketNumber)) return a;
-      if (incoming.status !== "waiting") return a;
-      return { ...a, queueNumbers: [...a.queueNumbers, incoming.ticketNumber] };
+      let queueNumbers = a.queueNumbers;
+      let currentNumber = a.currentNumber;
+      if (incoming.status === "waiting") {
+        if (!queueNumbers.includes(incoming.ticketNumber)) {
+          queueNumbers = [...queueNumbers, incoming.ticketNumber];
+        }
+      } else {
+        queueNumbers = queueNumbers.filter((n) => n !== incoming.ticketNumber);
+      }
+      if (incoming.status === "called") {
+        currentNumber = incoming.ticketNumber;
+      }
+      return { ...a, queueNumbers, currentNumber };
     }),
   }));
 }
@@ -219,14 +320,17 @@ function upsertTicket(row: RemoteRow) {
 export function startTicketSync() {
   if (syncStarted) return;
   syncStarted = true;
+  const cutoff = currentBusinessDayStart().toISOString();
   supabase
     .from("tickets")
     .select("*")
+    .gte("created_at", cutoff)
     .order("created_at", { ascending: true })
     .then(({ data }) => {
       if (!data) return;
       for (const row of data as RemoteRow[]) upsertTicket(row);
     });
+
 
   supabase
     .channel("public:tickets")
