@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Link, Navigate } from "react-router-dom";
 import {
   Hash, Users, Clock, ArrowRight, SkipForward, Volume2, Pause, Play,
-  LogOut, Globe, Monitor, Mail, Activity, CheckCircle2, Building2, MapPin, Sparkles,
+  LogOut, Globe, Monitor, Mail, Activity, CheckCircle2, Building2, MapPin, Sparkles, DoorOpen,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { emailForAgency, UNIVERSAL_PASSWORD } from "@/data/agencyAccounts";
