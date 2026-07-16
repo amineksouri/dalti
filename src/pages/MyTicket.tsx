@@ -35,18 +35,24 @@ export default function MyTicket() {
   if (tickets.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-16 text-center">
-        <TicketIcon className="h-12 w-12 text-muted-foreground mb-4" />
-        <p className="text-muted-foreground mb-4">{t("noTicket")}</p>
-        <Button asChild><Link to="/">{t("backToHome")}</Link></Button>
+        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
+          <TicketIcon className="h-8 w-8 text-primary" />
+        </div>
+        <h2 className="text-lg font-semibold mb-1">{t("noTicket")}</h2>
+        <p className="text-sm text-muted-foreground mb-6 max-w-sm">Book your first ticket to skip the queue.</p>
+        <Button asChild size="lg"><Link to="/">{t("backToHome")}</Link></Button>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <h1 className="text-xl font-bold mb-4">{t("myTickets") || "My Tickets"}</h1>
+    <div className="mx-auto max-w-2xl px-4 py-8 animate-fade-in">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight">{t("myTickets") || "My Tickets"}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{tickets.length} active {tickets.length === 1 ? "ticket" : "tickets"} today</p>
+      </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {tickets.map((tk) => {
           const agency = allAgencies.find((a) => a.id === tk.agencyId);
           const peopleAhead = agency
@@ -57,46 +63,55 @@ export default function MyTicket() {
             : 0;
           const isCurrent = agency?.currentNumber === tk.ticketNumber;
           return (
-            <Card key={tk.id} className="overflow-hidden">
-              <div className="bg-primary/10 px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xl font-black">
-                    {tk.ticketNumber}
-                  </div>
+            <Card key={tk.id} className="overflow-hidden hover-lift">
+              {/* Boarding-pass header */}
+              <div className="relative bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] text-primary-foreground px-5 py-4">
+                <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">{tk.agencyName}</p>
-                    <p className="text-xs text-muted-foreground">{tk.serviceType}</p>
+                    <p className="text-[10px] uppercase tracking-widest opacity-80">Ticket</p>
+                    <p className="text-4xl font-black leading-none mt-1 tabular-nums">#{tk.ticketNumber}</p>
+                  </div>
+                  <div className="text-right min-w-0">
+                    <p className="text-sm font-semibold truncate max-w-[180px]">{tk.agencyName}</p>
+                    <p className="text-xs opacity-80 truncate">{tk.serviceType}</p>
                   </div>
                 </div>
-                <SourceBadge source={tk.source} />
+                {/* perforation */}
+                <div className="absolute -bottom-2 left-0 right-0 flex justify-between px-2">
+                  <span className="h-4 w-4 rounded-full bg-background" />
+                  <span className="h-4 w-4 rounded-full bg-background" />
+                </div>
               </div>
-              <CardContent className="p-4 space-y-2 text-sm">
+              <CardContent className="p-5 pt-6 space-y-3 text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <MapPin className="h-3.5 w-3.5" />
+                  <MapPin className="h-4 w-4 text-primary/70" />
                   <span>{tk.city}, {tk.wilaya}</span>
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Building2 className="h-3.5 w-3.5" />
+                  <Building2 className="h-4 w-4 text-primary/70" />
                   <span>{tk.serviceType}</span>
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span>{new Date(tk.createdAt).toLocaleString()}</span>
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-primary/70" />
+                    <span>{new Date(tk.createdAt).toLocaleString()}</span>
+                  </div>
+                  <SourceBadge source={tk.source} />
                 </div>
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t">
+                <div className="grid grid-cols-3 gap-2 pt-4 mt-2 border-t border-dashed border-border">
                   <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground">{t("queuePosition") || "Position"}</p>
-                    <p className="font-bold">{queuePosition || "—"}</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("queuePosition") || "Position"}</p>
+                    <p className="font-bold text-lg tabular-nums mt-0.5">{queuePosition || "—"}</p>
+                  </div>
+                  <div className="text-center border-x border-dashed border-border">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("peopleAhead")}</p>
+                    <p className="font-bold text-lg tabular-nums mt-0.5">{peopleAhead}</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground">{t("peopleAhead")}</p>
-                    <p className="font-bold">{peopleAhead}</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground">{t("status")}</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("status")}</p>
                     <Badge
-                      variant={isCurrent || tk.status === "called" ? "default" : "secondary"}
-                      className="text-[10px]"
+                      variant={isCurrent || tk.status === "called" ? "success" : "secondary"}
+                      className="text-[10px] mt-1"
                     >
                       {t(isCurrent ? "called" : tk.status)}
                     </Badge>
@@ -110,3 +125,4 @@ export default function MyTicket() {
     </div>
   );
 }
+
