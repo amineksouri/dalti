@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "@/i18n";
 import Header from "@/components/Header";
 import Index from "./pages/Index";
+import Search from "./pages/Search";
 import AgencyList from "./pages/AgencyList";
 import AgencyQueue from "./pages/AgencyQueue";
 import MyTicket from "./pages/MyTicket";
