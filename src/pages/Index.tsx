@@ -74,7 +74,7 @@ export default function Index() {
           <Card className="shadow-elevated border-border/60">
             <CardContent className="p-6 space-y-5">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">Welcome back</p>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{t("welcomeBack")}</p>
                 <h2 className="mt-1 text-xl font-bold tracking-tight">{t("login")}</h2>
               </div>
 
