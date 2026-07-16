@@ -114,7 +114,7 @@ export default function Index() {
               </p>
 
               <div className="pt-3 border-t border-dashed border-border flex items-center justify-between text-xs text-muted-foreground">
-                <span>Are you an agency operator?</span>
+                <span>{t("agencyOperator")}</span>
                 <Link to="/dashboard/login" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
                   <LogIn className="h-3 w-3" /> {t("agencyLogin") || "Agency Login"}
                 </Link>
