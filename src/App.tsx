@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "@/i18n";
 import Header from "@/components/Header";
 import Index from "./pages/Index";
+import Search from "./pages/Search";
 import AgencyList from "./pages/AgencyList";
 import AgencyQueue from "./pages/AgencyQueue";
 import MyTicket from "./pages/MyTicket";
@@ -31,6 +32,7 @@ const App = () => (
           <main className="flex-1 flex flex-col">
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/search" element={<Search />} />
               <Route path="/agencies" element={<AgencyList />} />
               <Route path="/agency/:agencyId" element={<AgencyQueue />} />
               <Route path="/my-ticket" element={<MyTicket />} />
