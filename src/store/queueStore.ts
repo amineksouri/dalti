@@ -295,14 +295,24 @@ function upsertTicket(row: RemoteRow) {
     copy[idx] = incoming;
     return { tickets: copy };
   });
-  // Also reflect the ticket in the agency's local queueNumbers so dashboards
-  // opened on another device show correct wait metrics.
+  // Keep the agency's local queueNumbers / currentNumber in sync so dashboards
+  // opened on another device reflect the same state.
   useQueueStore.setState((s) => ({
     agencies: s.agencies.map((a) => {
       if (a.id !== incoming.agencyId) return a;
-      if (a.queueNumbers.includes(incoming.ticketNumber)) return a;
-      if (incoming.status !== "waiting") return a;
-      return { ...a, queueNumbers: [...a.queueNumbers, incoming.ticketNumber] };
+      let queueNumbers = a.queueNumbers;
+      let currentNumber = a.currentNumber;
+      if (incoming.status === "waiting") {
+        if (!queueNumbers.includes(incoming.ticketNumber)) {
+          queueNumbers = [...queueNumbers, incoming.ticketNumber];
+        }
+      } else {
+        queueNumbers = queueNumbers.filter((n) => n !== incoming.ticketNumber);
+      }
+      if (incoming.status === "called") {
+        currentNumber = incoming.ticketNumber;
+      }
+      return { ...a, queueNumbers, currentNumber };
     }),
   }));
 }
@@ -310,14 +320,17 @@ function upsertTicket(row: RemoteRow) {
 export function startTicketSync() {
   if (syncStarted) return;
   syncStarted = true;
+  const cutoff = currentBusinessDayStart().toISOString();
   supabase
     .from("tickets")
     .select("*")
+    .gte("created_at", cutoff)
     .order("created_at", { ascending: true })
     .then(({ data }) => {
       if (!data) return;
       for (const row of data as RemoteRow[]) upsertTicket(row);
     });
+
 
   supabase
     .channel("public:tickets")
