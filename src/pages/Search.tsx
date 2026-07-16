@@ -31,43 +31,15 @@ export default function Search() {
   return (
     <div className="relative min-h-[calc(100vh-4rem)] bg-mesh overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
-      <div className="relative mx-auto max-w-6xl px-4 py-14 sm:py-20 grid lg:grid-cols-5 gap-10 items-center">
-        <div className="lg:col-span-3 animate-fade-in">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-            Smart Queue Management · Algeria
-          </div>
-          <img src={logo} alt="DALTI" className="mt-6 h-14 w-auto object-contain" />
-          <h1 className="mt-6 text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
-            Skip the wait. <br />
-            <span className="bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
-              Book your spot.
-            </span>
-          </h1>
-          <p className="mt-5 text-lg text-muted-foreground max-w-xl">
-            Reserve tickets at banks, post offices, telecom agencies and hospitals across all 58 wilayas — live, from your phone.
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-              <Ticket className="h-3.5 w-3.5 text-primary" /> Instant tickets
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-              <Clock className="h-3.5 w-3.5 text-primary" /> Live wait times
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary" /> No signup at agency
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-2 animate-scale-in">
+      <div className="relative mx-auto max-w-xl px-4 py-14 sm:py-20">
+        <div className="animate-scale-in">
           <Card className="shadow-elevated border-border/60">
             <CardContent className="p-6 space-y-5">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">Find an agency</p>
-                <h2 className="mt-1 text-xl font-bold tracking-tight">Where are you today?</h2>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{t("findAgency")}</p>
+                <h2 className="mt-1 text-xl font-bold tracking-tight">{t("whereToday")}</h2>
               </div>
+
 
               <div className="space-y-2">
                 <label className="text-xs font-semibold flex items-center gap-2 text-foreground">
