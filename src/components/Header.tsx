@@ -28,11 +28,12 @@ export default function Header() {
   }, [i18n.language]);
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <Link to={user ? "/" : "/login"} className="flex items-center gap-2 font-bold text-base text-foreground">
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link to={user ? "/" : "/login"} className="flex items-center gap-2 font-bold text-base text-foreground transition-opacity hover:opacity-80">
           <img src={logo} alt="DALTI" className="h-8 w-auto object-contain" />
         </Link>
+
 
         <nav className="flex items-center gap-1">
           {!isDashboard ? (

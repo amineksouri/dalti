@@ -26,53 +26,67 @@ export default function Dashboard() {
     .sort((a, b) => a.ticketNumber - b.ticketNumber);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
+    <div className="mx-auto max-w-3xl px-4 py-8 animate-fade-in">
       <div className="flex items-start justify-between mb-6 gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold">{t("dashboard")}</h1>
-          <p className="text-sm font-medium truncate">{agency.name}</p>
-          <p className="text-xs text-muted-foreground truncate">
-            {agency.type} — {agency.cityName}, {agency.wilayaName}
+          <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">{t("dashboard")}</p>
+          <h1 className="text-2xl font-bold tracking-tight truncate mt-1">{agency.name}</h1>
+          <p className="text-sm text-muted-foreground truncate">
+            {agency.type} · {agency.cityName}, {agency.wilayaName}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => { logout(); }}>
-          <LogOut className="h-4 w-4 mr-1" />{t("logout")}
+          <LogOut className="h-4 w-4" />{t("logout")}
         </Button>
       </div>
 
-      <Card className="mb-4">
+      <Card className="mb-5 bg-muted/40 border-dashed">
         <CardContent className="p-3 flex items-center gap-2 text-xs">
           <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
           <span className="font-medium truncate">{emailForAgency(agency)}</span>
-          <span className="text-muted-foreground ml-auto shrink-0">· {UNIVERSAL_PASSWORD}</span>
+          <span className="text-muted-foreground ml-auto shrink-0 font-mono">· {UNIVERSAL_PASSWORD}</span>
         </CardContent>
       </Card>
 
       <div className="grid grid-cols-2 gap-3 mb-6">
-        <Card>
-          <CardContent className="p-4 text-center">
-            <Hash className="h-5 w-5 mx-auto text-primary mb-1" />
-            <p className="text-3xl font-bold text-primary">{agency.currentNumber}</p>
-            <p className="text-xs text-muted-foreground">{t("currentNumber")}</p>
+        <Card className="hover-lift">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("currentNumber")}</p>
+              <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Hash className="h-4 w-4 text-primary" />
+              </div>
+            </div>
+            <p className="text-4xl font-bold text-primary tabular-nums">{agency.currentNumber}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <Users className="h-5 w-5 mx-auto text-primary mb-1" />
-            <p className="text-3xl font-bold">{agency.queueNumbers.length}</p>
-            <p className="text-xs text-muted-foreground">{t("queueLength")}</p>
+        <Card className="hover-lift">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("queueLength")}</p>
+              <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Users className="h-4 w-4 text-primary" />
+              </div>
+            </div>
+            <p className="text-4xl font-bold tabular-nums">{agency.queueNumbers.length}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <Clock className="h-5 w-5 mx-auto text-primary mb-1" />
-            <p className="text-3xl font-bold">{estimatedWait}</p>
-            <p className="text-xs text-muted-foreground">{t("minutes")}</p>
+        <Card className="hover-lift">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("minutes")}</p>
+              <div className="h-8 w-8 rounded-lg bg-warning/10 flex items-center justify-center">
+                <Clock className="h-4 w-4 text-warning" />
+              </div>
+            </div>
+            <p className="text-4xl font-bold tabular-nums">{estimatedWait}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">{t("source") || "Source"}</p>
+        <Card className="hover-lift">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("source") || "Source"}</p>
+            </div>
             {(() => {
               const currentTicket = tickets.find((tk) => tk.ticketNumber === agency.currentNumber);
               const src = currentTicket?.source;
@@ -81,7 +95,7 @@ export default function Dashboard() {
               }
               const isOnline = src === "online";
               return (
-                <Badge variant="outline" className="text-xs gap-1">
+                <Badge variant={isOnline ? "default" : "secondary"} className="gap-1 text-sm py-1">
                   {isOnline ? <Globe className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
                   {isOnline ? "Online" : "Physical"}
                 </Badge>
@@ -90,6 +104,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
 
       <div className="mb-6">
         <Button asChild size="lg" className="w-full">
