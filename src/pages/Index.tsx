@@ -43,28 +43,28 @@ export default function Index() {
         <div className="lg:col-span-3 animate-fade-in">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-            Smart Queue Management · Algeria
+            {t("heroBadge")}
           </div>
           <img src={logo} alt="DALTI" className="mt-6 h-14 w-auto object-contain" />
           <h1 className="mt-6 text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
-            Skip the wait. <br />
+            {t("heroTitle1")} <br />
             <span className="bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
-              Book your spot.
+              {t("heroTitle2")}
             </span>
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-xl">
-            Reserve tickets at banks, post offices, telecom agencies and hospitals across all 58 wilayas — live, from your phone.
+            {t("heroSubtitle")}
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-              <Ticket className="h-3.5 w-3.5 text-primary" /> Instant tickets
+              <Ticket className="h-3.5 w-3.5 text-primary" /> {t("featInstant")}
             </div>
             <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-              <Clock className="h-3.5 w-3.5 text-primary" /> Live wait times
+              <Clock className="h-3.5 w-3.5 text-primary" /> {t("featLive")}
             </div>
             <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary" /> No signup at agency
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t("featNoSignup")}
             </div>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function Index() {
           <Card className="shadow-elevated border-border/60">
             <CardContent className="p-6 space-y-5">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">Welcome back</p>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{t("welcomeBack")}</p>
                 <h2 className="mt-1 text-xl font-bold tracking-tight">{t("login")}</h2>
               </div>
 
@@ -114,7 +114,7 @@ export default function Index() {
               </p>
 
               <div className="pt-3 border-t border-dashed border-border flex items-center justify-between text-xs text-muted-foreground">
-                <span>Are you an agency operator?</span>
+                <span>{t("agencyOperator")}</span>
                 <Link to="/dashboard/login" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
                   <LogIn className="h-3 w-3" /> {t("agencyLogin") || "Agency Login"}
                 </Link>
