@@ -2,10 +2,9 @@ import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueueStore } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Ticket, Clock, Users, Hash } from "lucide-react";
+import { ArrowLeft, Ticket, Clock, Users, Hash, MapPin, Activity } from "lucide-react";
 import { toast } from "sonner";
 
 export default function AgencyQueue() {
@@ -23,6 +22,7 @@ export default function AgencyQueue() {
   if (!agency) return <p className="p-8 text-center text-muted-foreground">Agency not found</p>;
 
   const estimatedWait = agency.queueNumbers.length * 3;
+  const isPaused = agency.status === "paused";
 
   const handleTakeTicket = async () => {
     if (!currentUserId) {
@@ -31,68 +31,87 @@ export default function AgencyQueue() {
       return;
     }
     const tk = await takeTicket(agency.id, { userId: currentUserId, source: "online" });
-    if (!tk) {
-      toast.error("Could not book ticket. Please try again.");
-      return;
-    }
+    if (!tk) { toast.error("Could not book ticket. Please try again."); return; }
     navigate("/my-ticket");
   };
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-6">
-      <div className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
+    <div className="mx-auto max-w-2xl px-4 py-8 animate-fade-in">
+      <div className="mb-6 flex items-start gap-3">
+        <Button variant="ghost" size="icon" asChild className="mt-1">
           <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
-        <div>
-          <h1 className="text-lg font-bold truncate">{agency.name}</h1>
-          <p className="text-xs text-muted-foreground">{agency.address}</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-[11px] uppercase tracking-widest text-primary font-semibold">{agency.type}</p>
+          <h1 className="text-xl font-bold tracking-tight truncate">{agency.name}</h1>
+          <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5 mt-1">
+            <MapPin className="h-3 w-3" />{agency.address}
+          </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        <Card>
-          <CardContent className="p-3 text-center">
+      <Card className="mb-5 overflow-hidden border-0 shadow-elevated">
+        <div className="relative bg-secondary text-secondary-foreground p-6">
+          <div className="absolute inset-0 opacity-[0.08] bg-grid" />
+          <div className="relative flex items-center justify-between">
+            <div>
+              <p className="text-[11px] uppercase tracking-widest opacity-70 font-semibold inline-flex items-center gap-2">
+                <Activity className="h-3 w-3" /> Now serving
+              </p>
+              <p className="mt-2 text-6xl font-black leading-none tabular-nums">
+                {String(agency.currentNumber).padStart(3, "0")}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] uppercase tracking-widest opacity-70">Live</p>
+              <div className="mt-2 h-3 w-3 rounded-full bg-success animate-pulse-ring ml-auto" />
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-border">
+          <div className="p-4 text-center">
             <Hash className="h-4 w-4 mx-auto text-primary mb-1" />
-            <p className="text-2xl font-bold text-primary">{agency.currentNumber}</p>
-            <p className="text-[10px] text-muted-foreground">{t("currentNumber")}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-3 text-center">
+            <p className="text-xl font-bold tabular-nums">{agency.currentNumber}</p>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">{t("currentNumber")}</p>
+          </div>
+          <div className="p-4 text-center">
             <Users className="h-4 w-4 mx-auto text-primary mb-1" />
-            <p className="text-2xl font-bold">{agency.queueNumbers.length}</p>
-            <p className="text-[10px] text-muted-foreground">{t("queueLength")}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-3 text-center">
-            <Clock className="h-4 w-4 mx-auto text-primary mb-1" />
-            <p className="text-2xl font-bold">{estimatedWait}</p>
-            <p className="text-[10px] text-muted-foreground">{t("minutes")}</p>
-          </CardContent>
-        </Card>
-      </div>
+            <p className="text-xl font-bold tabular-nums">{agency.queueNumbers.length}</p>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">{t("queueLength")}</p>
+          </div>
+          <div className="p-4 text-center">
+            <Clock className="h-4 w-4 mx-auto text-warning mb-1" />
+            <p className="text-xl font-bold tabular-nums">{estimatedWait}</p>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">{t("minutes")}</p>
+          </div>
+        </div>
+      </Card>
 
       <Card className="mb-6">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm">{t("queueLength")}</CardTitle>
-        </CardHeader>
-        <CardContent className="pb-4">
-          <div className="flex flex-wrap gap-2">
-            {agency.queueNumbers.slice(0, 15).map((n, i) => (
-              <Badge key={i} variant={i === 0 ? "default" : "secondary"} className="text-sm px-3 py-1">
-                {n}
-              </Badge>
-            ))}
+        <CardContent className="p-5">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">In queue</p>
+            <span className="text-xs text-muted-foreground">{agency.queueNumbers.length} tickets</span>
           </div>
+          {agency.queueNumbers.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">Queue is empty — you'll be first!</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {agency.queueNumbers.slice(0, 15).map((n, i) => (
+                <div key={i} className={`min-w-[3rem] text-center rounded-lg px-2.5 py-1.5 text-sm font-semibold tabular-nums border ${
+                  i === 0 ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-foreground"
+                }`}>{n}</div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 
-      <Button onClick={handleTakeTicket} className="w-full" size="lg" disabled={agency.status === "paused"}>
-        <Ticket className="h-4 w-4 mr-2" />
-        {t("takeTicket")}
+      <Button onClick={handleTakeTicket} className="w-full h-14 text-base" size="lg" disabled={isPaused}>
+        <Ticket className="h-5 w-5 mr-2" />
+        {isPaused ? t("paused") : t("takeTicket")}
       </Button>
+      {isPaused && <p className="mt-2 text-center text-xs text-muted-foreground">This agency is currently paused.</p>}
     </div>
   );
 }

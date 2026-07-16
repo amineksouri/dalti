@@ -4,8 +4,7 @@ import { useQueueStore } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Users, Hash } from "lucide-react";
+import { ArrowLeft, Users, Hash, MapPin, ArrowRight, Building2, Clock } from "lucide-react";
 import { useMemo } from "react";
 
 export default function AgencyList() {
@@ -16,53 +15,86 @@ export default function AgencyList() {
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
   const allAgencies = useQueueStore((s) => s.agencies);
-  const agencies = useMemo(() => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName), [allAgencies, wilayaId, cityName]);
+  const agencies = useMemo(
+    () => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName),
+    [allAgencies, wilayaId, cityName]
+  );
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=${encodeURIComponent(`/agencies?wilaya=${wilayaId}&city=${cityName}`)}`} replace />;
 
+  const wilayaName = agencies[0]?.wilayaName;
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
+    <div className="mx-auto max-w-5xl px-4 py-8 animate-fade-in">
+      <div className="mb-6 flex items-start gap-3">
+        <Button variant="ghost" size="icon" asChild className="mt-1">
           <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
-        <div>
-          <h1 className="text-xl font-bold">{t("agencies")}</h1>
-          <p className="text-sm text-muted-foreground">{cityName}</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">{t("agencies")}</p>
+          <h1 className="text-2xl font-bold tracking-tight truncate">{cityName}</h1>
+          <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5 mt-0.5">
+            <MapPin className="h-3.5 w-3.5" />{wilayaName} · {agencies.length} agencies
+          </p>
         </div>
       </div>
 
       {agencies.length === 0 && (
-        <p className="text-center text-muted-foreground py-12">{t("noAgencies")}</p>
+        <Card><CardContent className="p-10 text-center text-sm text-muted-foreground">{t("noAgencies")}</CardContent></Card>
       )}
 
-      <div className="space-y-3">
-        {agencies.map((a) => (
-          <Card key={a.id} className="overflow-hidden">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-sm truncate">{a.name}</h3>
-                  <p className="text-xs text-muted-foreground mt-1">{a.address}</p>
-                  <div className="flex items-center gap-3 mt-2">
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Hash className="h-3 w-3" /> {a.currentNumber}
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Users className="h-3 w-3" /> {a.queueNumbers.length}
-                    </span>
-                    <Badge variant={a.status === "open" ? "default" : "secondary"} className="text-[10px] h-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {agencies.map((a) => {
+          const isOpen = a.status === "open";
+          const wait = a.queueNumbers.length * 3;
+          return (
+            <Card key={a.id} className="group hover-lift overflow-hidden">
+              <CardContent className="p-0">
+                <Link to={`/agency/${a.id}`} className="block p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-primary font-semibold">
+                        <Building2 className="h-3 w-3" /> {a.type}
+                      </div>
+                      <h3 className="mt-1.5 font-semibold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                        {a.name}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{a.address}</p>
+                    </div>
+                    <span className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      isOpen ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
+                    }`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-success animate-pulse" : "bg-muted-foreground"}`} />
                       {t(a.status)}
-                    </Badge>
+                    </span>
                   </div>
-                </div>
-                <Button size="sm" asChild>
-                  <Link to={`/agency/${a.id}`}>{t("viewQueue")}</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+
+                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-3">
+                    <div className="text-center">
+                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Hash className="h-3 w-3" /> Now</div>
+                      <p className="text-lg font-bold tabular-nums text-primary mt-0.5">{a.currentNumber}</p>
+                    </div>
+                    <div className="text-center border-x border-border/60">
+                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Users className="h-3 w-3" /> Queue</div>
+                      <p className="text-lg font-bold tabular-nums mt-0.5">{a.queueNumbers.length}</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Clock className="h-3 w-3" /> Wait</div>
+                      <p className="text-lg font-bold tabular-nums mt-0.5">{wait}m</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Tap to view queue</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-primary group-hover:gap-2 transition-all">
+                      {t("viewQueue")} <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
