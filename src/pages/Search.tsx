@@ -75,7 +75,7 @@ export default function Search() {
               </Button>
 
               <div className="pt-3 border-t border-dashed border-border flex items-center justify-between text-xs text-muted-foreground">
-                <span>Are you an agency operator?</span>
+                <span>{t("agencyOperator")}</span>
                 <button
                   onClick={() => navigate("/dashboard/login")}
                   className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
