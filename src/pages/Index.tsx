@@ -5,7 +5,7 @@ import { wilayas } from "@/data/wilayas";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, MapPin, Building2, LogIn } from "lucide-react";
+import { Search, MapPin, Building2, LogIn, ArrowRight, Ticket, Clock, ShieldCheck } from "lucide-react";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import logo from "@/assets/dalti-logo.png";
 
@@ -30,81 +30,94 @@ export default function Index() {
   if (!currentUserId) return <Navigate to="/login?next=/" replace />;
 
   return (
-    <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-16 overflow-hidden">
-      {/* Ambient background */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-32 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,hsl(var(--border))_1px,transparent_0)] [background-size:24px_24px] opacity-40" />
-      </div>
+    <div className="relative min-h-[calc(100vh-4rem)] bg-mesh overflow-hidden">
+      <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
+      <div className="relative mx-auto max-w-6xl px-4 py-14 sm:py-20 grid lg:grid-cols-5 gap-10 items-center">
+        {/* Left: pitch */}
+        <div className="lg:col-span-3 animate-fade-in">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
+            Smart Queue Management · Algeria
+          </div>
+          <img src={logo} alt="DALTI" className="mt-6 h-14 w-auto object-contain" />
+          <h1 className="mt-6 text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
+            Skip the wait. <br />
+            <span className="bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
+              Book your spot.
+            </span>
+          </h1>
+          <p className="mt-5 text-lg text-muted-foreground max-w-xl">
+            Reserve tickets at banks, post offices, telecom agencies and hospitals across all 58 wilayas — live, from your phone.
+          </p>
 
-      <div className="mb-10 text-center animate-fade-in">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft mb-5">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-          Smart Queue Management
+          <div className="mt-8 flex flex-wrap gap-3">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+              <Ticket className="h-3.5 w-3.5 text-primary" /> Instant tickets
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+              <Clock className="h-3.5 w-3.5 text-primary" /> Live wait times
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" /> No signup at agency
+            </div>
+          </div>
         </div>
-        <img src={logo} alt="DALTI" className="mx-auto mb-4 h-16 w-auto object-contain" />
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-          Skip the wait. <span className="text-primary">Book your spot.</span>
-        </h1>
-        <p className="mt-3 text-muted-foreground max-w-md mx-auto">
-          Reserve tickets at agencies across all 58 wilayas of Algeria.
-        </p>
+
+        {/* Right: search card */}
+        <div className="lg:col-span-2 animate-scale-in">
+          <Card className="shadow-elevated border-border/60">
+            <CardContent className="p-6 space-y-5">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">Find an agency</p>
+                <h2 className="mt-1 text-xl font-bold tracking-tight">Where are you today?</h2>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold flex items-center gap-2 text-foreground">
+                  <MapPin className="h-3.5 w-3.5 text-primary" />{t("selectWilaya")}
+                </label>
+                <Select value={selectedWilaya} onValueChange={(v) => { setSelectedWilaya(v); setSelectedCity(""); }}>
+                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder={t("selectWilaya")} /></SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    {wilayas.map((w) => (
+                      <SelectItem key={w.id} value={w.id.toString()}>
+                        {w.id.toString().padStart(2, "0")} – {w.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold flex items-center gap-2 text-foreground">
+                  <Building2 className="h-3.5 w-3.5 text-primary" />{t("selectCity")}
+                </label>
+                <Select value={selectedCity} onValueChange={setSelectedCity} disabled={!selectedWilaya}>
+                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder={t("selectCity")} /></SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    {cities.map((c) => (<SelectItem key={c} value={c}>{c}</SelectItem>))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Button onClick={handleSearch} disabled={!selectedWilaya || !selectedCity} className="w-full h-12" size="lg">
+                <Search className="h-4 w-4" />{t("search")}
+                <ArrowRight className="h-4 w-4 ml-auto" />
+              </Button>
+
+              <div className="pt-3 border-t border-dashed border-border flex items-center justify-between text-xs text-muted-foreground">
+                <span>Are you an agency operator?</span>
+                <button
+                  onClick={() => navigate("/dashboard/login")}
+                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                >
+                  <LogIn className="h-3 w-3" /> {t("agencyLogin") || "Agency Login"}
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-
-      <Card className="w-full max-w-md shadow-elevated animate-scale-in">
-        <CardContent className="p-6 space-y-5">
-          <div className="space-y-2">
-            <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
-              <MapPin className="h-4 w-4 text-primary" />
-              {t("selectWilaya")}
-            </label>
-            <Select value={selectedWilaya} onValueChange={(v) => { setSelectedWilaya(v); setSelectedCity(""); }}>
-              <SelectTrigger className="h-11 rounded-xl">
-                <SelectValue placeholder={t("selectWilaya")} />
-              </SelectTrigger>
-              <SelectContent className="max-h-60">
-                {wilayas.map((w) => (
-                  <SelectItem key={w.id} value={w.id.toString()}>
-                    {w.id.toString().padStart(2, "0")} – {w.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
-              <Building2 className="h-4 w-4 text-primary" />
-              {t("selectCity")}
-            </label>
-            <Select value={selectedCity} onValueChange={setSelectedCity} disabled={!selectedWilaya}>
-              <SelectTrigger className="h-11 rounded-xl">
-                <SelectValue placeholder={t("selectCity")} />
-              </SelectTrigger>
-              <SelectContent className="max-h-60">
-                {cities.map((c) => (
-                  <SelectItem key={c} value={c}>{c}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button onClick={handleSearch} disabled={!selectedWilaya || !selectedCity} className="w-full" size="lg">
-            <Search className="h-4 w-4" />
-            {t("search")}
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Button
-        variant="ghost"
-        className="mt-6 text-muted-foreground hover:text-foreground"
-        onClick={() => navigate("/dashboard/login")}
-      >
-        <LogIn className="h-4 w-4" />
-        {t("agencyLogin") || "Agency Login"}
-      </Button>
     </div>
   );
 }
-
