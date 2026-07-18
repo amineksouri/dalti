@@ -38,32 +38,34 @@ export default function Signup() {
   };
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <img src={logo} alt="DALTI" className="h-12 w-auto mx-auto mb-2 object-contain" />
+    <div className="flex flex-1 items-center justify-center px-4 py-4">
+      <Card className="w-full max-w-3xl">
+        <CardHeader className="text-center pb-3">
+          <img src={logo} alt="DALTI" className="h-10 w-auto mx-auto mb-1 object-contain" />
           <CardTitle className="text-xl">{t("signup") || "Sign up"}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t("fullName") || "Full name"}</label>
-            <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t("email") || "Email"}</label>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t("phone") || "Phone"}</label>
-            <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+213..." />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t("password") || "Password"}</label>
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t("confirmPassword") || "Confirm password"}</label>
-            <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <div className="grid sm:grid-cols-2 gap-x-4 gap-y-3">
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="text-sm font-medium">{t("fullName") || "Full name"}</label>
+              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">{t("email") || "Email"}</label>
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">{t("phone") || "Phone"}</label>
+              <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+213..." />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">{t("password") || "Password"}</label>
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">{t("confirmPassword") || "Confirm password"}</label>
+              <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            </div>
           </div>
           <Button onClick={handleSignup} disabled={busy} className="w-full" size="lg">
             <UserPlus className="h-4 w-4 mr-2" />

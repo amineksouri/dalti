@@ -38,7 +38,7 @@ export default function Index() {
   return (
     <div className="relative min-h-[calc(100vh-4rem)] bg-mesh overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
-      <div className="relative mx-auto max-w-6xl px-4 py-14 sm:py-20 grid lg:grid-cols-5 gap-10 items-center">
+      <div className="relative mx-auto max-w-6xl px-4 py-8 sm:py-10 grid lg:grid-cols-5 gap-8 items-center">
         {/* Hero */}
         <div className="lg:col-span-3 animate-fade-in">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">

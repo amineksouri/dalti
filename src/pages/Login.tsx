@@ -33,7 +33,7 @@ export default function Login() {
   };
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-12">
+    <div className="flex flex-1 items-center justify-center px-4 py-6">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={logo} alt="DALTI" className="h-12 w-auto mx-auto mb-2 object-contain" />
