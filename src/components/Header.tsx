@@ -13,6 +13,7 @@ export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const isDashboard = location.pathname.startsWith("/dashboard");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const user = useUserAuthStore((s) => s.currentUser);
   const logout = useUserAuthStore((s) => s.logout);
