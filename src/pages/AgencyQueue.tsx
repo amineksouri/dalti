@@ -122,9 +122,21 @@ export default function AgencyQueue() {
         </CardContent>
       </Card>
 
-      <Button onClick={handleTakeTicket} className="w-full h-14 text-base" size="lg" disabled={isPaused}>
+      {!open && !alwaysOpen && (
+        <div className="mb-3 flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4">
+          <Lock className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-semibold text-foreground">{t("agencyClosed")}</p>
+            <p className="text-muted-foreground mt-0.5">{closedMsg}</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {t("openHours")}: {String(AGENCY_OPEN_HOUR).padStart(2, "0")}:00 – {String(AGENCY_CLOSE_HOUR).padStart(2, "0")}:00
+            </p>
+          </div>
+        </div>
+      )}
+      <Button onClick={handleTakeTicket} className="w-full h-14 text-base" size="lg" disabled={isPaused || !open}>
         <Ticket className="h-5 w-5 mr-2" />
-        {isPaused ? t("paused") : t("takeTicket")}
+        {isPaused ? t("paused") : !open ? t("agencyClosed") : t("takeTicket")}
       </Button>
       {isPaused && <p className="mt-2 text-center text-xs text-muted-foreground">This agency is currently paused.</p>}
     </div>
