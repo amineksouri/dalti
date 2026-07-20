@@ -173,6 +173,10 @@ const resources = {
       whereToday: "أين أنت اليوم؟",
       agencyOperator: "هل أنت موظف وكالة؟",
       menu: "القائمة",
+      agencyClosed: "الوكالة مغلقة",
+      agencyClosedMsg: "هذه الوكالة مغلقة حالياً. يرجى العودة غداً خلال ساعات العمل لحجز تذكرة.",
+      openHours: "ساعات العمل",
+      markServed: "تم الخدمة",
     },
   },
   en: {
@@ -257,6 +261,10 @@ const resources = {
       whereToday: "Where are you today?",
       agencyOperator: "Are you an agency operator?",
       menu: "Menu",
+      agencyClosed: "Agency closed",
+      agencyClosedMsg: "This agency is currently closed. Please come back tomorrow during business hours to book a ticket.",
+      openHours: "Opening hours",
+      markServed: "Mark as served",
     },
   },
 };
