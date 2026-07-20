@@ -98,16 +98,22 @@ export default function MyTicket() {
                   </div>
                   <SourceBadge source={tk.source} />
                 </div>
-                <div className="grid grid-cols-3 gap-2 pt-4 mt-2 border-t border-dashed border-border">
+                <div className="grid grid-cols-4 gap-2 pt-4 mt-2 border-t border-dashed border-border">
                   <div className="text-center">
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("queuePosition") || "Position"}</p>
                     <p className="font-bold text-lg tabular-nums mt-0.5">{queuePosition || "—"}</p>
                   </div>
-                  <div className="text-center border-x border-dashed border-border">
+                  <div className="text-center border-l border-dashed border-border">
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("peopleAhead")}</p>
                     <p className="font-bold text-lg tabular-nums mt-0.5">{peopleAhead}</p>
                   </div>
-                  <div className="text-center">
+                  <div className="text-center border-l border-dashed border-border">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("estimatedWait")}</p>
+                    <p className="font-bold text-lg tabular-nums mt-0.5">
+                      {tk.status === "served" ? "—" : `${peopleAhead * 3}′`}
+                    </p>
+                  </div>
+                  <div className="text-center border-l border-dashed border-border">
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("status")}</p>
                     <Badge
                       variant={isCurrent || tk.status === "called" ? "success" : "secondary"}
