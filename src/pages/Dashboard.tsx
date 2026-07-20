@@ -49,7 +49,7 @@ export default function Dashboard() {
   const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
   const allTickets = useQueueStore((s) => s.tickets);
   const logout = useQueueStore((s) => s.logoutDashboard);
-  const { nextClient, skipTicket, recallTicket, togglePause } = useQueueStore();
+  const { nextClient, skipTicket, recallTicket, togglePause, serveCurrent } = useQueueStore();
 
   if (!agencyId) return <Navigate to="/dashboard/login" replace />;
   if (!agency) return <Navigate to="/dashboard/login" replace />;
