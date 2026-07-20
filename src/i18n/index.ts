@@ -85,6 +85,10 @@ const resources = {
       whereToday: "Où êtes-vous aujourd'hui ?",
       agencyOperator: "Vous êtes un opérateur d'agence ?",
       menu: "Menu",
+      agencyClosed: "Agence fermée",
+      agencyClosedMsg: "Cette agence est actuellement fermée. Revenez demain pendant les heures d'ouverture pour réserver un ticket.",
+      openHours: "Heures d'ouverture",
+      markServed: "Marquer comme servi",
     },
   },
   ar: {
