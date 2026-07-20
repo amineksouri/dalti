@@ -85,9 +85,15 @@ export default function QueueControl() {
             <CardContent className="p-5 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Controls</p>
 
-              <Button onClick={handleNext} className="w-full h-16 text-base" disabled={waiting === 0 || isPaused}>
-                <ArrowRight className="h-5 w-5 mr-2" /> {t("nextClient")}
-              </Button>
+              {canServe ? (
+                <Button onClick={handleServe} className="w-full h-16 text-base" disabled={isPaused}>
+                  <CheckCircle2 className="h-5 w-5 mr-2" /> {t("served")}
+                </Button>
+              ) : (
+                <Button onClick={handleNext} className="w-full h-16 text-base" disabled={waiting === 0 || isPaused}>
+                  <ArrowRight className="h-5 w-5 mr-2" /> {t("nextClient")}
+                </Button>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <Button onClick={handleSkip} variant="secondary" className="h-12" disabled={waiting === 0}>
