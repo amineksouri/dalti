@@ -275,7 +275,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
       ),
     }));
 
-    if (skippedTicket && !skippedTicket.id.startsWith("seed-")) {
+    if (skippedTicket && !isLocalOnlyTicketId(skippedTicket.id)) {
       supabase.from("tickets").update({ status: "skipped" }).eq("id", skippedTicket.id).then(() => {});
     }
   },
