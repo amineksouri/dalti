@@ -25,12 +25,32 @@ interface QueueStore {
 
   takeTicket: (agencyId: string, opts: { userId: string | null; source: TicketSource }) => Promise<Ticket | null>;
   nextClient: (agencyId: string) => void;
+  serveCurrent: (agencyId: string) => void;
   skipTicket: (agencyId: string) => void;
   recallTicket: (agencyId: string) => void;
   togglePause: (agencyId: string) => void;
   loginDashboard: (agencyId: string) => void;
   logoutDashboard: () => void;
   getAgency: (id: string) => Agency | undefined;
+}
+
+// -------- Agency operating hours (Algeria local time) --------
+// Hospitals & clinics are 24/7; everything else operates 07:00 – 19:00.
+export const AGENCY_OPEN_HOUR = 7;
+export const AGENCY_CLOSE_HOUR = 19;
+const ALWAYS_OPEN_TYPES = new Set(["Public Hospital", "Public Clinic", "Private Clinic"]);
+
+export function isAgency24_7(agency: Pick<Agency, "type">): boolean {
+  return ALWAYS_OPEN_TYPES.has(agency.type);
+}
+export function isAgencyOpenNow(agency: Pick<Agency, "type">, now: Date = new Date()): boolean {
+  if (isAgency24_7(agency)) return true;
+  const h = now.getHours();
+  return h >= AGENCY_OPEN_HOUR && h < AGENCY_CLOSE_HOUR;
+}
+
+function isLocalOnlyTicketId(id: string): boolean {
+  return id.startsWith("seed-") || id.startsWith("mock-");
 }
 
 // Seed mock tickets for the queue numbers already present on each agency,
