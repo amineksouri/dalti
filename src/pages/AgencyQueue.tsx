@@ -1,11 +1,12 @@
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useQueueStore } from "@/store/queueStore";
+import { useQueueStore, isAgencyOpenNow, isAgency24_7, AGENCY_OPEN_HOUR, AGENCY_CLOSE_HOUR } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Ticket, Clock, Users, Hash, MapPin, Activity } from "lucide-react";
+import { ArrowLeft, Ticket, Clock, Users, Hash, MapPin, Activity, Lock } from "lucide-react";
 import { toast } from "sonner";
+import { useEffect, useState } from "react";
 
 export default function AgencyQueue() {
   const { t } = useTranslation();
@@ -16,6 +17,13 @@ export default function AgencyQueue() {
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
 
+  // Re-render every minute so the open/closed state stays fresh.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((x) => x + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=/agency/${agencyId}`} replace />;
 
@@ -23,11 +31,18 @@ export default function AgencyQueue() {
 
   const estimatedWait = agency.queueNumbers.length * 3;
   const isPaused = agency.status === "paused";
+  const open = isAgencyOpenNow(agency);
+  const alwaysOpen = isAgency24_7(agency);
+  const closedMsg = t("agencyClosedMsg");
 
   const handleTakeTicket = async () => {
     if (!currentUserId) {
       toast(t("loginToBook") || "Please log in to book a ticket");
       navigate(`/login?next=/agency/${agency.id}`);
+      return;
+    }
+    if (!isAgencyOpenNow(agency)) {
+      toast.error(closedMsg);
       return;
     }
     const tk = await takeTicket(agency.id, { userId: currentUserId, source: "online" });
