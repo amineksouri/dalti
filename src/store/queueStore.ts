@@ -227,11 +227,31 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
     }));
 
     // Persist so client apps subscribed via realtime see the new status.
-    if (previouslyCalled && !previouslyCalled.id.startsWith("seed-")) {
+    if (previouslyCalled && !isLocalOnlyTicketId(previouslyCalled.id)) {
       supabase.from("tickets").update({ status: "served" }).eq("id", previouslyCalled.id).then(() => {});
     }
-    if (nowCalled && !nowCalled.id.startsWith("seed-")) {
+    if (nowCalled && !isLocalOnlyTicketId(nowCalled.id)) {
       supabase.from("tickets").update({ status: "called" }).eq("id", nowCalled.id).then(() => {});
+    }
+  },
+
+  serveCurrent: (agencyId) => {
+    const state = get();
+    const agency = state.agencies.find((a) => a.id === agencyId);
+    if (!agency) return;
+    const currentTicket = state.tickets.find(
+      (t) => t.agencyId === agencyId && t.ticketNumber === agency.currentNumber && (t.status === "called" || t.status === "waiting")
+    );
+    set((s) => ({
+      agencies: s.agencies.map((a) =>
+        a.id === agencyId ? { ...a, currentNumber: 0 } : a
+      ),
+      tickets: s.tickets.map((t) =>
+        currentTicket && t.id === currentTicket.id ? { ...t, status: "served" as const } : t
+      ),
+    }));
+    if (currentTicket && !isLocalOnlyTicketId(currentTicket.id)) {
+      supabase.from("tickets").update({ status: "served" }).eq("id", currentTicket.id).then(() => {});
     }
   },
 
