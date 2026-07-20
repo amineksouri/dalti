@@ -243,9 +243,6 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
       (t) => t.agencyId === agencyId && t.ticketNumber === agency.currentNumber && (t.status === "called" || t.status === "waiting")
     );
     set((s) => ({
-      agencies: s.agencies.map((a) =>
-        a.id === agencyId ? { ...a, currentNumber: 0 } : a
-      ),
       tickets: s.tickets.map((t) =>
         currentTicket && t.id === currentTicket.id ? { ...t, status: "served" as const } : t
       ),
