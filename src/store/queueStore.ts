@@ -118,6 +118,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
   takeTicket: async (agencyId, { userId, source }) => {
     const agencyBefore = get().agencies.find((a) => a.id === agencyId);
     if (!agencyBefore) return null;
+    if (!isAgencyOpenNow(agencyBefore)) return null;
     const maxNum =
       agencyBefore.queueNumbers.length > 0
         ? Math.max(...agencyBefore.queueNumbers)
@@ -160,8 +161,44 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
         ? state
         : { ...state, tickets: [...state.tickets, ticket] }
     );
+
+    // -------- Simulated live queue --------
+    // Add 1–3 local-only mock tickets AFTER the user's ticket so the queue
+    // keeps moving as the operator advances it. These are prototype-only
+    // and never persisted to the backend.
+    const extra = 1 + Math.floor(Math.random() * 3);
+    const mockTickets: Ticket[] = [];
+    let cursor = newNum;
+    for (let i = 0; i < extra; i++) {
+      cursor += 1;
+      mockTickets.push({
+        id: `mock-${agencyId}-${cursor}-${Date.now()}-${i}`,
+        userId: null,
+        ticketNumber: cursor,
+        agencyId,
+        agencyName: agencyBefore.name,
+        wilaya: agencyBefore.wilayaName,
+        city: agencyBefore.cityName,
+        serviceType: agencyBefore.type,
+        status: "waiting",
+        source: Math.random() < 0.5 ? "online" : "physical",
+        createdAt: new Date().toISOString(),
+      });
+    }
+    if (mockTickets.length > 0) {
+      set((state) => ({
+        agencies: state.agencies.map((a) =>
+          a.id === agencyId
+            ? { ...a, queueNumbers: [...a.queueNumbers, ...mockTickets.map((m) => m.ticketNumber)] }
+            : a
+        ),
+        tickets: [...state.tickets, ...mockTickets],
+      }));
+    }
+
     return ticket;
   },
+
 
   nextClient: (agencyId) => {
     const state = get();
