@@ -25,12 +25,32 @@ interface QueueStore {
 
   takeTicket: (agencyId: string, opts: { userId: string | null; source: TicketSource }) => Promise<Ticket | null>;
   nextClient: (agencyId: string) => void;
+  serveCurrent: (agencyId: string) => void;
   skipTicket: (agencyId: string) => void;
   recallTicket: (agencyId: string) => void;
   togglePause: (agencyId: string) => void;
   loginDashboard: (agencyId: string) => void;
   logoutDashboard: () => void;
   getAgency: (id: string) => Agency | undefined;
+}
+
+// -------- Agency operating hours (Algeria local time) --------
+// Hospitals & clinics are 24/7; everything else operates 07:00 – 19:00.
+export const AGENCY_OPEN_HOUR = 7;
+export const AGENCY_CLOSE_HOUR = 19;
+const ALWAYS_OPEN_TYPES = new Set(["Public Hospital", "Public Clinic", "Private Clinic"]);
+
+export function isAgency24_7(agency: Pick<Agency, "type">): boolean {
+  return ALWAYS_OPEN_TYPES.has(agency.type);
+}
+export function isAgencyOpenNow(agency: Pick<Agency, "type">, now: Date = new Date()): boolean {
+  if (isAgency24_7(agency)) return true;
+  const h = now.getHours();
+  return h >= AGENCY_OPEN_HOUR && h < AGENCY_CLOSE_HOUR;
+}
+
+function isLocalOnlyTicketId(id: string): boolean {
+  return id.startsWith("seed-") || id.startsWith("mock-");
 }
 
 // Seed mock tickets for the queue numbers already present on each agency,
@@ -98,6 +118,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
   takeTicket: async (agencyId, { userId, source }) => {
     const agencyBefore = get().agencies.find((a) => a.id === agencyId);
     if (!agencyBefore) return null;
+    if (!isAgencyOpenNow(agencyBefore)) return null;
     const maxNum =
       agencyBefore.queueNumbers.length > 0
         ? Math.max(...agencyBefore.queueNumbers)
@@ -140,8 +161,44 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
         ? state
         : { ...state, tickets: [...state.tickets, ticket] }
     );
+
+    // -------- Simulated live queue --------
+    // Add 1–3 local-only mock tickets AFTER the user's ticket so the queue
+    // keeps moving as the operator advances it. These are prototype-only
+    // and never persisted to the backend.
+    const extra = 1 + Math.floor(Math.random() * 3);
+    const mockTickets: Ticket[] = [];
+    let cursor = newNum;
+    for (let i = 0; i < extra; i++) {
+      cursor += 1;
+      mockTickets.push({
+        id: `mock-${agencyId}-${cursor}-${Date.now()}-${i}`,
+        userId: null,
+        ticketNumber: cursor,
+        agencyId,
+        agencyName: agencyBefore.name,
+        wilaya: agencyBefore.wilayaName,
+        city: agencyBefore.cityName,
+        serviceType: agencyBefore.type,
+        status: "waiting",
+        source: Math.random() < 0.5 ? "online" : "physical",
+        createdAt: new Date().toISOString(),
+      });
+    }
+    if (mockTickets.length > 0) {
+      set((state) => ({
+        agencies: state.agencies.map((a) =>
+          a.id === agencyId
+            ? { ...a, queueNumbers: [...a.queueNumbers, ...mockTickets.map((m) => m.ticketNumber)] }
+            : a
+        ),
+        tickets: [...state.tickets, ...mockTickets],
+      }));
+    }
+
     return ticket;
   },
+
 
   nextClient: (agencyId) => {
     const state = get();
@@ -170,11 +227,31 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
     }));
 
     // Persist so client apps subscribed via realtime see the new status.
-    if (previouslyCalled && !previouslyCalled.id.startsWith("seed-")) {
+    if (previouslyCalled && !isLocalOnlyTicketId(previouslyCalled.id)) {
       supabase.from("tickets").update({ status: "served" }).eq("id", previouslyCalled.id).then(() => {});
     }
-    if (nowCalled && !nowCalled.id.startsWith("seed-")) {
+    if (nowCalled && !isLocalOnlyTicketId(nowCalled.id)) {
       supabase.from("tickets").update({ status: "called" }).eq("id", nowCalled.id).then(() => {});
+    }
+  },
+
+  serveCurrent: (agencyId) => {
+    const state = get();
+    const agency = state.agencies.find((a) => a.id === agencyId);
+    if (!agency) return;
+    const currentTicket = state.tickets.find(
+      (t) => t.agencyId === agencyId && t.ticketNumber === agency.currentNumber && (t.status === "called" || t.status === "waiting")
+    );
+    set((s) => ({
+      agencies: s.agencies.map((a) =>
+        a.id === agencyId ? { ...a, currentNumber: 0 } : a
+      ),
+      tickets: s.tickets.map((t) =>
+        currentTicket && t.id === currentTicket.id ? { ...t, status: "served" as const } : t
+      ),
+    }));
+    if (currentTicket && !isLocalOnlyTicketId(currentTicket.id)) {
+      supabase.from("tickets").update({ status: "served" }).eq("id", currentTicket.id).then(() => {});
     }
   },
 
@@ -198,7 +275,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
       ),
     }));
 
-    if (skippedTicket && !skippedTicket.id.startsWith("seed-")) {
+    if (skippedTicket && !isLocalOnlyTicketId(skippedTicket.id)) {
       supabase.from("tickets").update({ status: "skipped" }).eq("id", skippedTicket.id).then(() => {});
     }
   },
@@ -223,7 +300,7 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
       ),
     }));
 
-    if (!skipped.id.startsWith("seed-")) {
+    if (!isLocalOnlyTicketId(skipped.id)) {
       supabase.from("tickets").update({ status: "waiting" }).eq("id", skipped.id).then(() => {});
     }
   },

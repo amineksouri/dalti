@@ -49,7 +49,7 @@ export default function Dashboard() {
   const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
   const allTickets = useQueueStore((s) => s.tickets);
   const logout = useQueueStore((s) => s.logoutDashboard);
-  const { nextClient, skipTicket, recallTicket, togglePause } = useQueueStore();
+  const { nextClient, skipTicket, recallTicket, togglePause, serveCurrent } = useQueueStore();
 
   if (!agencyId) return <Navigate to="/dashboard/login" replace />;
   if (!agency) return <Navigate to="/dashboard/login" replace />;
@@ -187,14 +187,25 @@ export default function Dashboard() {
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
               </div>
 
-              <Button
-                size="lg"
-                className="w-full h-14 text-base"
-                onClick={() => handle(() => nextClient(agencyId), t("nextClient"))}
-                disabled={waiting === 0 || isPaused}
-              >
-                <ArrowRight className="h-5 w-5 mr-2" /> {t("nextClient")}
-              </Button>
+              {waiting === 0 && currentTicket && currentTicket.status !== "served" ? (
+                <Button
+                  size="lg"
+                  className="w-full h-14 text-base"
+                  onClick={() => handle(() => serveCurrent(agencyId), t("markServed"))}
+                  disabled={isPaused}
+                >
+                  <CheckCircle2 className="h-5 w-5 mr-2" /> {t("served")}
+                </Button>
+              ) : (
+                <Button
+                  size="lg"
+                  className="w-full h-14 text-base"
+                  onClick={() => handle(() => nextClient(agencyId), t("nextClient"))}
+                  disabled={waiting === 0 || isPaused}
+                >
+                  <ArrowRight className="h-5 w-5 mr-2" /> {t("nextClient")}
+                </Button>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="secondary" onClick={() => handle(() => skipTicket(agencyId), t("skipTicket"))} disabled={waiting === 0}>

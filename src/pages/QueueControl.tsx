@@ -4,23 +4,27 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowRight, SkipForward, Volume2, Pause, Play, ArrowLeft, Activity, Users } from "lucide-react";
+import { ArrowRight, SkipForward, Volume2, Pause, Play, ArrowLeft, Activity, Users, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function QueueControl() {
   const { t } = useTranslation();
   const agencyId = useQueueStore((s) => s.dashboardAgencyId);
   const allAgencies = useQueueStore((s) => s.agencies);
+  const allTickets = useQueueStore((s) => s.tickets);
   const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
-  const { nextClient, skipTicket, recallTicket, togglePause } = useQueueStore();
+  const { nextClient, skipTicket, recallTicket, togglePause, serveCurrent } = useQueueStore();
 
   if (!agencyId || !agency) return <Navigate to="/dashboard/login" replace />;
 
   const isPaused = agency.status === "paused";
   const waiting = agency.queueNumbers.length;
   const nextInLine = agency.queueNumbers.slice(0, 12);
+  const currentTicket = allTickets.find((t) => t.agencyId === agencyId && t.ticketNumber === agency.currentNumber);
+  const canServe = waiting === 0 && currentTicket && currentTicket.status !== "served";
 
   const handleNext = () => { nextClient(agencyId); toast.success(t("nextClient")); };
+  const handleServe = () => { serveCurrent(agencyId); toast.success(t("markServed")); };
   const handleSkip = () => { skipTicket(agencyId); toast(t("skipTicket")); };
   const handleRecall = () => { recallTicket(agencyId); toast(t("recallTicket")); };
 
@@ -81,9 +85,15 @@ export default function QueueControl() {
             <CardContent className="p-5 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Controls</p>
 
-              <Button onClick={handleNext} className="w-full h-16 text-base" disabled={waiting === 0 || isPaused}>
-                <ArrowRight className="h-5 w-5 mr-2" /> {t("nextClient")}
-              </Button>
+              {canServe ? (
+                <Button onClick={handleServe} className="w-full h-16 text-base" disabled={isPaused}>
+                  <CheckCircle2 className="h-5 w-5 mr-2" /> {t("served")}
+                </Button>
+              ) : (
+                <Button onClick={handleNext} className="w-full h-16 text-base" disabled={waiting === 0 || isPaused}>
+                  <ArrowRight className="h-5 w-5 mr-2" /> {t("nextClient")}
+                </Button>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <Button onClick={handleSkip} variant="secondary" className="h-12" disabled={waiting === 0}>
