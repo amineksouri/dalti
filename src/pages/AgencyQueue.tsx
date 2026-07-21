@@ -54,7 +54,7 @@ export default function AgencyQueue() {
     <div className="mx-auto max-w-2xl px-4 py-8 animate-fade-in">
       <div className="mb-6 flex items-start gap-3">
         <Button variant="ghost" size="icon" asChild className="mt-1">
-          <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to={`/agencies?wilaya=${agency.wilayaId}&city=${encodeURIComponent(agency.cityName)}`}><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
         <div className="flex-1 min-w-0">
           <p className="text-[11px] uppercase tracking-widest text-primary font-semibold">{agency.type}</p>
