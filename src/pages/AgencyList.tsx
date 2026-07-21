@@ -36,6 +36,9 @@ export default function AgencyList() {
         <Button variant="ghost" size="icon" asChild className="mt-1">
           <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
+        <Button variant="ghost" size="icon" asChild className="mt-1">
+          <Link to="/search"><ArrowLeft className="h-4 w-4" /></Link>
+        </Button>
         <div className="flex-1 min-w-0">
           <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">{t("agencies")}</p>
           <h1 className="text-2xl font-bold tracking-tight truncate">{cityName}</h1>
