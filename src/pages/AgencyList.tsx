@@ -34,9 +34,6 @@ export default function AgencyList() {
     <div className="mx-auto max-w-5xl px-4 py-8 animate-fade-in">
       <div className="mb-6 flex items-start gap-3">
         <Button variant="ghost" size="icon" asChild className="mt-1">
-          <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
-        </Button>
-        <Button variant="ghost" size="icon" asChild className="mt-1">
           <Link to="/search"><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
         <div className="flex-1 min-w-0">
