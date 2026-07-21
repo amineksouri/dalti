@@ -19,6 +19,12 @@ export default function AgencyList() {
     () => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName),
     [allAgencies, wilayaId, cityName]
   );
+  // Re-render every minute so open/closed status stays fresh.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((x) => x + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=${encodeURIComponent(`/agencies?wilaya=${wilayaId}&city=${cityName}`)}`} replace />;
 
