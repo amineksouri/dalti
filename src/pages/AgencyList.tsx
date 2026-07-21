@@ -51,7 +51,10 @@ export default function AgencyList() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {agencies.map((a) => {
-          const isOpen = a.status === "open";
+          const openNow = isAgencyOpenNow(a);
+          const isOpen = a.status === "open" && openNow;
+          const isClosed = !openNow;
+          const statusKey = isClosed ? "closed" : a.status;
           const wait = a.queueNumbers.length * 3;
           return (
             <Card key={a.id} className="group hover-lift overflow-hidden">
@@ -68,10 +71,10 @@ export default function AgencyList() {
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{a.address}</p>
                     </div>
                     <span className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      isOpen ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
+                      isOpen ? "bg-success/15 text-success" : isClosed ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground"
                     }`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-success animate-pulse" : "bg-muted-foreground"}`} />
-                      {t(a.status)}
+                      <span className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-success animate-pulse" : isClosed ? "bg-destructive" : "bg-muted-foreground"}`} />
+                      {t(statusKey)}
                     </span>
                   </div>
 
