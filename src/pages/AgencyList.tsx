@@ -1,11 +1,11 @@
 import { useSearchParams, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useQueueStore } from "@/store/queueStore";
+import { useQueueStore, isAgencyOpenNow } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users, Hash, MapPin, ArrowRight, Building2, Clock } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function AgencyList() {
   const { t } = useTranslation();
@@ -19,6 +19,12 @@ export default function AgencyList() {
     () => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName),
     [allAgencies, wilayaId, cityName]
   );
+  // Re-render every minute so open/closed status stays fresh.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((x) => x + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=${encodeURIComponent(`/agencies?wilaya=${wilayaId}&city=${cityName}`)}`} replace />;
 
@@ -28,7 +34,7 @@ export default function AgencyList() {
     <div className="mx-auto max-w-5xl px-4 py-8 animate-fade-in">
       <div className="mb-6 flex items-start gap-3">
         <Button variant="ghost" size="icon" asChild className="mt-1">
-          <Link to="/"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to="/search"><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
         <div className="flex-1 min-w-0">
           <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">{t("agencies")}</p>
@@ -45,7 +51,10 @@ export default function AgencyList() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {agencies.map((a) => {
-          const isOpen = a.status === "open";
+          const openNow = isAgencyOpenNow(a);
+          const isOpen = a.status === "open" && openNow;
+          const isClosed = !openNow;
+          const statusKey = isClosed ? "closed" : a.status;
           const wait = a.queueNumbers.length * 3;
           return (
             <Card key={a.id} className="group hover-lift overflow-hidden">
@@ -62,10 +71,10 @@ export default function AgencyList() {
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{a.address}</p>
                     </div>
                     <span className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      isOpen ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
+                      isOpen ? "bg-success/15 text-success" : isClosed ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground"
                     }`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-success animate-pulse" : "bg-muted-foreground"}`} />
-                      {t(a.status)}
+                      <span className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-success animate-pulse" : isClosed ? "bg-destructive" : "bg-muted-foreground"}`} />
+                      {t(statusKey)}
                     </span>
                   </div>
 
