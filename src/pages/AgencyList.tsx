@@ -1,11 +1,11 @@
 import { useSearchParams, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useQueueStore } from "@/store/queueStore";
+import { useQueueStore, isAgencyOpenNow } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users, Hash, MapPin, ArrowRight, Building2, Clock } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function AgencyList() {
   const { t } = useTranslation();
