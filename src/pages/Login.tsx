@@ -7,13 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LogIn } from "lucide-react";
 import { toast } from "sonner";
+import SocialLogin from "@/components/SocialLogin";
+import {safeNext} from "@/lib/business-rules";
 import logo from "@/assets/dalti-logo.png";
 
 export default function Login() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get("next") || "/";
+  const next = safeNext(params.get("next"));
   const login = useUserAuthStore((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,7 +41,7 @@ export default function Login() {
           <img src={logo} alt="DALTI" className="h-12 w-auto mx-auto mb-2 object-contain" />
           <CardTitle className="text-xl">{t("login")}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4"><SocialLogin />
           <div className="space-y-2">
             <label className="text-sm font-medium">{t("email") || "Email"}</label>
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />

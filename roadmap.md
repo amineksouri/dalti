@@ -1,9 +1,12 @@
 # DALTI adaptation roadmap
-- [ ] Replace generated public-agency catalog with approved real private businesses; remove confirmed test records.
-- [ ] Secure profile registration, sole-owner roles, business applications and private document access.
-- [ ] Adapt business discovery, profiles and existing dashboards without redesign.
-- [ ] Persist shared online/walk-in numbering, queue actions and customer notifications.
-- [ ] Implement owner administration, configurable free access, plans and subscription restrictions.
-- [ ] Prepare verified CIB/BaridiMob payments; live completion requires merchant access and provider verification documentation.
-- [ ] Add reviewed legal/content/SEO improvements and domain readiness; custom domain not purchased.
-- [ ] Verify real multi-account workflows, unauthorized API access, languages and device layouts; audit dependencies/secrets.
+- [x] Remove generated agency catalog, seeded/mock queues, six confirmed test accounts and 17 test tickets; retain 69 wilayas / 1559 commune references.
+- [x] Implement persistent profiles, confirmed sole-owner role, private applications/documents and ownership-scoped permissions.
+- [x] Adapt discovery, public service/media profiles, manual walk-in creation and existing dashboards without rebuilding the visual identity.
+- [x] Implement atomic shared numbering, authorized queue actions, persisted notifications and daily 19:00 Algeria archival.
+- [x] Implement owner account/application review, configurable free access/plans and timestamp-enforced subscription restrictions.
+- [ ] Authenticate and verify full owner/business/customer workflows: blocked until the designated owner registers and confirms a real account; no remaining auth accounts exist.
+- [ ] Complete live CIB/BaridiMob checkout and verified subscription activation: blocked on merchant contracts, provider API/verification documentation, credentials and test access. Current endpoint records unavailable attempts and never claims payment success.
+- [ ] Publish approved Terms/Privacy and user-approved marketing translations: blocked on real operator/legal details and approved copy; empty legal pages are not linked publicly.
+- [ ] Connect custom domain and verify production callbacks/HTTPS: blocked because no domain has been purchased.
+- [ ] Finish production MCP verification: deployment is withheld until publication; updated source uses approved live business data.
+- [ ] Complete authenticated security and production deployment audit: blocked on real owner session and publication; public API/browser checks, seven rule tests and 153-revision secret-pattern scan passed. Two remaining React Router advisories require compatibility-tested major upgrade or documented applicability review.

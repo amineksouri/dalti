@@ -13,7 +13,7 @@ export default defineMcp({
   title: "DALTI Queue Platform",
   version: "0.1.0",
   instructions:
-    "Tools for DALTI, a smart queue management platform for Algeria. Use list_wilayas to discover provinces and cities, list_agencies to find banks, post offices, telecoms, hospitals, and municipal offices (optionally filtered by wilaya/city/type), and get_agency_queue for live queue length, current number, and estimated wait for a specific agency.",
+    "Tools for DALTI, a smart queue management platform for Algeria. Use list_wilayas to discover provinces and cities, list_agencies to find approved private service businesses (optionally filtered by wilaya/city/type), and get_agency_queue for live queue length, current number, and estimated wait for a specific agency.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { allAgencies } from "../../../data/agencies";
+import {reader} from "../business-reader";
 
 export default defineTool({
   name: "get_agency_queue",
@@ -10,29 +10,9 @@ export default defineTool({
     agencyId: z.string().min(1).describe("Agency id from list_agencies."),
   },
   annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
-  handler: ({ agencyId }) => {
-    const a = allAgencies.find((x) => x.id === agencyId);
-    if (!a) {
-      return {
-        content: [{ type: "text", text: `Agency not found: ${agencyId}` }],
-        isError: true,
-      };
-    }
-    const info = {
-      id: a.id,
-      name: a.name,
-      type: a.type,
-      wilaya: a.wilayaName,
-      city: a.cityName,
-      status: a.status,
-      currentNumber: a.currentNumber,
-      queueLength: a.queueNumbers.length,
-      estimatedWaitMinutes: a.queueNumbers.length * 3,
-      nextTicketNumbers: a.queueNumbers.slice(0, 10),
-    };
-    return {
-      content: [{ type: "text", text: JSON.stringify(info) }],
-      structuredContent: info,
-    };
+  handler: async ({agencyId})=>{
+    const {data,error}=await reader.rpc("queue_summary",{_business:agencyId});
+    if(error||!data)return {content:[{type:"text",text:"Business unavailable"}],isError:true};
+    return {content:[{type:"text",text:JSON.stringify(data)}],structuredContent:{queue:data}};
   },
 });

@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794612620469,
+      "tag": "0000_private_business_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794612961818,
+      "tag": "0001_harden_business_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794613116895,
+      "tag": "0002_enable_daily_queue_schedule",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794613227931,
+      "tag": "0003_restrict_effective_data_api_grants",
+      "breakpoints": true
+    }
+  ]
+}

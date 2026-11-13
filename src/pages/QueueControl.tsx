@@ -23,10 +23,10 @@ export default function QueueControl() {
   const currentTicket = allTickets.find((t) => t.agencyId === agencyId && t.ticketNumber === agency.currentNumber);
   const canServe = waiting === 0 && currentTicket && currentTicket.status !== "served";
 
-  const handleNext = () => { nextClient(agencyId); toast.success(t("nextClient")); };
-  const handleServe = () => { serveCurrent(agencyId); toast.success(t("markServed")); };
-  const handleSkip = () => { skipTicket(agencyId); toast(t("skipTicket")); };
-  const handleRecall = () => { recallTicket(agencyId); toast(t("recallTicket")); };
+  const handleNext = () => { void nextClient(agencyId); };
+  const handleServe = () => { void serveCurrent(agencyId); };
+  const handleSkip = () => { void skipTicket(agencyId); };
+  const handleRecall = () => { void recallTicket(agencyId); };
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-mesh">
@@ -104,6 +104,7 @@ export default function QueueControl() {
                 </Button>
               </div>
 
+              <Button variant="outline" className="w-full" disabled={isPaused} onClick={()=>useQueueStore.getState().takeTicket(agencyId,{userId:null,source:"manual"})}>{t("addWalkIn")}</Button>
               <div className="pt-2 border-t border-dashed border-border">
                 <Button onClick={() => togglePause(agencyId)} variant={isPaused ? "default" : "outline"} className="w-full h-12">
                   {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}

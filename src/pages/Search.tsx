@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { wilayas } from "@/data/wilayas";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search as SearchIcon, MapPin, Building2, LogIn, ArrowRight } from "lucide-react";
+import {categories} from "@/lib/business-rules";
 import { useUserAuthStore } from "@/store/userAuthStore";
 
 export default function Search() {
@@ -13,15 +14,17 @@ export default function Search() {
   const navigate = useNavigate();
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
-  const [selectedWilaya, setSelectedWilaya] = useState<string>("");
-  const [selectedCity, setSelectedCity] = useState<string>("");
+  const [params] = useSearchParams();
+  const [category,setCategory]=useState(params.get("category") || "all");
+  const [selectedWilaya, setSelectedWilaya] = useState<string>(params.get("wilaya") || "");
+  const [selectedCity, setSelectedCity] = useState<string>(params.get("city") || "");
 
   const wilaya = wilayas.find((w) => w.id.toString() === selectedWilaya);
   const cities = wilaya?.cities ?? [];
 
   const handleSearch = () => {
     if (selectedWilaya && selectedCity) {
-      navigate(`/agencies?wilaya=${selectedWilaya}&city=${encodeURIComponent(selectedCity)}`);
+      navigate(`/agencies?wilaya=${selectedWilaya}&city=${encodeURIComponent(selectedCity)}&category=${category}`);
     }
   };
 
@@ -41,6 +44,7 @@ export default function Search() {
               </div>
 
 
+              <div className="space-y-2"><label className="text-xs font-semibold">{t("category")}</label><Select value={category} onValueChange={setCategory}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{t("all")}</SelectItem>{categories.map(c=><SelectItem key={c} value={c}>{t(c)}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-2">
                 <label className="text-xs font-semibold flex items-center gap-2 text-foreground">
                   <MapPin className="h-3.5 w-3.5 text-primary" />{t("selectWilaya")}
@@ -74,15 +78,7 @@ export default function Search() {
                 <ArrowRight className="h-4 w-4 ml-auto" />
               </Button>
 
-              <div className="pt-3 border-t border-dashed border-border flex items-center justify-between text-xs text-muted-foreground">
-                <span>{t("agencyOperator")}</span>
-                <button
-                  onClick={() => navigate("/dashboard/login")}
-                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                >
-                  <LogIn className="h-3 w-3" /> {t("agencyLogin") || "Agency Login"}
-                </button>
-              </div>
+
             </CardContent>
           </Card>
         </div>

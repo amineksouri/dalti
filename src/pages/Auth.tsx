@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import SocialLogin from "@/components/SocialLogin";
 import logo from "@/assets/dalti-logo.png";
 
 // Same-origin relative path guard for the `next` redirect target.
@@ -74,9 +75,7 @@ export default function Auth() {
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button variant="outline" className="w-full" onClick={handleGoogle} disabled={busy}>
-            Continue with Google
-          </Button>
+          <SocialLogin />
           <div className="text-center text-xs text-muted-foreground">or</div>
           <div className="space-y-2">
             <label className="text-sm font-medium">Email</label>

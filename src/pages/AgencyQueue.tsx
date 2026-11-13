@@ -1,3 +1,4 @@
+import BusinessPublicDetails from "@/components/BusinessPublicDetails";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueueStore, isAgencyOpenNow, isAgency24_7, AGENCY_OPEN_HOUR, AGENCY_CLOSE_HOUR } from "@/store/queueStore";
@@ -12,7 +13,7 @@ export default function AgencyQueue() {
   const { t } = useTranslation();
   const { agencyId } = useParams();
   const navigate = useNavigate();
-  const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId));
+  const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId && a.approvalStatus === "approved"));
   const takeTicket = useQueueStore((s) => s.takeTicket);
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
@@ -27,7 +28,7 @@ export default function AgencyQueue() {
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=/agency/${agencyId}`} replace />;
 
-  if (!agency) return <p className="p-8 text-center text-muted-foreground">Agency not found</p>;
+  if (!agency) return <p className="p-8 text-center text-muted-foreground">{t("notFound")}</p>;
 
   const estimatedWait = agency.queueNumbers.length * 3;
   const isPaused = agency.status === "paused";
@@ -57,7 +58,7 @@ export default function AgencyQueue() {
           <Link to={`/agencies?wilaya=${agency.wilayaId}&city=${encodeURIComponent(agency.cityName)}`}><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] uppercase tracking-widest text-primary font-semibold">{agency.type}</p>
+          <p className="text-[11px] uppercase tracking-widest text-primary font-semibold">{t(agency.type)}</p>
           <h1 className="text-xl font-bold tracking-tight truncate">{agency.name}</h1>
           <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5 mt-1">
             <MapPin className="h-3 w-3" />{agency.address}
@@ -65,13 +66,14 @@ export default function AgencyQueue() {
         </div>
       </div>
 
+      <BusinessPublicDetails id={agency.id} description={agency.description} />
       <Card className="mb-5 overflow-hidden border-0 shadow-elevated">
         <div className="relative bg-secondary text-secondary-foreground p-6">
           <div className="absolute inset-0 opacity-[0.08] bg-grid" />
           <div className="relative flex items-center justify-between">
             <div>
               <p className="text-[11px] uppercase tracking-widest opacity-70 font-semibold inline-flex items-center gap-2">
-                <Activity className="h-3 w-3" /> Now serving
+                <Activity className="h-3 w-3" /> {t("nowServing")}
               </p>
               <p className="mt-2 text-6xl font-black leading-none tabular-nums">
                 {String(agency.currentNumber).padStart(3, "0")}
@@ -109,7 +111,7 @@ export default function AgencyQueue() {
             <span className="text-xs text-muted-foreground">{agency.queueNumbers.length} tickets</span>
           </div>
           {agency.queueNumbers.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">Queue is empty — you'll be first!</p>
+            <p className="py-4 text-center text-sm text-muted-foreground">{t("emptyQueue")}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {agency.queueNumbers.slice(0, 15).map((n, i) => (
@@ -129,7 +131,7 @@ export default function AgencyQueue() {
             <p className="font-semibold text-foreground">{t("agencyClosed")}</p>
             <p className="text-muted-foreground mt-0.5">{closedMsg}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {t("openHours")}: {String(AGENCY_OPEN_HOUR).padStart(2, "0")}:00 – {String(AGENCY_CLOSE_HOUR).padStart(2, "0")}:00
+              {t("openHours")}
             </p>
           </div>
         </div>
@@ -138,7 +140,7 @@ export default function AgencyQueue() {
         <Ticket className="h-5 w-5 mr-2" />
         {isPaused ? t("paused") : !open ? t("agencyClosed") : t("takeTicket")}
       </Button>
-      {isPaused && <p className="mt-2 text-center text-xs text-muted-foreground">This agency is currently paused.</p>}
+      {isPaused && <p className="mt-2 text-center text-xs text-muted-foreground">{t("paused")}</p>}
     </div>
   );
 }

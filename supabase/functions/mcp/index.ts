@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.22.0";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.22.2";
 
 // src/lib/mcp/tools/list-wilayas.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.22.0";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.22.2";
 
 // src/data/wilayas.ts
 var wilayas = [
@@ -103,97 +103,37 @@ var list_wilayas_default = defineTool({
 });
 
 // src/lib/mcp/tools/list-agencies.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.22.0";
-import { z } from "npm:zod@^4.4.3";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.22.2";
+import { z } from "npm:zod@4.6.6";
 
-// src/data/agencies.ts
-var baseAgencyTypes = [
-  { type: "Alg\xE9rie Poste", nameTemplate: (c) => `Alg\xE9rie Poste \u2013 Agence Centrale ${c}` },
-  { type: "Alg\xE9rie T\xE9l\xE9com", nameTemplate: (c) => `Alg\xE9rie T\xE9l\xE9com \u2013 Agence Commerciale ${c}` },
-  { type: "Ooredoo", nameTemplate: (c) => `Ooredoo \u2013 Espace Service ${c}` },
-  { type: "Mobilis", nameTemplate: (c) => `Mobilis \u2013 Agence ${c}` },
-  { type: "Djezzy", nameTemplate: (c) => `Djezzy \u2013 Service Client ${c}` },
-  { type: "Public Hospital", nameTemplate: (c) => `H\xF4pital Public de ${c}` },
-  { type: "Public Clinic", nameTemplate: (c) => `Clinique Publique ${c}` },
-  { type: "Private Clinic", nameTemplate: (c) => `Clinique Priv\xE9e El Amel \u2013 ${c}` },
-  { type: "CPA Bank", nameTemplate: (c) => `CPA \u2013 Agence ${c}` },
-  { type: "BNA Bank", nameTemplate: (c) => `BNA \u2013 Agence ${c}` },
-  { type: "BEA Bank", nameTemplate: (c) => `BEA \u2013 Agence ${c}` },
-  { type: "BADR Bank", nameTemplate: (c) => `BADR \u2013 Agence ${c}` },
-  { type: "Insurance Office", nameTemplate: (c) => `SAA Assurances \u2013 ${c}` },
-  { type: "CNAS Office", nameTemplate: (c) => `CNAS \u2013 Antenne ${c}` },
-  { type: "CASNOS Office", nameTemplate: (c) => `CASNOS \u2013 Bureau ${c}` },
-  { type: "Municipality Service Center", nameTemplate: (c) => `APC ${c} \u2013 Service \xC9tat Civil` },
-  { type: "Water Utility Office", nameTemplate: (c) => `ADE \u2013 Agence ${c}` },
-  { type: "Electricity Office", nameTemplate: (c) => `Sonelgaz \u2013 Agence ${c}` },
-  { type: "Transport Office", nameTemplate: (c) => `Gare Routi\xE8re ${c} \u2013 Billetterie` },
-  { type: "Administrative Service Office", nameTemplate: (c) => `Da\xEFra de ${c} \u2013 Guichet` }
-];
-function generateAgenciesForCity(wilayaId, wilayaName, city, cityIndex) {
-  const agencies = [];
-  const count = baseAgencyTypes.length;
-  for (let i = 0; i < count; i++) {
-    const tpl = baseAgencyTypes[i];
-    const id = `${wilayaId}-${cityIndex}-${i + 1}`;
-    const queueStart = 100 + Math.floor(Math.random() * 50);
-    const queueLen = 3 + Math.floor(Math.random() * 10);
-    const queueNumbers = [];
-    for (let j = 1; j <= queueLen; j++) queueNumbers.push(queueStart + j);
-    agencies.push({
-      id,
-      name: tpl.nameTemplate(city),
-      type: tpl.type,
-      address: `${city}, ${wilayaName}`,
-      cityName: city,
-      wilayaId,
-      wilayaName,
-      currentNumber: queueStart,
-      queueNumbers,
-      status: "open"
-    });
-  }
-  return agencies;
-}
-var allAgencies = wilayas.flatMap(
-  (w) => w.cities.flatMap((city, idx) => generateAgenciesForCity(w.id, w.name, city, idx))
-);
+// src/lib/mcp/business-reader.ts
+import { createClient } from "npm:@supabase/supabase-js@^2.110.6";
+var url = "https://jrnlkpuoyamkqkajwxri.supabase.co";
+var key = "sb_publishable_P7-fJRvC06_HUTBvltPVLA_Z22fCk4K";
+var reader = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
 // src/lib/mcp/tools/list-agencies.ts
 var list_agencies_default = defineTool2({
   name: "list_agencies",
   title: "List agencies",
-  description: "List DALTI agencies, optionally filtered by wilaya name, city name, and/or agency type (e.g. 'Alg\xE9rie Poste', 'CPA Bank'). Returns the first 50 matches with live queue info.",
+  description: "List approved DALTI private businesses, optionally filtered by wilaya, commune and category.",
   inputSchema: {
     wilaya: z.string().optional().describe("Wilaya (province) name filter, case-insensitive substring."),
     city: z.string().optional().describe("City / commune name filter, case-insensitive substring."),
     type: z.string().optional().describe("Agency type filter, case-insensitive substring.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: ({ wilaya, city, type }) => {
-    const w = wilaya?.toLowerCase();
-    const c = city?.toLowerCase();
-    const t = type?.toLowerCase();
-    const results = allAgencies.filter((a) => !w || a.wilayaName.toLowerCase().includes(w)).filter((a) => !c || a.cityName.toLowerCase().includes(c)).filter((a) => !t || a.type.toLowerCase().includes(t)).slice(0, 50).map((a) => ({
-      id: a.id,
-      name: a.name,
-      type: a.type,
-      address: a.address,
-      wilaya: a.wilayaName,
-      city: a.cityName,
-      currentNumber: a.currentNumber,
-      queueLength: a.queueNumbers.length,
-      status: a.status
-    }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ count: results.length, agencies: results }) }],
-      structuredContent: { agencies: results }
-    };
+  handler: async ({ wilaya, city, type }) => {
+    const { data, error } = await reader.from("businesses").select("id,name,category,address,wilaya_id,city").eq("status", "approved").limit(500);
+    if (error) return { content: [{ type: "text", text: "Business data unavailable" }], isError: true };
+    const agencies = (data ?? []).filter((b) => (!wilaya || String(b.wilaya_id) === wilaya) && (!city || b.city.toLowerCase().includes(city.toLowerCase())) && (!type || b.category === type)).slice(0, 50);
+    return { content: [{ type: "text", text: JSON.stringify({ agencies }) }], structuredContent: { agencies } };
   }
 });
 
 // src/lib/mcp/tools/get-agency-queue.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.22.0";
-import { z as z2 } from "npm:zod@^4.4.3";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.22.2";
+import { z as z2 } from "npm:zod@4.6.6";
 var get_agency_queue_default = defineTool3({
   name: "get_agency_queue",
   title: "Get agency queue status",
@@ -202,30 +142,10 @@ var get_agency_queue_default = defineTool3({
     agencyId: z2.string().min(1).describe("Agency id from list_agencies.")
   },
   annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
-  handler: ({ agencyId }) => {
-    const a = allAgencies.find((x) => x.id === agencyId);
-    if (!a) {
-      return {
-        content: [{ type: "text", text: `Agency not found: ${agencyId}` }],
-        isError: true
-      };
-    }
-    const info = {
-      id: a.id,
-      name: a.name,
-      type: a.type,
-      wilaya: a.wilayaName,
-      city: a.cityName,
-      status: a.status,
-      currentNumber: a.currentNumber,
-      queueLength: a.queueNumbers.length,
-      estimatedWaitMinutes: a.queueNumbers.length * 3,
-      nextTicketNumbers: a.queueNumbers.slice(0, 10)
-    };
-    return {
-      content: [{ type: "text", text: JSON.stringify(info) }],
-      structuredContent: info
-    };
+  handler: async ({ agencyId }) => {
+    const { data, error } = await reader.rpc("queue_summary", { _business: agencyId });
+    if (error || !data) return { content: [{ type: "text", text: "Business unavailable" }], isError: true };
+    return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: { queue: data } };
   }
 });
 
@@ -235,7 +155,7 @@ var mcp_default = defineMcp({
   name: "dalti-mcp",
   title: "DALTI Queue Platform",
   version: "0.1.0",
-  instructions: "Tools for DALTI, a smart queue management platform for Algeria. Use list_wilayas to discover provinces and cities, list_agencies to find banks, post offices, telecoms, hospitals, and municipal offices (optionally filtered by wilaya/city/type), and get_agency_queue for live queue length, current number, and estimated wait for a specific agency.",
+  instructions: "Tools for DALTI, a smart queue management platform for Algeria. Use list_wilayas to discover provinces and cities, list_agencies to find approved private service businesses (optionally filtered by wilaya/city/type), and get_agency_queue for live queue length, current number, and estimated wait for a specific agency.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -244,5 +164,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.22.0/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.22.2/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

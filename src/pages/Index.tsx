@@ -7,13 +7,15 @@ import { Button } from "@/components/ui/button";
 import { LogIn, Ticket, Clock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useUserAuthStore } from "@/store/userAuthStore";
+import SocialLogin from "@/components/SocialLogin";
+import { safeNext } from "@/lib/business-rules";
 import logo from "@/assets/dalti-logo.png";
 
 export default function Index() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get("next") || "/search";
+  const next = safeNext(params.get("next") || sessionStorage.getItem("dalti-next"));
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
   const login = useUserAuthStore((s) => s.login);
@@ -78,6 +80,7 @@ export default function Index() {
                 <h2 className="mt-1 text-xl font-bold tracking-tight">{t("login")}</h2>
               </div>
 
+              <SocialLogin />
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-foreground">{t("email") || "Email"}</label>
                 <Input
@@ -113,12 +116,7 @@ export default function Index() {
                 </Link>
               </p>
 
-              <div className="pt-3 border-t border-dashed border-border flex items-center justify-between text-xs text-muted-foreground">
-                <span>{t("agencyOperator")}</span>
-                <Link to="/dashboard/login" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
-                  <LogIn className="h-3 w-3" /> {t("agencyLogin") || "Agency Login"}
-                </Link>
-              </div>
+              <div className="grid grid-cols-2 gap-2 border-t border-border pt-3"><Button variant="outline" asChild><Link to="/signup">{t("individual")}</Link></Button><Button variant="outline" asChild><Link to="/signup?type=business&next=/business/apply">{t("business")}</Link></Button></div>
             </CardContent>
           </Card>
         </div>
