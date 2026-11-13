@@ -1,14 +1,11 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /control
+Disallow: /business/apply
+Disallow: /my-ticket
+Disallow: /auth
+Disallow: /.lovable/oauth
+Disallow: /login
+Disallow: /signup
+Sitemap: https://dalti.lovable.app/sitemap.xml

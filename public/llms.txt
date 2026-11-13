@@ -1,0 +1,5 @@
+# DALTI
+Algerian private-business queue and reservation platform.
+- Public business listings include approved businesses only.
+- Do not access private dashboards, customer data, business applications or legal documents.
+- https://dalti.lovable.app/

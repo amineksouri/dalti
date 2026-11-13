@@ -4,6 +4,14 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "@/i18n";
+import CloudSync from "@/components/CloudSync";
+import AccessGuard from "@/components/AccessGuard";
+import PageMetadata from "@/components/PageMetadata";
+import BusinessApply from "@/pages/BusinessApply";
+import BusinessSettings from "@/pages/BusinessSettings";
+import OwnerAdmin from "@/pages/OwnerAdmin";
+import LegalPage from "@/pages/LegalPage";
+import {Link} from "react-router-dom";
 import Header from "@/components/Header";
 import Index from "./pages/Index";
 import Search from "./pages/Search";
@@ -28,7 +36,9 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <div className="flex min-h-screen flex-col">
+          <CloudSync />
           <Header />
+          <PageMetadata />
           <main className="flex-1 flex flex-col">
             <Routes>
               <Route path="/" element={<Index />} />
@@ -41,11 +51,17 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/dashboard/login" element={<DashboardLogin />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/dashboard/queue" element={<QueueControl />} />
+              <Route path="/dashboard" element={<AccessGuard><Dashboard /></AccessGuard>} />
+              <Route path="/dashboard/queue" element={<AccessGuard><QueueControl /></AccessGuard>} />
+              <Route path="/business/apply" element={<BusinessApply />} />
+              <Route path="/dashboard/settings" element={<AccessGuard><BusinessSettings /></AccessGuard>} />
+              <Route path="/control/owner" element={<AccessGuard owner><OwnerAdmin /></AccessGuard>} />
+              <Route path="/terms" element={<LegalPage kind="terms" />} />
+              <Route path="/privacy" element={<LegalPage kind="privacy" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
+          <footer className="border-t border-border px-4 py-3 text-xs text-muted-foreground flex justify-center gap-4"><Link to="/terms">Terms & Conditions</Link><Link to="/privacy">Privacy Policy</Link></footer>
         </div>
       </BrowserRouter>
     </TooltipProvider>

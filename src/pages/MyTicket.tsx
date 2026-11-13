@@ -1,3 +1,4 @@
+import Notifications from "./Notifications";
 import {useEffect,useState} from "react";
 import {supabase} from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
@@ -57,6 +58,7 @@ export default function MyTicket() {
         <p className="text-sm text-muted-foreground mt-1">{tickets.length} active {tickets.length === 1 ? "ticket" : "tickets"} today</p>
       </div>
 
+      <Notifications />
       <div className="space-y-4">
         {tickets.map((tk) => {
           const agency = allAgencies.find((a) => a.id === tk.agencyId);

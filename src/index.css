@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+
 
 @layer base {
   :root {
@@ -184,3 +184,7 @@
 }
 .animate-pulse-ring { animation: pulse-ring 2s infinite; }
 
+
+.google-signin { background: #FFFFFF; border: 1px solid #747775; color: #1F1F1F; font-size:14px; font-weight:500; gap:10px; padding-inline:12px; }
+.dark .google-signin {background:#131314;border-color:#8E918F;color:#E3E3E3;}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after {animation:none !important; transition:none !important;} }
