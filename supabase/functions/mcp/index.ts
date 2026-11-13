@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.22.0";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.22.2";
 
 // src/lib/mcp/tools/list-wilayas.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.22.0";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.22.2";
 
 // src/data/wilayas.ts
 var wilayas = [
@@ -103,8 +103,8 @@ var list_wilayas_default = defineTool({
 });
 
 // src/lib/mcp/tools/list-agencies.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.22.0";
-import { z } from "npm:zod@^4.4.3";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.22.2";
+import { z } from "npm:zod@4.6.6";
 
 // src/lib/mcp/business-reader.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.110.6";
@@ -132,8 +132,8 @@ var list_agencies_default = defineTool2({
 });
 
 // src/lib/mcp/tools/get-agency-queue.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.22.0";
-import { z as z2 } from "npm:zod@^4.4.3";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.22.2";
+import { z as z2 } from "npm:zod@4.6.6";
 var get_agency_queue_default = defineTool3({
   name: "get_agency_queue",
   title: "Get agency queue status",
@@ -164,5 +164,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.22.0/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.22.2/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

@@ -11,7 +11,7 @@ import BusinessApply from "@/pages/BusinessApply";
 import BusinessSettings from "@/pages/BusinessSettings";
 import OwnerAdmin from "@/pages/OwnerAdmin";
 import LegalPage from "@/pages/LegalPage";
-import {Link} from "react-router-dom";
+import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Index from "./pages/Index";
 import Search from "./pages/Search";
@@ -61,7 +61,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
-          <footer className="border-t border-border px-4 py-3 text-xs text-muted-foreground flex justify-center gap-4"><Link to="/terms">Terms & Conditions</Link><Link to="/privacy">Privacy Policy</Link></footer>
+          <Footer />
         </div>
       </BrowserRouter>
     </TooltipProvider>
