@@ -11,6 +11,7 @@ import BusinessApply from "@/pages/BusinessApply";
 import BusinessSettings from "@/pages/BusinessSettings";
 import OwnerAdmin from "@/pages/OwnerAdmin";
 import LegalPage from "@/pages/LegalPage";
+import Profile from "@/pages/Profile";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Index from "./pages/Index";
@@ -56,6 +57,7 @@ const App = () => (
               <Route path="/business/apply" element={<BusinessApply />} />
               <Route path="/dashboard/settings" element={<AccessGuard><BusinessSettings /></AccessGuard>} />
               <Route path="/control/owner" element={<AccessGuard owner><OwnerAdmin /></AccessGuard>} />
+              <Route path="/profile" element={<Profile />} />
               <Route path="/terms" element={<LegalPage kind="terms" />} />
               <Route path="/privacy" element={<LegalPage kind="privacy" />} />
               <Route path="*" element={<NotFound />} />

@@ -1,3 +1,4 @@
+import BusinessPublicDetails from "@/components/BusinessPublicDetails";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueueStore, isAgencyOpenNow, isAgency24_7, AGENCY_OPEN_HOUR, AGENCY_CLOSE_HOUR } from "@/store/queueStore";
@@ -27,7 +28,7 @@ export default function AgencyQueue() {
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=/agency/${agencyId}`} replace />;
 
-  if (!agency) return <p className="p-8 text-center text-muted-foreground">Agency not found</p>;
+  if (!agency) return <p className="p-8 text-center text-muted-foreground">{t("notFound")}</p>;
 
   const estimatedWait = agency.queueNumbers.length * 3;
   const isPaused = agency.status === "paused";
@@ -65,13 +66,14 @@ export default function AgencyQueue() {
         </div>
       </div>
 
+      <BusinessPublicDetails id={agency.id} description={agency.description} />
       <Card className="mb-5 overflow-hidden border-0 shadow-elevated">
         <div className="relative bg-secondary text-secondary-foreground p-6">
           <div className="absolute inset-0 opacity-[0.08] bg-grid" />
           <div className="relative flex items-center justify-between">
             <div>
               <p className="text-[11px] uppercase tracking-widest opacity-70 font-semibold inline-flex items-center gap-2">
-                <Activity className="h-3 w-3" /> Now serving
+                <Activity className="h-3 w-3" /> {t("nowServing")}
               </p>
               <p className="mt-2 text-6xl font-black leading-none tabular-nums">
                 {String(agency.currentNumber).padStart(3, "0")}
@@ -138,7 +140,7 @@ export default function AgencyQueue() {
         <Ticket className="h-5 w-5 mr-2" />
         {isPaused ? t("paused") : !open ? t("agencyClosed") : t("takeTicket")}
       </Button>
-      {isPaused && <p className="mt-2 text-center text-xs text-muted-foreground">This agency is currently paused.</p>}
+      {isPaused && <p className="mt-2 text-center text-xs text-muted-foreground">{t("paused")}</p>}
     </div>
   );
 }

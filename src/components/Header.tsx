@@ -52,6 +52,7 @@ export default function Header() {
                     <Button variant="ghost" size="sm" asChild>
                       <Link to="/my-ticket"><Ticket className="h-4 w-4 mr-1" />{t("myTicket")}</Link>
                     </Button>
+                    <Button variant="ghost" size="sm" asChild><Link to="/profile">{t("account")}</Link></Button>
                     {businessId && <Button variant="ghost" size="sm" asChild><Link to="/dashboard">{t("dashboard")}</Link></Button>}
                     <Button variant="ghost" size="sm" onClick={async () => { await logout(); navigate("/"); }} title={user.fullName}>
                       <LogOut className="h-4 w-4 mr-1" />{t("logout")}
