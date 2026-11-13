@@ -5,6 +5,7 @@ import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users, Hash, MapPin, ArrowRight, Building2, Clock } from "lucide-react";
+import {wilayas} from "@/data/wilayas";
 import { useEffect, useMemo, useState } from "react";
 
 export default function AgencyList() {
@@ -16,7 +17,7 @@ export default function AgencyList() {
   const authReady = useUserAuthStore((s) => s.ready);
   const allAgencies = useQueueStore((s) => s.agencies);
   const agencies = useMemo(
-    () => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName),
+    () => allAgencies.filter((a) => a.wilayaId === wilayaId && a.cityName === cityName && a.approvalStatus === "approved" && (!params.get("category") || params.get("category") === "all" || a.type === params.get("category"))),
     [allAgencies, wilayaId, cityName]
   );
   // Re-render every minute so open/closed status stays fresh.
@@ -28,19 +29,19 @@ export default function AgencyList() {
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to={`/login?next=${encodeURIComponent(`/agencies?wilaya=${wilayaId}&city=${cityName}`)}`} replace />;
 
-  const wilayaName = agencies[0]?.wilayaName;
+  const wilayaName = wilayas.find(w=>w.id===wilayaId)?.name;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 animate-fade-in">
       <div className="mb-6 flex items-start gap-3">
         <Button variant="ghost" size="icon" asChild className="mt-1">
-          <Link to="/search"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to={`/search?${params.toString()}`}><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
         <div className="flex-1 min-w-0">
           <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">{t("agencies")}</p>
           <h1 className="text-2xl font-bold tracking-tight truncate">{cityName}</h1>
           <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5 mt-0.5">
-            <MapPin className="h-3.5 w-3.5" />{wilayaName} · {agencies.length} agencies
+            <MapPin className="h-3.5 w-3.5" />{wilayaName} · {agencies.length} {t("businesses")}
           </p>
         </div>
       </div>
@@ -63,7 +64,7 @@ export default function AgencyList() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-primary font-semibold">
-                        <Building2 className="h-3 w-3" /> {a.type}
+                        <Building2 className="h-3 w-3" /> {t(a.type)}
                       </div>
                       <h3 className="mt-1.5 font-semibold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
                         {a.name}

@@ -12,7 +12,7 @@ export default function AgencyQueue() {
   const { t } = useTranslation();
   const { agencyId } = useParams();
   const navigate = useNavigate();
-  const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId));
+  const agency = useQueueStore((s) => s.agencies.find((a) => a.id === agencyId && a.approvalStatus === "approved"));
   const takeTicket = useQueueStore((s) => s.takeTicket);
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
@@ -57,7 +57,7 @@ export default function AgencyQueue() {
           <Link to={`/agencies?wilaya=${agency.wilayaId}&city=${encodeURIComponent(agency.cityName)}`}><ArrowLeft className="h-4 w-4" /></Link>
         </Button>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] uppercase tracking-widest text-primary font-semibold">{agency.type}</p>
+          <p className="text-[11px] uppercase tracking-widest text-primary font-semibold">{t(agency.type)}</p>
           <h1 className="text-xl font-bold tracking-tight truncate">{agency.name}</h1>
           <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5 mt-1">
             <MapPin className="h-3 w-3" />{agency.address}
@@ -109,7 +109,7 @@ export default function AgencyQueue() {
             <span className="text-xs text-muted-foreground">{agency.queueNumbers.length} tickets</span>
           </div>
           {agency.queueNumbers.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">Queue is empty — you'll be first!</p>
+            <p className="py-4 text-center text-sm text-muted-foreground">{t("emptyQueue")}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {agency.queueNumbers.slice(0, 15).map((n, i) => (
@@ -129,7 +129,7 @@ export default function AgencyQueue() {
             <p className="font-semibold text-foreground">{t("agencyClosed")}</p>
             <p className="text-muted-foreground mt-0.5">{closedMsg}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {t("openHours")}: {String(AGENCY_OPEN_HOUR).padStart(2, "0")}:00 – {String(AGENCY_CLOSE_HOUR).padStart(2, "0")}:00
+              {t("openHours")}
             </p>
           </div>
         </div>
