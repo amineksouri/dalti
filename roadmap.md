@@ -9,4 +9,4 @@
 - [ ] Publish approved Terms/Privacy and user-approved marketing translations: blocked on real operator/legal details and approved copy; empty legal pages are not linked publicly.
 - [ ] Connect custom domain and verify production callbacks/HTTPS: blocked because no domain has been purchased.
 - [ ] Finish production MCP verification: deployment is withheld until publication; updated source uses approved live business data.
-- [ ] Complete authenticated security and production deployment audit: blocked on real owner session and publication; public API/browser checks, seven rule tests and 153-revision secret-pattern scan passed. Two remaining React Router advisories require compatibility-tested major upgrade or documented applicability review.
+- [ ] Complete authenticated security and production deployment audit: blocked on real owner session and publication; public API/browser checks, seven rule tests and 153-revision secret-pattern scan passed. Production dependencies were upgraded and public navigation reverified.
