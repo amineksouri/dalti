@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sdk_version": "0.22.0",
+  "sdk_version": "0.22.2",
   "path": "/functions/v1/mcp",
   "auth": {
     "type": "oauth",
@@ -35,7 +35,7 @@
       {
         "name": "list_agencies",
         "title": "List agencies",
-        "description": "List DALTI agencies, optionally filtered by wilaya name, city name, and/or agency type (e.g. 'Algérie Poste', 'CPA Bank'). Returns the first 50 matches with live queue info.",
+        "description": "List approved DALTI private businesses, optionally filtered by wilaya, commune and category.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
