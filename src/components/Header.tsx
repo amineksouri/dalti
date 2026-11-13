@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogIn, LogOut, UserPlus, Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import logo from "@/assets/dalti-logo.png";
+import {useQueueStore} from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
 
 export default function Header() {
@@ -16,6 +17,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const user = useUserAuthStore((s) => s.currentUser);
+  const businessId = useQueueStore((s)=>s.dashboardAgencyId);
   const logout = useUserAuthStore((s) => s.logout);
 
   const changeLanguage = (lng: string) => {
@@ -50,6 +52,7 @@ export default function Header() {
                     <Button variant="ghost" size="sm" asChild>
                       <Link to="/my-ticket"><Ticket className="h-4 w-4 mr-1" />{t("myTicket")}</Link>
                     </Button>
+                    {businessId && <Button variant="ghost" size="sm" asChild><Link to="/dashboard">{t("dashboard")}</Link></Button>}
                     <Button variant="ghost" size="sm" onClick={async () => { await logout(); navigate("/"); }} title={user.fullName}>
                       <LogOut className="h-4 w-4 mr-1" />{t("logout")}
                     </Button>
@@ -110,6 +113,7 @@ export default function Header() {
                         <Button variant="ghost" className="justify-start" asChild onClick={() => setMobileOpen(false)}>
                           <Link to="/my-ticket"><Ticket className="h-4 w-4 mr-2" />{t("myTicket")}</Link>
                         </Button>
+                        {businessId && <Button variant="ghost" asChild><Link to="/dashboard">{t("dashboard")}</Link></Button>}
                         <Button variant="ghost" className="justify-start" onClick={async () => { await logout(); navigate("/"); setMobileOpen(false); }} title={user.fullName}>
                           <LogOut className="h-4 w-4 mr-2" />{t("logout")}
                         </Button>

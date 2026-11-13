@@ -8,7 +8,7 @@ import {
   LogOut, Globe, Monitor, Mail, Activity, CheckCircle2, Building2, MapPin, Sparkles, DoorOpen,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { emailForAgency, UNIVERSAL_PASSWORD } from "@/data/agencyAccounts";
+
 import { toast } from "sonner";
 
 function KpiCard({
@@ -65,7 +65,7 @@ export default function Dashboard() {
   const nextInLine = agency.queueNumbers.slice(0, 8);
   const isPaused = agency.status === "paused";
 
-  const handle = (fn: () => void, msg: string) => { fn(); toast(msg); };
+  const handle = (fn: () => Promise<void>, _msg: string) => { void fn(); };
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-mesh">
@@ -79,16 +79,12 @@ export default function Dashboard() {
             </div>
             <h1 className="mt-3 text-3xl font-bold tracking-tight truncate">{agency.name}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" />{agency.type}</span>
+              <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" />{t(agency.type)}</span>
               <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{agency.cityName}, {agency.wilayaName}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-dashed border-border bg-card/60 px-3 py-2 text-xs">
-              <Mail className="h-3.5 w-3.5 text-primary" />
-              <span className="font-medium">{emailForAgency(agency)}</span>
-              <span className="text-muted-foreground font-mono">· {UNIVERSAL_PASSWORD}</span>
-            </div>
+            <Button variant="outline" asChild><Link to="/dashboard/settings">{t("businessSettings")}</Link></Button>
             <Button variant="outline" size="sm" onClick={logout}>
               <LogOut className="h-4 w-4" />{t("logout")}
             </Button>
@@ -122,11 +118,11 @@ export default function Dashboard() {
                       <div className="flex flex-wrap gap-2">
                         <Badge variant="outline" className="border-white/20 bg-white/10 text-primary-foreground gap-1">
                           {currentTicket.source === "online" ? <Globe className="h-3 w-3" /> : <Monitor className="h-3 w-3" />}
-                          {currentTicket.source === "online" ? "Online" : "Physical"}
+                          {currentTicket.source === "online" ? t("online") : t("manual")}
                         </Badge>
                         <Badge variant="outline" className="border-white/20 bg-white/10 text-primary-foreground gap-1">
                           <DoorOpen className="h-3 w-3" />
-                          Counter {((currentTicket.ticketNumber - 1) % 4) + 1}
+                          {currentTicket.counter ?? t("counter")}
                         </Badge>
                       </div>
                     )}
@@ -135,11 +131,11 @@ export default function Dashboard() {
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm opacity-80">
                       <span className="inline-flex items-center gap-1.5">
                         {currentTicket.source === "online" ? <Globe className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
-                        Source: <span className="font-semibold">{currentTicket.source === "online" ? "Online" : "Physical"}</span>
+                        Source: <span className="font-semibold">{currentTicket.source === "online" ? t("online") : t("manual")}</span>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <DoorOpen className="h-3.5 w-3.5" />
-                        Counter: <span className="font-semibold">Counter {((currentTicket.ticketNumber - 1) % 4) + 1}</span>
+                        Counter: <span className="font-semibold">{currentTicket.counter ?? t("counter")}</span>
                       </span>
                     </div>
                   ) : (
@@ -225,6 +221,7 @@ export default function Dashboard() {
                 {isPaused ? t("resumeQueue") : t("pauseQueue")}
               </Button>
 
+              <Button variant="outline" className="w-full" disabled={isPaused} onClick={()=>useQueueStore.getState().takeTicket(agencyId,{userId:null,source:"manual"})}>{t("addWalkIn")}</Button>
               <Button asChild variant="ghost" className="w-full text-muted-foreground">
                 <Link to="/dashboard/queue">Open full control view →</Link>
               </Button>
@@ -285,12 +282,12 @@ export default function Dashboard() {
                     <div className="col-span-6 sm:col-span-3 flex justify-end sm:justify-start">
                       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                         {isOnline ? <Globe className="h-3 w-3" /> : <Monitor className="h-3 w-3" />}
-                        {isOnline ? "Online" : "Physical"}
+                        {isOnline ? t("online") : t("manual")}
                       </span>
                     </div>
                     <div className="col-span-12 sm:col-span-4 flex justify-end mt-2 sm:mt-0">
                       <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusTone}`}>
-                        {t(isCurrent ? "called" : tk.status)}
+                        {t(tk.status)}
                       </span>
                     </div>
                   </div>

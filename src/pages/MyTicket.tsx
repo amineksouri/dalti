@@ -1,3 +1,5 @@
+import {useEffect,useState} from "react";
+import {supabase} from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
 import { useQueueStore, currentBusinessDayStart, type Ticket } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
@@ -8,11 +10,12 @@ import { Link, Navigate } from "react-router-dom";
 import { Ticket as TicketIcon, MapPin, Building2, Calendar, Globe, Monitor } from "lucide-react";
 
 function SourceBadge({ source }: { source: Ticket["source"] }) {
+  const {t}=useTranslation();
   const isOnline = source === "online";
   return (
     <Badge variant="outline" className="text-[10px] gap-1">
       {isOnline ? <Globe className="h-3 w-3" /> : <Monitor className="h-3 w-3" />}
-      {isOnline ? "Online booking" : "Physical machine"}
+      {t(isOnline ? "online" : "manual")}
     </Badge>
   );
 }
@@ -24,6 +27,8 @@ export default function MyTicket() {
   const allAgencies = useQueueStore((s) => s.agencies);
   const allTickets = useQueueStore((s) => s.tickets);
 
+  const [positions,setPositions]=useState<Record<string,number>>({});
+  useEffect(()=>{void Promise.all(allTickets.filter(t=>t.userId===currentUserId).map(async ticket=>{const {data}=await supabase.rpc("ticket_position",{_ticket:ticket.id});return [ticket.id,data??0] as const;})).then(rows=>setPositions(Object.fromEntries(rows)));},[allTickets,currentUserId]);
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to="/login?next=/my-ticket" replace />;
 
@@ -55,13 +60,9 @@ export default function MyTicket() {
       <div className="space-y-4">
         {tickets.map((tk) => {
           const agency = allAgencies.find((a) => a.id === tk.agencyId);
-          const peopleAhead = agency
-            ? Math.max(0, tk.ticketNumber - agency.currentNumber - 1)
-            : 0;
-          const queuePosition = agency
-            ? Math.max(0, agency.queueNumbers.indexOf(tk.ticketNumber) + 1)
-            : 0;
-          const isCurrent = agency?.currentNumber === tk.ticketNumber;
+          const queuePosition = positions[tk.id] ?? 0;
+          const peopleAhead = Math.max(0,queuePosition-1);
+          const isCurrent = tk.status === "called";
           return (
             <Card key={tk.id} className="overflow-hidden hover-lift">
               {/* Boarding-pass header */}
@@ -119,7 +120,7 @@ export default function MyTicket() {
                       variant={isCurrent || tk.status === "called" ? "success" : "secondary"}
                       className="text-[10px] mt-1"
                     >
-                      {t(isCurrent ? "called" : tk.status)}
+                      {t(tk.status)}
                     </Badge>
                   </div>
                 </div>
