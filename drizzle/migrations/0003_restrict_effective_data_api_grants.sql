@@ -1,0 +1,13 @@
+REVOKE ALL ON public.profiles,public.user_roles,public.business_details,public.business_files,public.notifications,public.payments,public.subscriptions,public.admin_audit,public.queue_state,public.administrative_communes,public.businesses,public.business_hours,public.services,public.subscription_plans,public.platform_settings FROM anon,authenticated;
+GRANT SELECT ON public.businesses,public.business_hours,public.services,public.subscription_plans,public.platform_settings,public.queue_state,public.administrative_communes TO anon,authenticated;
+GRANT SELECT ON public.profiles,public.user_roles,public.business_details,public.business_files,public.notifications,public.payments,public.subscriptions,public.admin_audit TO authenticated;
+GRANT UPDATE ON public.profiles TO authenticated;
+GRANT INSERT,UPDATE ON public.businesses,public.business_details,public.platform_settings,public.subscription_plans TO authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.business_hours,public.services TO authenticated;
+GRANT INSERT,DELETE ON public.business_files TO authenticated;
+GRANT UPDATE(read_at) ON public.notifications TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.admin_business_status(uuid,text,text),public.business_has_access(uuid),public.create_ticket(uuid,text),public.queue_action(uuid,text),public.ticket_position(uuid),public.reset_business_queues(),public.sync_auth_profile(),public.initialize_business_queue(),public.audit_business_change(),public.guard_business(),public.guard_profile(),public.enforce_ticket_identity(),public.validate_business_location(),public.validate_legal_information(),public.validate_settings() FROM PUBLIC,anon;
+REVOKE EXECUTE ON FUNCTION public.reset_business_queues(),public.sync_auth_profile(),public.initialize_business_queue(),public.audit_business_change(),public.guard_business(),public.guard_profile(),public.enforce_ticket_identity(),public.validate_business_location(),public.validate_legal_information(),public.validate_settings() FROM authenticated;
+GRANT EXECUTE ON FUNCTION public.is_platform_owner(),public.owns_business(uuid,boolean),public.business_visible(uuid),public.business_open(uuid),public.queue_summary(uuid) TO anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.business_has_access(uuid),public.create_ticket(uuid,text),public.queue_action(uuid,text),public.ticket_position(uuid),public.admin_business_status(uuid,text,text) TO authenticated;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO service_role;
