@@ -107,56 +107,7 @@ import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.22.0";
 import { z } from "npm:zod@^4.4.3";
 
 // src/data/agencies.ts
-var baseAgencyTypes = [
-  { type: "Alg\xE9rie Poste", nameTemplate: (c) => `Alg\xE9rie Poste \u2013 Agence Centrale ${c}` },
-  { type: "Alg\xE9rie T\xE9l\xE9com", nameTemplate: (c) => `Alg\xE9rie T\xE9l\xE9com \u2013 Agence Commerciale ${c}` },
-  { type: "Ooredoo", nameTemplate: (c) => `Ooredoo \u2013 Espace Service ${c}` },
-  { type: "Mobilis", nameTemplate: (c) => `Mobilis \u2013 Agence ${c}` },
-  { type: "Djezzy", nameTemplate: (c) => `Djezzy \u2013 Service Client ${c}` },
-  { type: "Public Hospital", nameTemplate: (c) => `H\xF4pital Public de ${c}` },
-  { type: "Public Clinic", nameTemplate: (c) => `Clinique Publique ${c}` },
-  { type: "Private Clinic", nameTemplate: (c) => `Clinique Priv\xE9e El Amel \u2013 ${c}` },
-  { type: "CPA Bank", nameTemplate: (c) => `CPA \u2013 Agence ${c}` },
-  { type: "BNA Bank", nameTemplate: (c) => `BNA \u2013 Agence ${c}` },
-  { type: "BEA Bank", nameTemplate: (c) => `BEA \u2013 Agence ${c}` },
-  { type: "BADR Bank", nameTemplate: (c) => `BADR \u2013 Agence ${c}` },
-  { type: "Insurance Office", nameTemplate: (c) => `SAA Assurances \u2013 ${c}` },
-  { type: "CNAS Office", nameTemplate: (c) => `CNAS \u2013 Antenne ${c}` },
-  { type: "CASNOS Office", nameTemplate: (c) => `CASNOS \u2013 Bureau ${c}` },
-  { type: "Municipality Service Center", nameTemplate: (c) => `APC ${c} \u2013 Service \xC9tat Civil` },
-  { type: "Water Utility Office", nameTemplate: (c) => `ADE \u2013 Agence ${c}` },
-  { type: "Electricity Office", nameTemplate: (c) => `Sonelgaz \u2013 Agence ${c}` },
-  { type: "Transport Office", nameTemplate: (c) => `Gare Routi\xE8re ${c} \u2013 Billetterie` },
-  { type: "Administrative Service Office", nameTemplate: (c) => `Da\xEFra de ${c} \u2013 Guichet` }
-];
-function generateAgenciesForCity(wilayaId, wilayaName, city, cityIndex) {
-  const agencies = [];
-  const count = baseAgencyTypes.length;
-  for (let i = 0; i < count; i++) {
-    const tpl = baseAgencyTypes[i];
-    const id = `${wilayaId}-${cityIndex}-${i + 1}`;
-    const queueStart = 100 + Math.floor(Math.random() * 50);
-    const queueLen = 3 + Math.floor(Math.random() * 10);
-    const queueNumbers = [];
-    for (let j = 1; j <= queueLen; j++) queueNumbers.push(queueStart + j);
-    agencies.push({
-      id,
-      name: tpl.nameTemplate(city),
-      type: tpl.type,
-      address: `${city}, ${wilayaName}`,
-      cityName: city,
-      wilayaId,
-      wilayaName,
-      currentNumber: queueStart,
-      queueNumbers,
-      status: "open"
-    });
-  }
-  return agencies;
-}
-var allAgencies = wilayas.flatMap(
-  (w) => w.cities.flatMap((city, idx) => generateAgenciesForCity(w.id, w.name, city, idx))
-);
+var allAgencies = [];
 
 // src/lib/mcp/tools/list-agencies.ts
 var list_agencies_default = defineTool2({

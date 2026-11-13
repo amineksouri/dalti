@@ -1,102 +1,16 @@
-import { create } from "zustand";
-import { supabase } from "@/integrations/supabase/client";
-import type { Session } from "@supabase/supabase-js";
-
-export interface AppUser {
-  id: string;
-  fullName: string;
-  email: string;
-  phone: string;
-}
-
-type AuthResult = { ok: true; user: AppUser } | { ok: false; error: string };
-
-interface UserAuthState {
-  currentUser: AppUser | null;
-  currentUserId: string | null;
-  /** @deprecated kept for backward compat with existing selectors */
-  users: AppUser[];
-  ready: boolean;
-  signup: (data: { fullName: string; email: string; phone: string; password: string }) => Promise<AuthResult>;
-  login: (email: string, password: string) => Promise<AuthResult>;
-  logout: () => Promise<void>;
-  getCurrentUser: () => AppUser | null;
-}
-
-function sessionToUser(session: Session | null): AppUser | null {
-  if (!session?.user) return null;
-  const u = session.user;
-  const meta = (u.user_metadata ?? {}) as { full_name?: string; fullName?: string; phone?: string };
-  return {
-    id: u.id,
-    email: u.email ?? "",
-    fullName: meta.full_name ?? meta.fullName ?? u.email ?? "",
-    phone: meta.phone ?? u.phone ?? "",
-  };
-}
-
-export const useUserAuthStore = create<UserAuthState>((set, get) => ({
-  currentUser: null,
-  currentUserId: null,
-  users: [],
-  ready: false,
-
-  signup: async ({ fullName, email, phone, password }) => {
-    const e = email.trim().toLowerCase();
-    const { data, error } = await supabase.auth.signUp({
-      email: e,
-      password,
-      options: {
-        data: { full_name: fullName, phone },
-        emailRedirectTo: `${window.location.origin}/`,
-      },
-    });
-    if (error) return { ok: false, error: error.message };
-    const user = sessionToUser(data.session);
-    if (!user) {
-      // Session missing (email confirm required); attempt sign-in fallback
-      const signIn = await supabase.auth.signInWithPassword({ email: e, password });
-      if (signIn.error) return { ok: false, error: signIn.error.message };
-      const u = sessionToUser(signIn.data.session);
-      return u ? { ok: true, user: u } : { ok: false, error: "Signup succeeded but session missing" };
-    }
-    return { ok: true, user };
-  },
-
-  login: async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
-    if (error) return { ok: false, error: error.message };
-    const user = sessionToUser(data.session);
-    return user ? { ok: true, user } : { ok: false, error: "Invalid session" };
-  },
-
-  logout: async () => {
-    await supabase.auth.signOut();
-  },
-
-  getCurrentUser: () => get().currentUser,
-}));
-
-// Bootstrap: hydrate from existing session and subscribe to changes.
-supabase.auth.onAuthStateChange((_event, session) => {
-  const user = sessionToUser(session);
-  useUserAuthStore.setState({
-    currentUser: user,
-    currentUserId: user?.id ?? null,
-    users: user ? [user] : [],
-    ready: true,
-  });
-});
-
-supabase.auth.getSession().then(({ data }) => {
-  const user = sessionToUser(data.session);
-  useUserAuthStore.setState({
-    currentUser: user,
-    currentUserId: user?.id ?? null,
-    users: user ? [user] : [],
-    ready: true,
-  });
-});
+import {create} from 'zustand';
+import {supabase} from '@/integrations/supabase/client';
+import type {User} from '@supabase/supabase-js';
+import {z} from 'zod';
+export interface AppUser {id:string;fullName:string;email:string;phone:string;dateOfBirth?:string;accountType?:string;}
+type Result={ok:true;user?:AppUser;confirmationRequired?:boolean}|{ok:false;error:string};
+interface State {currentUser:AppUser|null;currentUserId:string|null;users:AppUser[];ready:boolean;isOwner:boolean;signup:(data:{fullName:string;email:string;phone:string;password:string;dateOfBirth?:string;accountType?:string})=>Promise<Result>;login:(email:string,password:string)=>Promise<Result>;logout:()=>Promise<void>;getCurrentUser:()=>AppUser|null;}
+const credentials=z.object({email:z.string().trim().email().max(255),password:z.string().min(6).max(128)});
+function toUser(u:User):AppUser{return {id:u.id,email:u.email??'',fullName:u.user_metadata.full_name??'',phone:u.user_metadata.phone??'',dateOfBirth:u.user_metadata.date_of_birth,accountType:u.user_metadata.account_type??'individual'};}
+export const useUserAuthStore=create<State>((set,get)=>({currentUser:null,currentUserId:null,users:[],ready:false,isOwner:false,
+ signup:async(data)=>{const parsed=credentials.extend({fullName:z.string().trim().min(1).max(100),phone:z.string().trim().min(6).max(30),dateOfBirth:z.string().optional(),accountType:z.enum(['individual','business']).optional()}).safeParse(data);if(!parsed.success)return {ok:false,error:parsed.error.issues[0]?.message??'Invalid information'};const {data:result,error}=await supabase.auth.signUp({email:data.email.trim().toLowerCase(),password:data.password,options:{data:{full_name:data.fullName,phone:data.phone,date_of_birth:data.dateOfBirth,account_type:data.accountType??'individual'},emailRedirectTo:window.location.origin}});if(error)return {ok:false,error:error.message};return {ok:true,confirmationRequired:!result.session,user:result.user?toUser(result.user):undefined};},
+ login:async(email,password)=>{const parsed=credentials.safeParse({email,password});if(!parsed.success)return {ok:false,error:parsed.error.issues[0]?.message??'Invalid credentials'};const {data,error}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password});return error?{ok:false,error:error.message}:{ok:true,user:toUser(data.user)};},
+ logout:async()=>{const {error}=await supabase.auth.signOut();if(error)throw error;set({currentUser:null,currentUserId:null,users:[],isOwner:false});},getCurrentUser:()=>get().currentUser}));
+let version=0;
+async function hydrate(){const current=++version;const {data}=await supabase.auth.getUser();if(current!==version)return;const user=data.user?toUser(data.user):null;let isOwner=false;if(user){const {data:profile}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();if(profile){user.fullName=profile.full_name;user.phone=profile.phone;user.dateOfBirth=profile.date_of_birth??undefined;user.accountType=profile.account_type;}const result=await supabase.rpc('is_platform_owner');isOwner=result.data===true;}if(current!==version)return;useUserAuthStore.setState({currentUser:user,currentUserId:user?.id??null,users:user?[user]:[],isOwner,ready:true});}
+supabase.auth.onAuthStateChange(()=>{window.setTimeout(()=>void hydrate(),0);});void hydrate();
