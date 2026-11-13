@@ -38,6 +38,21 @@ export type Database = {
         }
         Relationships: []
       }
+      administrative_communes: {
+        Row: {
+          name: string
+          wilaya_id: number
+        }
+        Insert: {
+          name: string
+          wilaya_id: number
+        }
+        Update: {
+          name?: string
+          wilaya_id?: number
+        }
+        Relationships: []
+      }
       business_details: {
         Row: {
           business_id: string
@@ -597,6 +612,7 @@ export type Database = {
         Returns: undefined
       }
       queue_summary: { Args: { _business: string }; Returns: Json }
+      reset_business_queues: { Args: never; Returns: undefined }
       ticket_position: { Args: { _ticket: string }; Returns: number }
     }
     Enums: {
