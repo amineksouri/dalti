@@ -28,7 +28,7 @@ export default function Login() {
     setBusy(false);
     if (r.ok) {
       toast.success(t("welcomeBack") || "Welcome back");
-      navigate(next, { replace: true });
+      navigate(useUserAuthStore.getState().profileIncomplete ? "/profile" : next, { replace: true });
     } else {
       toast.error((r as { ok: false; error: string }).error);
     }
