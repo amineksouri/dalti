@@ -18,12 +18,13 @@ export default function Index() {
   const next = safeNext(params.get("next") || sessionStorage.getItem("dalti-next"));
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
+  const profileIncomplete = useUserAuthStore((s) => s.profileIncomplete);
   const login = useUserAuthStore((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (authReady && currentUserId) return <Navigate to={next} replace />;
+  if (authReady && currentUserId) return <Navigate to={profileIncomplete ? "/profile" : next} replace />;
 
   const handleLogin = async () => {
     setBusy(true);
@@ -31,7 +32,7 @@ export default function Index() {
     setBusy(false);
     if (r.ok) {
       toast.success(t("welcomeBack") || "Welcome back");
-      navigate(next, { replace: true });
+      navigate(useUserAuthStore.getState().profileIncomplete ? "/profile" : next, { replace: true });
     } else {
       toast.error((r as { ok: false; error: string }).error);
     }
@@ -116,7 +117,6 @@ export default function Index() {
                 </Link>
               </p>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-border pt-3"><Button variant="outline" asChild><Link to="/signup">{t("individual")}</Link></Button><Button variant="outline" asChild><Link to="/signup?type=business&next=/business/apply">{t("business")}</Link></Button></div>
             </CardContent>
           </Card>
         </div>
