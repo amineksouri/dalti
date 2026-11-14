@@ -16,7 +16,7 @@ export default function Signup() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
-  const accountType = params.get("type") === "business" ? "business" : "individual";
+  const [accountType, setAccountType] = useState<"individual" | "business">(params.get("type") === "business" ? "business" : "individual");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [confirmationRequired, setConfirmationRequired] = useState(false);
   const signup = useUserAuthStore((s) => s.signup);
@@ -51,11 +51,15 @@ export default function Signup() {
           <CardTitle className="text-xl">{t("signup") || "Sign up"}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant={accountType === "individual" ? "default" : "outline"} onClick={() => setAccountType("individual")}>{t("individual")}</Button>
+            <Button type="button" variant={accountType === "business" ? "default" : "outline"} onClick={() => setAccountType("business")}>{t("business")}</Button>
+          </div>
           {accountType === "individual" && <SocialLogin />}
           <div className="grid sm:grid-cols-2 gap-x-4 gap-y-3">
-            <div className="space-y-1.5"><label htmlFor="dob" className="text-sm font-medium">{t("dateOfBirth")}</label><Input id="dob" type="date" value={dateOfBirth} max={new Date().toISOString().slice(0,10)} onChange={e=>setDateOfBirth(e.target.value)} /></div>
+            {accountType === "individual" && <div className="space-y-1.5"><label htmlFor="dob" className="text-sm font-medium">{t("dateOfBirth")}</label><Input id="dob" type="date" value={dateOfBirth} max={new Date().toISOString().slice(0,10)} onChange={e=>setDateOfBirth(e.target.value)} /></div>}
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-sm font-medium">{t("fullName") || "Full name"}</label>
+              <label className="text-sm font-medium">{accountType === "business" ? t("ownerFullName") : t("fullName") || "Full name"}</label>
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="space-y-1.5">
