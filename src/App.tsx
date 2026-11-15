@@ -9,6 +9,7 @@ import AccessGuard from "@/components/AccessGuard";
 import PageMetadata from "@/components/PageMetadata";
 import BusinessApply from "@/pages/BusinessApply";
 import BusinessSettings from "@/pages/BusinessSettings";
+import OwnerLogin from "@/pages/OwnerLogin";
 import OwnerAdmin from "@/pages/OwnerAdmin";
 import LegalPage from "@/pages/LegalPage";
 import Profile from "@/pages/Profile";
@@ -56,6 +57,7 @@ const App = () => (
               <Route path="/dashboard/queue" element={<AccessGuard><QueueControl /></AccessGuard>} />
               <Route path="/business/apply" element={<BusinessApply />} />
               <Route path="/dashboard/settings" element={<AccessGuard><BusinessSettings /></AccessGuard>} />
+              <Route path="/control/login" element={<OwnerLogin />} />
               <Route path="/control/owner" element={<AccessGuard owner><OwnerAdmin /></AccessGuard>} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/terms" element={<LegalPage kind="terms" />} />

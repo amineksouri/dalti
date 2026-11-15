@@ -577,6 +577,7 @@ export type Database = {
       business_has_access: { Args: { _id: string }; Returns: boolean }
       business_open: { Args: { _id: string }; Returns: boolean }
       business_visible: { Args: { _id: string }; Returns: boolean }
+      cleanup_account_data: { Args: { _user: string }; Returns: undefined }
       create_ticket: {
         Args: { _business: string; _source?: string }
         Returns: {

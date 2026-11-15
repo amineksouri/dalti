@@ -9,6 +9,7 @@ import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import SocialLogin from "@/components/SocialLogin";
 import { safeNext } from "@/lib/business-rules";
+import BusinessSignup from "@/components/BusinessSignup";
 import logo from "@/assets/dalti-logo.png";
 
 export default function Signup() {
@@ -55,11 +56,12 @@ export default function Signup() {
             <Button type="button" variant={accountType === "individual" ? "default" : "outline"} onClick={() => setAccountType("individual")}>{t("individual")}</Button>
             <Button type="button" variant={accountType === "business" ? "default" : "outline"} onClick={() => setAccountType("business")}>{t("business")}</Button>
           </div>
-          {accountType === "individual" && <SocialLogin />}
+          {accountType === "business" ? <BusinessSignup /> : <>
+          <SocialLogin />
           <div className="grid sm:grid-cols-2 gap-x-4 gap-y-3">
             {accountType === "individual" && <div className="space-y-1.5"><label htmlFor="dob" className="text-sm font-medium">{t("dateOfBirth")}</label><Input id="dob" type="date" value={dateOfBirth} max={new Date().toISOString().slice(0,10)} onChange={e=>setDateOfBirth(e.target.value)} /></div>}
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-sm font-medium">{accountType === "business" ? t("ownerFullName") : t("fullName") || "Full name"}</label>
+              <label className="text-sm font-medium">{t("fullName") || "Full name"}</label>
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="space-y-1.5">
@@ -83,6 +85,7 @@ export default function Signup() {
             <UserPlus className="h-4 w-4 mr-2" />
             {t("createAccount") || "Create account"}
           </Button>
+          </>}
           <p className="text-sm text-center text-muted-foreground">
             {t("haveAccount") || "Already have an account?"}{" "}
             <Link to={`/login?next=${encodeURIComponent(next)}`} className="text-primary font-medium hover:underline">
