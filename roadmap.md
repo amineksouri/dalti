@@ -10,3 +10,9 @@
 - [ ] Connect custom domain and verify production callbacks/HTTPS: blocked because no domain has been purchased.
 - [ ] Finish production MCP verification: deployment is withheld until publication; updated source uses approved live business data.
 - [ ] Complete authenticated security and production deployment audit: blocked on real owner session and publication; public API/browser checks, seven rule tests and 153-revision secret-pattern scan passed. Production dependencies were upgraded and public navigation reverified.
+
+## Requested account adjustments
+- [ ] Separate owner login from customer/business login.
+- [ ] Owner-confirmed permanent deletion with associated data cleanup.
+- [ ] Dedicated business signup with backend account classification, pending application, services and uploads.
+- [ ] Verify both signup paths and authorization rules.
