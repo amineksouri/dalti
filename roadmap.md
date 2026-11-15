@@ -4,7 +4,7 @@
 - [x] Adapt discovery, public service/media profiles, manual walk-in creation and existing dashboards without rebuilding the visual identity.
 - [x] Implement atomic shared numbering, authorized queue actions, persisted notifications and daily 19:00 Algeria archival.
 - [x] Implement owner account/application review, configurable free access/plans and timestamp-enforced subscription restrictions.
-- [ ] Authenticate and verify full owner/business/customer workflows: blocked until the designated owner registers and confirms a real account; no remaining auth accounts exist.
+- [ ] Authenticate and verify full owner/business/customer workflows: remaining approval/queue/payment flows outside this request are not yet exercised; owner session and registration/deletion flows now verified.
 - [ ] Complete live CIB/BaridiMob checkout and verified subscription activation: blocked on merchant contracts, provider API/verification documentation, credentials and test access. Current endpoint records unavailable attempts and never claims payment success.
 - [ ] Publish approved Terms/Privacy and user-approved marketing translations: blocked on real operator/legal details and approved copy; empty legal pages are not linked publicly.
 - [ ] Connect custom domain and verify production callbacks/HTTPS: blocked because no domain has been purchased.
@@ -12,7 +12,7 @@
 - [ ] Complete authenticated security and production deployment audit: blocked on real owner session and publication; public API/browser checks, seven rule tests and 153-revision secret-pattern scan passed. Production dependencies were upgraded and public navigation reverified.
 
 ## Requested account adjustments
-- [ ] Separate owner login from customer/business login.
-- [ ] Owner-confirmed permanent deletion with associated data cleanup.
-- [ ] Dedicated business signup with backend account classification, pending application, services and uploads.
-- [ ] Verify both signup paths and authorization rules.
+- [x] Separate owner login from customer/business login.
+- [x] Owner-confirmed permanent deletion with associated data cleanup.
+- [x] Dedicated business signup with backend account classification, pending application, services and uploads.
+- [x] Verify both signup paths and authorization rules; real temporary registrations classified correctly, business application reads back, owner confirmation/cancel and non-owner denial verified, temporary accounts removed.
