@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogIn, LogOut, UserPlus, Menu, UserRound } from 'lucide-react';
 import logo from '@/assets/dalti-logo.png';
 import { useQueueStore } from '@/store/queueStore';
@@ -140,6 +140,7 @@ export default function Header() {
               <SheetTitle className="px-2 pb-5 pt-2 text-start">
                 <img src={logo} alt="DALTI" className="h-8 w-auto object-contain" />
               </SheetTitle>
+              <SheetDescription className="sr-only">{t('menu') || 'Menu'}</SheetDescription>
               <nav aria-label={t('menu') || 'Menu'} className="flex flex-col gap-1 border-t border-border pt-4">
                 {links.map((item) => navigationLink(item, true))}
                 {!user && guestActions.map((item) => navigationLink(item, true))}

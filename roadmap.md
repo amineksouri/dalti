@@ -4,12 +4,13 @@
 - [x] Adapt discovery, public service/media profiles, manual walk-in creation and existing dashboards without rebuilding the visual identity.
 - [x] Implement atomic shared numbering, authorized queue actions, persisted notifications and daily 19:00 Algeria archival.
 - [x] Implement owner account/application review, configurable free access/plans and timestamp-enforced subscription restrictions.
-- [ ] Authenticate and verify full owner/business/customer workflows: remaining approval/queue/payment flows outside this request are not yet exercised; owner session and registration/deletion flows now verified.
+- [ ] Authenticate and verify full owner/business/customer workflows: remaining queue/payment flows outside this request are not yet exercised; owner session, registration, approval and deletion flows are verified.
 - [ ] Complete live CIB/BaridiMob checkout and verified subscription activation: blocked on merchant contracts, provider API/verification documentation, credentials and test access. Current endpoint records unavailable attempts and never claims payment success.
-- [ ] Publish approved Terms/Privacy and user-approved marketing translations: blocked on real operator/legal details and approved copy; empty legal pages are not linked publicly.
+- [x] Publish the supplied Terms/Privacy with accurate platform disclosures and link them publicly.
+- [ ] Send business application decision emails: blocked because no verified sender domain is configured; the requested confirmation message is shown without claiming delivery has been tested.
 - [ ] Connect custom domain and verify production callbacks/HTTPS: blocked because no domain has been purchased.
 - [ ] Finish production MCP verification: deployment is withheld until publication; updated source uses approved live business data.
-- [ ] Complete authenticated security and production deployment audit: blocked on real owner session and publication; public API/browser checks, seven rule tests and 153-revision secret-pattern scan passed. Production dependencies were upgraded and public navigation reverified.
+- [ ] Complete production deployment audit: blocked on publication; authenticated owner registration/approval/deletion checks, public API/browser checks, seventeen rule tests and dependency scans passed.
 
 ## Requested account adjustments
 - [x] Separate owner login from customer/business login.
@@ -18,10 +19,10 @@
 - [x] Verify both signup paths and authorization rules; real temporary registrations classified correctly, business application reads back, owner confirmation/cancel and non-owner denial verified, temporary accounts removed.
 
 ## Registration, owner review and navigation adjustments
-- [ ] Remove the stray individual-account navigation element and exclude the platform owner from individual user management.
-- [ ] Show complete business registration details and subscription dates in owner review; remove Subscriptions and Legal Content tabs.
-- [ ] Update business fields, legal statuses, mandatory proof upload and registration-time media uploads.
-- [ ] Add required terms acceptance to both signup forms and publish the supplied Terms/Privacy content.
-- [ ] Simplify the post-registration business confirmation to its approval/decision message.
-- [ ] Refine top navigation with accessible, reduced-motion-aware interaction and visual hierarchy.
-- [ ] Verify registration data, roles, owner review, legal pages, navigation and existing tests.
+- [x] Remove the stray individual-account navigation element and exclude the platform owner from individual user management.
+- [x] Show complete business registration details and subscription dates in owner review; remove Subscriptions and Legal Content tabs.
+- [x] Update business fields, legal statuses, mandatory proof upload and registration-time media uploads.
+- [x] Add required terms acceptance to both signup forms and publish the supplied Terms/Privacy content.
+- [x] Simplify the post-registration business confirmation to its approval/decision message.
+- [x] Refine top navigation with accessible, reduced-motion-aware interaction and visual hierarchy.
+- [x] Verify registration data, roles, approval, owner review, legal pages, navigation and seventeen focused tests; temporary accounts removed.
