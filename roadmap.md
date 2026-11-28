@@ -26,3 +26,7 @@
 - [x] Simplify the post-registration business confirmation to its approval/decision message.
 - [x] Refine top navigation with accessible, reduced-motion-aware interaction and visual hierarchy.
 - [x] Verify registration data, roles, approval, owner review, legal pages, navigation and seventeen focused tests; temporary accounts removed.
+
+## Selected security fixes
+- [x] Reject known-leaked passwords during signup and password changes.
+- [x] Limit public platform-settings reads to the single published record; visitor Terms/Privacy access verified.

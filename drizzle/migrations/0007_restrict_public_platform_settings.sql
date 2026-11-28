@@ -1,0 +1,1 @@
+ALTER POLICY settings_read ON public.platform_settings USING (id = true);
