@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn(), setSession: vi.fn(), signOut: vi.fn(),
-  getUser: vi.fn(), rpc: vi.fn(), oauth: vi.fn(),
+  getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }), rpc: vi.fn(), oauth: vi.fn(),
 }));
 vi.mock('@/lib/owner-client', () => ({ ownerClient: {
   auth: { getUser: mocks.getUser, setSession: mocks.setSession, signOut: mocks.signOut, onAuthStateChange: vi.fn() },

@@ -32,9 +32,10 @@
 - [x] Limit public platform-settings reads to the single published record; visitor Terms/Privacy access verified.
 
 ## November 28 requested adjustments
-- [ ] Remove guest Home navigation, business document guidance link and owner Payment tab.
-- [ ] Separate individual first/last names and place birth date beneath them.
-- [ ] Submit business applications and actual proof before showing a message-only confirmation; send no registration email.
-- [ ] Repair existing proof links and display each submitted business field separately.
-- [ ] Isolate owner sessions and enforce owner-only session authorization on the server.
-- [ ] Audit French, English and Arabic text, errors and RTL; verify registration, approval, documents and concurrent sessions.
+- [x] Remove guest Home navigation, business document guidance link and owner Payment tab.
+- [x] Separate individual first/last names and place birth date beneath them; real signup data read back through owner review.
+- [x] Submit business applications and actual proof before showing a message-only confirmation; no confirmation email recorded and account remains unconfirmed.
+- [x] Fix proof saving/linking and display each submitted business field separately; no pre-existing businesses or stored proofs existed to repair. Real PDF content opened and approval read back successfully.
+- [x] Isolate owner sessions and enforce owner-only session authorization on the server; owner login leaves platform signed out and survives individual signup/ordinary local logout.
+- [x] Audit French, English and Arabic labels, controlled errors and supplied legal text; Arabic RTL and 695px mobile layout verified without overflow.
+- [ ] Verify simultaneous signed-in individual/business and owner sessions plus real Google callback: individual test-account sign-in permission was declined; provider interaction needs the owner. No workaround attempted.
