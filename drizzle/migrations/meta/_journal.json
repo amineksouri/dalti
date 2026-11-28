@@ -57,6 +57,13 @@
       "when": 1795872493953,
       "tag": "0007_restrict_public_platform_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795873305413,
+      "tag": "0008_restrict_communes_read",
+      "breakpoints": true
     }
   ]
 }

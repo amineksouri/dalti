@@ -1,0 +1,1 @@
+ALTER POLICY communes_read ON public.administrative_communes USING (wilaya_id BETWEEN 1 AND 69);
