@@ -16,3 +16,12 @@
 - [x] Owner-confirmed permanent deletion with associated data cleanup.
 - [x] Dedicated business signup with backend account classification, pending application, services and uploads.
 - [x] Verify both signup paths and authorization rules; real temporary registrations classified correctly, business application reads back, owner confirmation/cancel and non-owner denial verified, temporary accounts removed.
+
+## Registration, owner review and navigation adjustments
+- [ ] Remove the stray individual-account navigation element and exclude the platform owner from individual user management.
+- [ ] Show complete business registration details and subscription dates in owner review; remove Subscriptions and Legal Content tabs.
+- [ ] Update business fields, legal statuses, mandatory proof upload and registration-time media uploads.
+- [ ] Add required terms acceptance to both signup forms and publish the supplied Terms/Privacy content.
+- [ ] Simplify the post-registration business confirmation to its approval/decision message.
+- [ ] Refine top navigation with accessible, reduced-motion-aware interaction and visual hierarchy.
+- [ ] Verify registration data, roles, owner review, legal pages, navigation and existing tests.

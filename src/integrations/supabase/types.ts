@@ -55,23 +55,29 @@ export type Database = {
       }
       business_details: {
         Row: {
+          ai: string
           business_id: string
           legal_information: string
           legal_status: string
+          nis: string
           registration_number: string
           tax_number: string
         }
         Insert: {
+          ai?: string
           business_id: string
           legal_information?: string
           legal_status: string
+          nis?: string
           registration_number?: string
           tax_number?: string
         }
         Update: {
+          ai?: string
           business_id?: string
           legal_information?: string
           legal_status?: string
+          nis?: string
           registration_number?: string
           tax_number?: string
         }

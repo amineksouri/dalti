@@ -1,20 +1,329 @@
-import {useEffect,useState} from 'react';
-import {useTranslation} from 'react-i18next';
-import {supabase} from '@/integrations/supabase/client';
-import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
-import {Textarea} from '@/components/ui/textarea';
-import {Checkbox} from '@/components/ui/checkbox';
-import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
-import {toast} from 'sonner';
-import {useUserAuthStore} from '@/store/userAuthStore';
-import {Trash2} from 'lucide-react';
-import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel} from '@/components/ui/alert-dialog';
-import type {Tables} from '@/integrations/supabase/types';
-export default function OwnerAdmin(){const {t}=useTranslation();const currentId=useUserAuthStore(s=>s.currentUserId);const [deleting,setDeleting]=useState<Tables<'profiles'>|null>(null);const [deleteBusy,setDeleteBusy]=useState(false);const [accountFilter,setAccountFilter]=useState('all');const [businesses,setBusinesses]=useState<Tables<'businesses'>[]>([]),[users,setUsers]=useState<Tables<'profiles'>[]>([]),[payments,setPayments]=useState<Tables<'payments'>[]>([]),[subscriptions,setSubscriptions]=useState<Tables<'subscriptions'>[]>([]),[plans,setPlans]=useState<Tables<'subscription_plans'>[]>([]),[search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[selected,setSelected]=useState<Tables<'businesses'>|null>(null),[detail,setDetail]=useState<Tables<'business_details'>|null>(null),[files,setFiles]=useState<Tables<'business_files'>[]>([]),[free,setFree]=useState(true),[freeUntil,setFreeUntil]=useState(''),[name,setName]=useState(''),[price,setPrice]=useState(''),[days,setDays]=useState(''),[terms,setTerms]=useState(''),[privacy,setPrivacy]=useState('');
-async function load(){const [b,u,p,s,pl,config]=await Promise.all([supabase.from('businesses').select('*').order('created_at',{ascending:false}),supabase.from('profiles').select('*').order('created_at',{ascending:false}),supabase.from('payments').select('*').order('created_at',{ascending:false}),supabase.from('subscriptions').select('*'),supabase.from('subscription_plans').select('*'),supabase.from('platform_settings').select('*').maybeSingle()]);setBusinesses(b.data??[]);setUsers(u.data??[]);setPayments(p.data??[]);setSubscriptions(s.data??[]);setPlans(pl.data??[]);if(config.data){setFree(config.data.free_access);setFreeUntil(config.data.free_until?.slice(0,16)??'');setTerms(config.data.terms_text);setPrivacy(config.data.privacy_text);}}
-useEffect(()=>{void load();},[]);async function inspect(b:Tables<'businesses'>){setSelected(b);const [d,f]=await Promise.all([supabase.from('business_details').select('*').eq('business_id',b.id).maybeSingle(),supabase.from('business_files').select('*').eq('business_id',b.id)]);setDetail(d.data);setFiles(f.data??[]);}
-async function status(b:Tables<'businesses'>,status:string){const reason=status==='rejected'?window.prompt(t('reason'))??'':'';const {error}=await supabase.rpc('admin_business_status',{_business:b.id,_status:status,_reason:reason});if(error)toast.error(error.message);else{setSelected(null);await load();}}
-async function deleteAccount(){if(!deleting)return;setDeleteBusy(true);try{const {data,error}=await supabase.functions.invoke('owner-actions',{body:{action:'delete_account',id:deleting.id,confirmed:true}});if(error||data?.error)throw new Error(data?.error??error?.message);setDeleting(null);setSelected(null);await load();toast.success(t('accountDeleted'));}catch(e){toast.error(e instanceof Error?e.message:String(e));}finally{setDeleteBusy(false);}}
-async function saveSettings(){const {error}=await supabase.from('platform_settings').upsert({id:true,free_access:free,free_until:freeUntil?new Date(freeUntil).toISOString():null,terms_text:terms,privacy_text:privacy,updated_at:new Date().toISOString()});if(error)toast.error(error.message);else toast.success(t('save'));}
-return <div className="mx-auto w-full max-w-6xl px-4 py-6 space-y-6"><h1 className="text-2xl">DALTI · {t('overview')}</h1><div className="grid grid-cols-2 sm:grid-cols-4 gap-4">{[[t('businesses'),businesses.length],[t('users'),users.filter(u=>u.account_type==='individual').length],[t('pending'),businesses.filter(b=>b.status==='pending').length],[t('approved'),businesses.filter(b=>b.status==='approved').length],[t('rejected'),businesses.filter(b=>b.status==='rejected').length],[t('active'),subscriptions.filter(s=>s.status==='active'&&s.expires_at&&new Date(s.expires_at)>new Date()).length],[t('expired'),subscriptions.filter(s=>s.status==='expired'||(s.expires_at&&new Date(s.expires_at)<=new Date())).length],[t('suspended'),subscriptions.filter(s=>s.status==='suspended').length]].map(([label,value])=><div key={label} className="border-b border-border py-3"><p className="text-sm text-muted-foreground">{label}</p><strong className="text-2xl">{value}</strong></div>)}</div><Tabs defaultValue="businesses"><TabsList className="flex-wrap h-auto"><TabsTrigger value="businesses">{t('businesses')}</TabsTrigger><TabsTrigger value="users">{t('users')}</TabsTrigger><TabsTrigger value="payments">{t('payments')}</TabsTrigger><TabsTrigger value="settings">{t('plans')}</TabsTrigger><TabsTrigger value="legal">{t('legal')}</TabsTrigger></TabsList><div className="mt-4 flex gap-2"><Input aria-label={t('search')} value={search} onChange={e=>setSearch(e.target.value)}/></div><TabsContent value="businesses"><div className="flex flex-wrap gap-2 py-3">{['all','pending','approved','rejected','suspended','deactivated'].map(s=><Button key={s} size="sm" variant={filter===s?'default':'outline'} onClick={()=>setFilter(s)}>{t(s)}</Button>)}</div>{businesses.filter(b=>(filter==='all'||b.status===filter)&&(b.name+' '+b.email+' '+b.phone).toLowerCase().includes(search.toLowerCase())).map(b=><div key={b.id} className="border-b border-border py-4 flex flex-wrap gap-3 justify-between"><div><Button variant="link" onClick={()=>inspect(b)}>{b.name}</Button><p>{t(b.status)} · {b.email}</p></div><div className="flex flex-wrap gap-2"><Button size="sm" onClick={()=>status(b,'approved')}>{t('approve')}</Button><Button size="sm" variant="outline" onClick={()=>status(b,'rejected')}>{t('reject')}</Button><Button size="sm" variant="outline" onClick={()=>status(b,'suspended')}>{t('suspended')}</Button><Button size="sm" variant="outline" onClick={()=>status(b,'deactivated')}>{t('deactivated')}</Button><Button size="icon" variant="destructive" title={t('deleteAccount')} aria-label={t('deleteAccount')} disabled={b.owner_id===currentId} onClick={()=>setDeleting(users.find(u=>u.id===b.owner_id)??null)}><Trash2 className="h-4 w-4"/></Button></div></div>)}{selected&&<section className="border-t border-border py-4 space-y-2"><h2 className="text-lg">{selected.name}</h2><p>{selected.description}</p><p>{selected.address} · {selected.city} · {selected.wilaya_id}</p><p>{selected.email} · {selected.phone}</p><p>{t(detail?.legal_status??'other')} · {detail?.registration_number} · {detail?.tax_number}</p><p>{detail?.legal_information}</p>{files.map(f=><Button key={f.id} variant="link" onClick={async()=>{const {data,error}=await supabase.storage.from(f.kind==='document'?'business-documents':'business-media').createSignedUrl(f.path,60);if(error)toast.error(error.message);else if(data)window.open(data.signedUrl,'_blank','noopener,noreferrer');}}>{f.label}</Button>)}</section>}</TabsContent><TabsContent value="users"><div className="flex gap-2 py-3">{["all","individual","business"].map(a=><Button key={a} variant={accountFilter===a?"default":"outline"} onClick={()=>setAccountFilter(a)}>{t(a)}</Button>)}</div><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr>{['fullName','email','phone','dateOfBirth','registered'].map(k=><th className="p-3 text-start" key={k}>{t(k)}</th>)}</tr></thead><tbody>{users.filter(u=>(accountFilter==='all'||u.account_type===accountFilter)&&(u.full_name+' '+u.email+' '+u.phone).toLowerCase().includes(search.toLowerCase())).map(u=><tr key={u.id} className="border-t border-border"><td className="p-3">{u.full_name}</td><td className="p-3"><a href={`mailto:${encodeURIComponent(u.email)}`}>{u.email}</a></td><td className="p-3">{u.phone}</td><td className="p-3">{u.date_of_birth}</td><td className="p-3">{new Date(u.created_at).toLocaleDateString()}</td><td className="p-3"><Button size="icon" variant="destructive" title={t('deleteAccount')} aria-label={t('deleteAccount')} disabled={u.id===currentId} onClick={()=>setDeleting(u)}><Trash2 className="h-4 w-4"/></Button></td></tr>)}</tbody></table></div></TabsContent><TabsContent value="payments">{payments.map(p=><div key={p.id} className="border-b border-border py-3">{businesses.find(b=>b.id===p.business_id)?.name} · {p.provider} · {p.amount_dzd} DZD · {t(p.status)} · {p.reference} · {p.created_at}</div>)}{subscriptions.map(s=><div key={s.id} className="border-b border-border py-3">{businesses.find(b=>b.id===s.business_id)?.name} · {t(s.status)} · {s.starts_at} · {s.expires_at}<Button variant="outline" size="sm" onClick={async()=>{const {error}=await supabase.functions.invoke('owner-actions',{body:{action:'subscription',id:s.id,status:s.status==='suspended'?'active':'suspended'}});if(error)toast.error(error.message);else await load();}}>{t(s.status==='suspended'?'active':'suspended')}</Button></div>)}</TabsContent><TabsContent value="settings" className="space-y-5"><label className="flex gap-2"><Checkbox checked={free} onCheckedChange={v=>setFree(v===true)}/>{t('freeAccess')}</label><label htmlFor="freeUntil">{t('expires')}</label><Input id="freeUntil" type="datetime-local" value={freeUntil} onChange={e=>setFreeUntil(e.target.value)}/><Button onClick={saveSettings}>{t('save')}</Button><section><h2 className="text-lg">{t('plans')}</h2>{plans.map(p=><div key={p.id} className="flex justify-between py-2"><span>{p.name} · {p.price_dzd} DZD · {p.duration_days}</span><Checkbox aria-label={p.name} checked={p.active} onCheckedChange={async v=>{const {error}=await supabase.from('subscription_plans').update({active:v===true}).eq('id',p.id);if(error)toast.error(error.message);else await load();}}/></div>)}<div className="grid sm:grid-cols-4 gap-2"><Input aria-label={t('name')} value={name} onChange={e=>setName(e.target.value)}/><Input aria-label={t('price')} type="number" min="0.01" value={price} onChange={e=>setPrice(e.target.value)}/><Input aria-label={t('duration')} type="number" min="1" value={days} onChange={e=>setDays(e.target.value)}/><Button onClick={async()=>{const {error}=await supabase.from('subscription_plans').insert({name,price_dzd:Number(price),duration_days:Number(days)});if(error)toast.error(error.message);else{setName('');setPrice('');setDays('');await load();}}}>{t('save')}</Button></div></section></TabsContent><TabsContent value="legal" className="space-y-5"><label htmlFor="terms">{t('terms')}</label><Textarea id="terms" value={terms} onChange={e=>setTerms(e.target.value)} maxLength={50000}/><label htmlFor="privacy">{t('privacy')}</label><Textarea id="privacy" value={privacy} onChange={e=>setPrivacy(e.target.value)} maxLength={50000}/><Button onClick={saveSettings}>{t('save')}</Button></TabsContent></Tabs><AlertDialog open={!!deleting} onOpenChange={open=>{if(!open&&!deleteBusy)setDeleting(null);}}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t('deleteAccount')} · {deleting?.full_name}</AlertDialogTitle><AlertDialogDescription>{t('deleteConfirmation')}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={deleteBusy}>{t('cancel')}</AlertDialogCancel><Button variant="destructive" disabled={deleteBusy} onClick={deleteAccount}>{t('deleteAccount')}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog></div>}
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { toast } from 'sonner';
+import { useUserAuthStore } from '@/store/userAuthStore';
+import { Trash2 } from 'lucide-react';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from '@/components/ui/alert-dialog';
+import { wilayas } from '@/data/wilayas';
+import type { Tables } from '@/integrations/supabase/types';
+
+const ownerEmail = 'avrid.agency@gmail.com';
+
+export default function OwnerAdmin() {
+  const { t } = useTranslation();
+  const currentId = useUserAuthStore((state) => state.currentUserId);
+  const [deleting, setDeleting] = useState<Tables<'profiles'> | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [accountFilter, setAccountFilter] = useState('all');
+  const [businesses, setBusinesses] = useState<Tables<'businesses'>[]>([]);
+  const [users, setUsers] = useState<Tables<'profiles'>[]>([]);
+  const [details, setDetails] = useState<Tables<'business_details'>[]>([]);
+  const [files, setFiles] = useState<Tables<'business_files'>[]>([]);
+  const [services, setServices] = useState<Tables<'services'>[]>([]);
+  const [payments, setPayments] = useState<Tables<'payments'>[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Tables<'subscriptions'>[]>([]);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [free, setFree] = useState(true);
+  const [freeUntil, setFreeUntil] = useState('');
+
+  async function load() {
+    const [businessResult, userResult, detailResult, fileResult, serviceResult, paymentResult, subscriptionResult, configResult] = await Promise.all([
+      supabase.from('businesses').select('*').order('created_at', { ascending: false }),
+      supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+      supabase.from('business_details').select('*'),
+      supabase.from('business_files').select('*'),
+      supabase.from('services').select('*'),
+      supabase.from('payments').select('*').order('created_at', { ascending: false }),
+      supabase.from('subscriptions').select('*').order('created_at', { ascending: false }),
+      supabase.from('platform_settings').select('*').maybeSingle(),
+    ]);
+
+    setBusinesses(businessResult.data ?? []);
+    setUsers(userResult.data ?? []);
+    setDetails(detailResult.data ?? []);
+    setFiles(fileResult.data ?? []);
+    setServices(serviceResult.data ?? []);
+    setPayments(paymentResult.data ?? []);
+    setSubscriptions(subscriptionResult.data ?? []);
+    if (configResult.data) {
+      setFree(configResult.data.free_access);
+      setFreeUntil(configResult.data.free_until?.slice(0, 16) ?? '');
+    }
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function status(business: Tables<'businesses'>, nextStatus: string) {
+    const reason = nextStatus === 'rejected' ? window.prompt(t('reason')) ?? '' : '';
+    const { error } = await supabase.rpc('admin_business_status', { _business: business.id, _status: nextStatus, _reason: reason });
+    if (error) toast.error(error.message);
+    else await load();
+  }
+
+  async function deleteAccount() {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('owner-actions', {
+        body: { action: 'delete_account', id: deleting.id, confirmed: true },
+      });
+      if (error || data?.error) throw new Error(data?.error ?? error?.message);
+      setDeleting(null);
+      await load();
+      toast.success(t('accountDeleted'));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
+
+  async function saveSettings() {
+    const { error } = await supabase.from('platform_settings').update({
+      free_access: free,
+      free_until: freeUntil ? new Date(freeUntil).toISOString() : null,
+      updated_at: new Date().toISOString(),
+    }).eq('id', true);
+    if (error) toast.error(error.message);
+    else toast.success(t('save'));
+  }
+
+  async function openFile(file: Tables<'business_files'>) {
+    const { data, error } = await supabase.storage
+      .from(file.kind === 'document' ? 'business-documents' : 'business-media')
+      .createSignedUrl(file.path, 60);
+    if (error) toast.error(error.message);
+    else if (data) window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  const managedUsers = users.filter((user) => user.email.toLowerCase() !== ownerEmail);
+  const formatDate = (value: string | null) => value ? new Date(value).toLocaleDateString() : '—';
+  const subscriptionFor = (businessId: string) => subscriptions.find((subscription) => subscription.business_id === businessId);
+  const filteredBusinesses = businesses.filter((business) =>
+    (filter === 'all' || business.status === filter)
+    && `${business.name} ${business.email} ${business.phone}`.toLowerCase().includes(search.toLowerCase()),
+  );
+  const filteredUsers = managedUsers.filter((user) =>
+    (accountFilter === 'all' || user.account_type === accountFilter)
+    && `${user.full_name} ${user.email} ${user.phone}`.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  const metrics = [
+    [t('businesses'), businesses.length],
+    [t('users'), managedUsers.filter((user) => user.account_type === 'individual').length],
+    [t('pending'), businesses.filter((business) => business.status === 'pending').length],
+    [t('approved'), businesses.filter((business) => business.status === 'approved').length],
+    [t('rejected'), businesses.filter((business) => business.status === 'rejected').length],
+    [t('active'), subscriptions.filter((subscription) => subscription.status === 'active' && subscription.expires_at && new Date(subscription.expires_at) > new Date()).length],
+    [t('expired'), subscriptions.filter((subscription) => subscription.status === 'expired' || (subscription.expires_at && new Date(subscription.expires_at) <= new Date())).length],
+    [t('suspended'), subscriptions.filter((subscription) => subscription.status === 'suspended').length],
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6">
+      <h1 className="text-2xl">DALTI · {t('overview')}</h1>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {metrics.map(([label, value]) => (
+          <div key={String(label)} className="border-b border-border py-3">
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <strong className="text-2xl">{value}</strong>
+          </div>
+        ))}
+      </div>
+
+      <Tabs defaultValue="businesses">
+        <TabsList className="h-auto flex-wrap">
+          <TabsTrigger value="businesses">{t('businesses')}</TabsTrigger>
+          <TabsTrigger value="users">{t('users')}</TabsTrigger>
+          <TabsTrigger value="payments">{t('payments')}</TabsTrigger>
+        </TabsList>
+
+        <div className="mt-4 flex gap-2">
+          <Input aria-label={t('search')} value={search} onChange={(event) => setSearch(event.target.value)} />
+        </div>
+
+        <TabsContent value="businesses">
+          <div className="flex flex-wrap gap-2 py-3">
+            {['all', 'pending', 'approved', 'rejected', 'suspended', 'deactivated'].map((statusFilter) => (
+              <Button key={statusFilter} size="sm" variant={filter === statusFilter ? 'default' : 'outline'} onClick={() => setFilter(statusFilter)}>
+                {t(statusFilter)}
+              </Button>
+            ))}
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full min-w-[1500px] text-sm">
+              <thead className="bg-muted/50 text-muted-foreground">
+                <tr>
+                  {['businessName', 'ownerInfo', 'businessActivity', 'businessEmail', 'address', 'legalInformation', 'documents', 'subscriptions', 'status'].map((key) => (
+                    <th className="p-3 text-start align-bottom" key={key}>{t(key)}</th>
+                  ))}
+                  <th className="p-3 text-start align-bottom">{t('deleteAccount')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredBusinesses.map((business) => {
+                  const owner = users.find((user) => user.id === business.owner_id);
+                  const detail = details.find((item) => item.business_id === business.id);
+                  const businessFiles = files.filter((file) => file.business_id === business.id);
+                  const businessServices = services.filter((service) => service.business_id === business.id);
+                  const subscription = subscriptionFor(business.id);
+                  return (
+                    <tr key={business.id} className="border-t border-border align-top">
+                      <td className="min-w-48 p-3">
+                        <strong>{business.name}</strong>
+                        <p className="mt-1 text-xs text-muted-foreground">{t('registered')}: {formatDate(business.created_at)}</p>
+                        {business.description && <p className="mt-2 max-w-64 whitespace-pre-wrap text-xs text-muted-foreground">{business.description}</p>}
+                      </td>
+                      <td className="min-w-44 p-3">
+                        <p>{owner?.full_name || '—'}</p>
+                        <p className="text-xs text-muted-foreground">{owner?.email}</p>
+                        <p className="text-xs text-muted-foreground">{owner?.phone}</p>
+                      </td>
+                      <td className="min-w-36 p-3">
+                        <p>{t(business.category)}</p>
+                        {businessServices.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{businessServices.map((service) => service.name).join(', ')}</p>}
+                      </td>
+                      <td className="min-w-48 p-3">
+                        <a className="text-primary" href={`mailto:${encodeURIComponent(business.email)}`}>{business.email}</a>
+                        <p>{business.phone}</p>
+                      </td>
+                      <td className="min-w-56 p-3">
+                        <p>{business.address}</p>
+                        <p className="text-muted-foreground">{business.city} · {wilayas.find((wilaya) => wilaya.id === business.wilaya_id)?.name ?? business.wilaya_id}</p>
+                      </td>
+                      <td className="min-w-64 p-3">
+                        <p>{detail ? t(detail.legal_status) : '—'}</p>
+                        <p className="mt-1 text-xs">{t('registrationNumber')}: {detail?.registration_number || '—'}</p>
+                        <p className="text-xs">{t('taxNumber')}: {detail?.tax_number || '—'}</p>
+                        <p className="text-xs">{t('nis')}: {detail?.nis || '—'}</p>
+                        <p className="text-xs">{t('ai')}: {detail?.ai || '—'}</p>
+                        {detail?.legal_information && <p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{detail.legal_information}</p>}
+                      </td>
+                      <td className="min-w-44 p-3">
+                        <div className="flex flex-col items-start gap-1">
+                          {businessFiles.map((file) => (
+                            <Button key={file.id} variant="link" size="sm" className="h-auto max-w-48 whitespace-normal break-all p-0 text-start text-xs" onClick={() => openFile(file)}>
+                              {file.kind === 'document' ? t('activityProof') : file.kind === 'logo' ? t('logo') : t('photos')}: {file.label}
+                            </Button>
+                          ))}
+                          {businessFiles.length === 0 && '—'}
+                        </div>
+                      </td>
+                      <td className="min-w-40 p-3">
+                        <p className="text-xs">{t('subscriptionStart')}: <strong>{formatDate(subscription?.starts_at ?? null)}</strong></p>
+                        <p className="mt-1 text-xs">{t('subscriptionEnd')}: <strong>{formatDate(subscription?.expires_at ?? null)}</strong></p>
+                        {subscription && <p className="mt-1 text-xs text-muted-foreground">{t(subscription.status)}</p>}
+                      </td>
+                      <td className="min-w-32 p-3">
+                        <p>{t(business.status)}</p>
+                        {business.rejection_reason && <p className="mt-1 max-w-52 text-xs text-muted-foreground">{business.rejection_reason}</p>}
+                      </td>
+                      <td className="p-3">
+                        <div className="flex min-w-72 flex-wrap gap-2">
+                          <Button size="sm" onClick={() => status(business, 'approved')}>{t('approve')}</Button>
+                          <Button size="sm" variant="outline" onClick={() => status(business, 'rejected')}>{t('reject')}</Button>
+                          <Button size="sm" variant="outline" onClick={() => status(business, 'suspended')}>{t('suspended')}</Button>
+                          <Button size="sm" variant="outline" onClick={() => status(business, 'deactivated')}>{t('deactivated')}</Button>
+                          <Button
+                            size="icon"
+                            variant="destructive"
+                            title={t('deleteAccount')}
+                            aria-label={t('deleteAccount')}
+                            disabled={business.owner_id === currentId || !owner}
+                            onClick={() => setDeleting(owner ?? null)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="users">
+          <div className="flex gap-2 py-3">
+            {['all', 'individual', 'business'].map((type) => (
+              <Button key={type} variant={accountFilter === type ? 'default' : 'outline'} onClick={() => setAccountFilter(type)}>{t(type)}</Button>
+            ))}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr>{['fullName', 'email', 'phone', 'dateOfBirth', 'registered'].map((key) => <th className="p-3 text-start" key={key}>{t(key)}</th>)}</tr></thead>
+              <tbody>
+                {filteredUsers.map((user) => (
+                  <tr key={user.id} className="border-t border-border">
+                    <td className="p-3">{user.full_name}</td>
+                    <td className="p-3"><a href={`mailto:${encodeURIComponent(user.email)}`}>{user.email}</a></td>
+                    <td className="p-3">{user.phone}</td>
+                    <td className="p-3">{user.date_of_birth}</td>
+                    <td className="p-3">{formatDate(user.created_at)}</td>
+                    <td className="p-3">
+                      <Button size="icon" variant="destructive" title={t('deleteAccount')} aria-label={t('deleteAccount')} disabled={user.id === currentId} onClick={() => setDeleting(user)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="payments" className="space-y-5">
+          <section className="max-w-xl space-y-3 border-b border-border pb-5">
+            <label className="flex items-center gap-2">
+              <Checkbox checked={free} onCheckedChange={(value) => setFree(value === true)} />
+              {t('freeAccess')}
+            </label>
+            <label htmlFor="freeUntil" className="block text-sm font-medium">{t('expires')}</label>
+            <Input id="freeUntil" type="datetime-local" value={freeUntil} onChange={(event) => setFreeUntil(event.target.value)} />
+            <Button onClick={saveSettings}>{t('save')}</Button>
+          </section>
+
+          {payments.map((payment) => (
+            <div key={payment.id} className="border-b border-border py-3">
+              {businesses.find((business) => business.id === payment.business_id)?.name} · {payment.provider} · {payment.amount_dzd} DZD · {t(payment.status)} · {payment.reference} · {payment.created_at}
+            </div>
+          ))}
+          {subscriptions.map((subscription) => (
+            <div key={subscription.id} className="flex flex-wrap items-center gap-2 border-b border-border py-3">
+              <span>{businesses.find((business) => business.id === subscription.business_id)?.name} · {t(subscription.status)} · {formatDate(subscription.starts_at)} · {formatDate(subscription.expires_at)}</span>
+              <Button variant="outline" size="sm" onClick={async () => {
+                const { error } = await supabase.functions.invoke('owner-actions', {
+                  body: { action: 'subscription', id: subscription.id, status: subscription.status === 'suspended' ? 'active' : 'suspended' },
+                });
+                if (error) toast.error(error.message);
+                else await load();
+              }}>{t(subscription.status === 'suspended' ? 'active' : 'suspended')}</Button>
+            </div>
+          ))}
+        </TabsContent>
+      </Tabs>
+
+      <AlertDialog open={!!deleting} onOpenChange={(open) => { if (!open && !deleteBusy) setDeleting(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('deleteAccount')} · {deleting?.full_name}</AlertDialogTitle>
+            <AlertDialogDescription>{t('deleteConfirmation')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteBusy}>{t('cancel')}</AlertDialogCancel>
+            <Button variant="destructive" disabled={deleteBusy} onClick={deleteAccount}>{t('deleteAccount')}</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

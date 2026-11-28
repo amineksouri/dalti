@@ -1,25 +1,162 @@
-import {useEffect,useState} from 'react';
-import {Navigate} from 'react-router-dom';
-import {useTranslation} from 'react-i18next';
-import {supabase} from '@/integrations/supabase/client';
-import {useUserAuthStore} from '@/store/userAuthStore';
-import {wilayas} from '@/data/wilayas';
-import {categories} from '@/lib/business-rules';
-import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
-import {Textarea} from '@/components/ui/textarea';
-import {Card,CardContent} from '@/components/ui/card';
-import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
-import {toast} from 'sonner';
-import {z} from 'zod';
-import {loadRegistrationFiles,clearRegistrationFiles} from '@/lib/registration-files';
-import {validateRegistrationFiles} from '@/lib/registration';
-const schema=z.object({name:z.string().trim().min(1).max(150),description:z.string().max(3000),address:z.string().trim().min(1).max(500),phone:z.string().trim().min(6).max(30),email:z.string().email().max(255),category:z.enum(categories),wilaya_id:z.number().int().min(1).max(69),city:z.string().min(1).max(150)});
-export default function BusinessApply(){const {t}=useTranslation();const user=useUserAuthStore(s=>s.currentUser),ready=useUserAuthStore(s=>s.ready);const [existing,setExisting]=useState<any[]>([]);const [busy,setBusy]=useState(false);const [loaded,setLoaded]=useState(false);const [pendingFiles,setPendingFiles]=useState<{file:File;kind:'logo'|'photo'|'document'}[]>([]);const [form,setForm]=useState({name:'',description:'',address:'',phone:'',email:'',category:'salon',wilaya:'',city:'',legal_status:'sole_trader',registration_number:'',tax_number:'',legal_information:''});const [files,setFiles]=useState<{file:File;kind:'logo'|'photo'|'document'}[]>([]);
-useEffect(()=>{if(user)void supabase.from('businesses').select('*').eq('owner_id',user.id).then(({data})=>{setExisting(data??[]);setLoaded(true);});if(user)void loadRegistrationFiles(user.id).then(setPendingFiles);},[user]);if(!ready)return null;if(!user)return <Navigate to="/signup?type=business&next=/business/apply" replace/>;
-if(user.accountType!=='business')return <p className="p-8 text-center">{t('businessAccountRequired')}</p>;
-async function uploadPending(){if(!user||!existing[0])return;setBusy(true);try{validateRegistrationFiles(pendingFiles);for(const f of pendingFiles){const bucket=f.kind==='document'?'business-documents':'business-media';const path=`${user.id}/${existing[0].id}/${crypto.randomUUID()}.${f.file.name.split('.').pop()}`;const upload=await supabase.storage.from(bucket).upload(path,f.file);if(upload.error)throw upload.error;const saved=await supabase.from('business_files').insert({business_id:existing[0].id,path,kind:f.kind,label:f.file.name.slice(0,200)});if(saved.error){await supabase.storage.from(bucket).remove([path]);throw saved.error;}}await clearRegistrationFiles(user.id);setPendingFiles([]);toast.success(t('save'));}catch(e){toast.error(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
-const field=(key:keyof typeof form,label:string,type='text')=><div className="space-y-1"><label htmlFor={key} className="text-sm font-medium">{t(label)}</label><Input id={key} type={type} maxLength={key==='description'?3000:500} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/></div>;
-const choose=(key:keyof typeof form,label:string,values:{value:string;label:string}[])=><div className="space-y-1"><label className="text-sm font-medium">{t(label)}</label><Select value={form[key]} onValueChange={v=>setForm({...form,[key]:v,...(key==='wilaya'?{city:''}:{})})}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{values.map(v=><SelectItem key={v.value} value={v.value}>{v.label}</SelectItem>)}</SelectContent></Select></div>;
-async function submit(){if(!user)return;const parsed=schema.safeParse({...form,wilaya_id:Number(form.wilaya)});if(!parsed.success){toast.error(parsed.error.issues[0]?.message);return;}if(!wilayas.find(w=>w.id===parsed.data.wilaya_id)?.cities.includes(form.city)){toast.error(t('selectCity'));return;}for(const f of files){if(f.file.size>10*1024*1024||!((f.kind==='document'?['application/pdf','image/jpeg','image/png']:['image/jpeg','image/png','image/webp']).includes(f.file.type))){toast.error('PDF, JPEG, PNG, WEBP; 10 MB maximum');return;}}setBusy(true);try{const {data:b,error}=await supabase.from('businesses').insert({...parsed.data,owner_id:user.id}).select().single();if(error)throw error;const detail=await supabase.from('business_details').insert({business_id:b.id,legal_status:form.legal_status,registration_number:form.registration_number,tax_number:form.tax_number,legal_information:form.legal_information});if(detail.error)throw detail.error;for(const f of files){if(f.file.size>10*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.file.type))throw new Error('PDF, JPEG, PNG, WEBP; 10 MB maximum');const bucket=f.kind==='document'?'business-documents':'business-media';const path=`${user.id}/${b.id}/${crypto.randomUUID()}.${f.file.name.split('.').pop()}`;const upload=await supabase.storage.from(bucket).upload(path,f.file);if(upload.error)throw upload.error;const saved=await supabase.from('business_files').insert({business_id:b.id,path,kind:f.kind,label:f.file.name.slice(0,200)});if(saved.error)throw saved.error;}setExisting([...existing,b]);toast.success(t('pending'));}catch(e){toast.error(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
-return <div className="mx-auto w-full max-w-3xl px-4 py-6"><h1 className="text-2xl mb-5">{t('businessRegister')}</h1>{existing.map(b=><div key={b.id} className="border-b border-border py-3"><strong>{b.name}</strong><p>{t(b.status)}</p>{b.rejection_reason&&<p>{b.rejection_reason}</p>}</div>)}{loaded&&existing.length>0&&<section className="py-4 space-y-3"><p>{t('pending')}</p><label htmlFor="pending-files">{t('documents')} / {t('photos')}</label><Input id="pending-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={e=>setPendingFiles([...pendingFiles,...Array.from(e.target.files??[]).map(file=>({file,kind:file.type==='application/pdf'?'document' as const:'photo' as const}))])}/>{pendingFiles.map((f,i)=><p key={i} className="text-sm">{f.file.name}</p>)}<Button disabled={busy||!pendingFiles.length} onClick={uploadPending}>{t('uploadFiles')}</Button></section>}{loaded&&existing.length===0&&<Card className="mt-5"><CardContent className="p-5 space-y-4"><section className="space-y-1"><h2 className="text-lg">{t('ownerInfo')}</h2><p className="text-sm text-muted-foreground">{user.fullName} · {user.email} · {user.phone}</p></section><h2 className="text-lg">{t('businessInfo')}</h2><div className="grid sm:grid-cols-2 gap-4">{field('name','name')}{choose('category','category',categories.map(c=>({value:c,label:t(c)})))}{field('address','address')}{choose('wilaya','selectWilaya',wilayas.map(w=>({value:String(w.id),label:w.name})))}{choose('city','selectCity',(wilayas.find(w=>String(w.id)===form.wilaya)?.cities??[]).map(c=>({value:c,label:c})))}{field('phone','phone','tel')}{field('email','email','email')}{choose('legal_status','legalStatus',['sole_trader','company','artisan','regulated_profession','other'].map(c=>({value:c,label:t(c)})))}{field('registration_number','registrationNumber')}{field('tax_number','taxNumber')}</div><label htmlFor="description">{t('description')}</label><Textarea id="description" maxLength={3000} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/><label htmlFor="legal_information">{t('legalInformation')}</label><Textarea id="legal_information" maxLength={3000} value={form.legal_information} onChange={e=>setForm({...form,legal_information:e.target.value})}/><div className="text-sm"><a className="text-primary underline" href={form.legal_status === "artisan" ? "https://www.mta.gov.dz/devenir-artisan/?lang=fr" : "https://sidjilcom.cnrc.dz/web/sidjilcom/guide-of-formalities"} target="_blank" rel="noreferrer">{t('legalGuidance')} </a></div>{(['logo','photo','document'] as const).map(kind=><div key={kind}><label htmlFor={kind}>{t(kind==='photo'?'photos':kind==='document'?'documents':kind)}</label><Input id={kind} type="file" multiple={kind!=='logo'} accept={kind==='document'?'.pdf,.jpg,.jpeg,.png':'.jpg,.jpeg,.png,.webp'} onChange={e=>setFiles([...files.filter(f=>f.kind!==kind),...Array.from(e.target.files??[]).map(file=>({file,kind}))])}/></div>)}<Button disabled={busy} onClick={submit} className="w-full">{t('submit')}</Button></CardContent></Card>}</div>}
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { supabase } from '@/integrations/supabase/client';
+import { useUserAuthStore } from '@/store/userAuthStore';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { toast } from 'sonner';
+import { loadRegistrationFiles, clearRegistrationFiles } from '@/lib/registration-files';
+import { businessApplicationSchema, validateRegistrationFiles, type RegistrationFile } from '@/lib/registration';
+import BusinessRegistrationFields, { emptyBusinessForm } from '@/components/BusinessRegistrationFields';
+import TermsAcceptance from '@/components/TermsAcceptance';
+import type { Tables } from '@/integrations/supabase/types';
+
+export default function BusinessApply() {
+  const { t } = useTranslation();
+  const user = useUserAuthStore((state) => state.currentUser);
+  const ready = useUserAuthStore((state) => state.ready);
+  const [existing, setExisting] = useState<Tables<'businesses'>[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<RegistrationFile[]>([]);
+  const [form, setForm] = useState(emptyBusinessForm);
+  const [files, setFiles] = useState<RegistrationFile[]>([]);
+  const [accepted, setAccepted] = useState(false);
+  const uploadAttempted = useRef(false);
+
+  useEffect(() => {
+    if (!user) return;
+    uploadAttempted.current = false;
+    setLoaded(false);
+    void Promise.all([
+      supabase.from('businesses').select('*').eq('owner_id', user.id).order('created_at', { ascending: false }),
+      loadRegistrationFiles(user.id),
+    ]).then(([result, staged]) => {
+      setExisting(result.data ?? []);
+      setPendingFiles(staged);
+      setForm((current) => ({
+        ...current,
+        email: current.email || user.email,
+        phone: current.phone || user.phone,
+      }));
+      setLoaded(true);
+    }).catch((error) => toast.error(error instanceof Error ? error.message : String(error)));
+  }, [user]);
+
+  const storeFiles = useCallback(async (businessId: string, items: RegistrationFile[]) => {
+    if (!user) throw new Error(t('accessDenied'));
+    validateRegistrationFiles(items);
+
+    for (const item of items) {
+      const bucket = item.kind === 'document' ? 'business-documents' : 'business-media';
+      const extension = item.file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+      const path = `${user.id}/${businessId}/${crypto.randomUUID()}.${extension}`;
+      const upload = await supabase.storage.from(bucket).upload(path, item.file);
+      if (upload.error) throw upload.error;
+      const saved = await supabase.from('business_files').insert({
+        business_id: businessId,
+        path,
+        kind: item.kind,
+        label: item.file.name.slice(0, 200),
+      });
+      if (saved.error) {
+        await supabase.storage.from(bucket).remove([path]);
+        throw saved.error;
+      }
+    }
+  }, [user, t]);
+
+  const uploadPending = useCallback(async () => {
+    if (!user || !existing[0] || pendingFiles.length === 0) return;
+    setBusy(true);
+    try {
+      await storeFiles(existing[0].id, pendingFiles);
+      await clearRegistrationFiles(user.id);
+      setPendingFiles([]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [user, existing, pendingFiles, storeFiles]);
+
+  useEffect(() => {
+    if (loaded && existing[0] && pendingFiles.length > 0 && !uploadAttempted.current) {
+      uploadAttempted.current = true;
+      void uploadPending();
+    }
+  }, [loaded, existing, pendingFiles, uploadPending]);
+
+  async function submit() {
+    if (!user) return;
+    if (!accepted) return toast.error(t('termsAcceptanceRequired'));
+    setBusy(true);
+    try {
+      const application = businessApplicationSchema.parse(form);
+      validateRegistrationFiles(files);
+      const { legal_status, registration_number, tax_number, nis, ai, ...business } = application;
+      const { data: created, error } = await supabase.from('businesses').insert({
+        ...business,
+        description: '',
+        owner_id: user.id,
+      }).select().single();
+      if (error) throw error;
+
+      const detail = await supabase.from('business_details').insert({
+        business_id: created.id,
+        legal_status,
+        registration_number,
+        tax_number,
+        nis,
+        ai,
+        legal_information: '',
+      });
+      if (detail.error) throw detail.error;
+      await storeFiles(created.id, files);
+      setExisting([created, ...existing]);
+      setFiles([]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!ready) return null;
+  if (!user) return <Navigate to="/signup?type=business&next=/business/apply" replace />;
+  if (user.accountType !== 'business') return <p className="p-8 text-center">{t('businessAccountRequired')}</p>;
+  if (!loaded) return null;
+
+  if (existing.length > 0) {
+    const application = existing[0];
+    return (
+      <div className="mx-auto w-full max-w-xl px-4 py-10 text-center">
+        {application.status === 'pending' ? (
+          <p className="text-sm leading-7 text-muted-foreground">{t('businessApplicationPending')}</p>
+        ) : (
+          <div className="space-y-2">
+            <p className="font-medium">{t(application.status)}</p>
+            {application.rejection_reason && <p className="text-sm text-muted-foreground">{application.rejection_reason}</p>}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <Card>
+        <CardContent className="space-y-5 p-5">
+          <section className="space-y-1">
+            <h1 className="text-xl font-bold tracking-tight">{t('businessRegister')}</h1>
+            <p className="text-sm text-muted-foreground">{user.fullName} · {user.email} · {user.phone}</p>
+          </section>
+          <BusinessRegistrationFields form={form} onChange={setForm} files={files} onFiles={setFiles} />
+          <Button disabled={busy || !accepted} onClick={submit} className="w-full">{t('submit')}</Button>
+          <TermsAcceptance id="application-terms" checked={accepted} onChange={setAccepted} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

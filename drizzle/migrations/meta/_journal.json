@@ -43,6 +43,13 @@
       "when": 1794743004551,
       "tag": "0005_distinct_business_signup_and_owner_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795870870421,
+      "tag": "0006_expand_business_registration_identifiers",
+      "breakpoints": true
     }
   ]
 }

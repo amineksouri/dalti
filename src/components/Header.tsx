@@ -1,89 +1,126 @@
-import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
-import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogIn, LogOut, UserPlus, Menu } from "lucide-react";
-import { useEffect, useState } from "react";
-import logo from "@/assets/dalti-logo.png";
-import {useQueueStore} from "@/store/queueStore";
-import { useUserAuthStore } from "@/store/userAuthStore";
+import { useEffect, useState, type ComponentType } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogIn, LogOut, UserPlus, Menu, UserRound } from 'lucide-react';
+import logo from '@/assets/dalti-logo.png';
+import { useQueueStore } from '@/store/queueStore';
+import { useUserAuthStore } from '@/store/userAuthStore';
+import { cn } from '@/lib/utils';
+
+type NavigationItem = {
+  to: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  primary?: boolean;
+};
 
 export default function Header() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const isDashboard = location.pathname.startsWith("/dashboard");
+  const isDashboard = location.pathname.startsWith('/dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const user = useUserAuthStore((state) => state.currentUser);
+  const businessId = useQueueStore((state) => state.dashboardAgencyId);
+  const logout = useUserAuthStore((state) => state.logout);
 
-  const user = useUserAuthStore((s) => s.currentUser);
-  const businessId = useQueueStore((s)=>s.dashboardAgencyId);
-  const logout = useUserAuthStore((s) => s.logout);
-
-  const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
-    document.documentElement.dir = lng === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = lng;
+  const changeLanguage = (language: string) => {
+    void i18n.changeLanguage(language);
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
   };
 
   useEffect(() => {
-    document.documentElement.dir = i18n.language === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = i18n.language;
   }, [i18n.language]);
 
+  useEffect(() => setMobileOpen(false), [location.pathname]);
+
+  const links: NavigationItem[] = isDashboard
+    ? [
+        { to: '/dashboard', label: t('dashboard'), icon: LayoutDashboard },
+        { to: '/dashboard/queue', label: t('queueControl'), icon: ListOrdered },
+      ]
+    : user
+      ? [
+          { to: '/', label: t('home'), icon: Home },
+          { to: '/my-ticket', label: t('myTicket'), icon: Ticket },
+          { to: '/profile', label: t('account'), icon: UserRound },
+          ...(businessId ? [{ to: '/dashboard', label: t('dashboard'), icon: LayoutDashboard }] : []),
+        ]
+      : [{ to: '/', label: t('home'), icon: Home }];
+
+  const guestActions: NavigationItem[] = [
+    { to: '/login', label: t('login'), icon: LogIn },
+    { to: '/signup', label: t('signup') || 'Sign up', icon: UserPlus, primary: true },
+  ];
+
+  const isActive = (to: string) => to === '/' ? location.pathname === '/' : location.pathname === to;
+
+  const navigationLink = (item: NavigationItem, mobile = false) => {
+    const active = isActive(item.to);
+    const Icon = item.icon;
+    return (
+      <Button
+        key={item.to}
+        variant={item.primary ? 'default' : 'ghost'}
+        size={mobile ? 'default' : 'sm'}
+        asChild
+        className={cn(
+          mobile ? 'h-11 w-full justify-start px-3' : 'px-3',
+          !item.primary && active && 'bg-accent text-accent-foreground',
+          !item.primary && !active && 'text-muted-foreground',
+        )}
+      >
+        <Link
+          to={item.to}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => mobile && setMobileOpen(false)}
+        >
+          <Icon className={mobile ? 'h-4 w-4' : 'h-4 w-4'} />
+          {item.label}
+        </Link>
+      </Button>
+    );
+  };
+
+  const signOut = async () => {
+    await logout();
+    setMobileOpen(false);
+    navigate('/');
+  };
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 font-bold text-base text-foreground transition-opacity hover:opacity-80">
+    <header className="site-header sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <Link
+          to="/"
+          aria-label="DALTI"
+          className="shrink-0 rounded-lg transition-opacity duration-150 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
           <img src={logo} alt="DALTI" className="h-8 w-auto object-contain" />
         </Link>
 
+        <nav aria-label={t('menu') || 'Menu'} className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
+          {links.map((item) => navigationLink(item))}
+        </nav>
 
-        <nav className="flex items-center gap-1">
-          {/* Desktop navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            {!isDashboard ? (
-              <>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to="/"><Home className="h-4 w-4 mr-1" />{t("home")}</Link>
-                </Button>
-                {user ? (
-                  <>
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to="/my-ticket"><Ticket className="h-4 w-4 mr-1" />{t("myTicket")}</Link>
-                    </Button>
-                    <Button variant="ghost" size="sm" asChild><Link to="/profile">{t("account")}</Link></Button>
-                    {businessId && <Button variant="ghost" size="sm" asChild><Link to="/dashboard">{t("dashboard")}</Link></Button>}
-                    <Button variant="ghost" size="sm" onClick={async () => { await logout(); navigate("/"); }} title={user.fullName}>
-                      <LogOut className="h-4 w-4 mr-1" />{t("logout")}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to="/login"><LogIn className="h-4 w-4 mr-1" />{t("login")}</Link>
-                    </Button>
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to="/signup"><UserPlus className="h-4 w-4 mr-1" />{t("signup") || "Sign up"}</Link>
-                    </Button>
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to="/dashboard"><LayoutDashboard className="h-4 w-4 mr-1" />{t("dashboard")}</Link>
-                </Button>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to="/dashboard/queue"><ListOrdered className="h-4 w-4 mr-1" />{t("queueControl")}</Link>
-                </Button>
-              </>
-            )}
-          </div>
+        <div className="ms-auto flex shrink-0 items-center gap-2 md:ms-0">
+          {!user && <div className="hidden items-center gap-1 md:flex">{guestActions.map((item) => navigationLink(item))}</div>}
+          {user && (
+            <Button variant="ghost" size="sm" onClick={signOut} title={user.fullName} className="hidden text-muted-foreground md:inline-flex">
+              <LogOut className="h-4 w-4" />
+              {t('logout')}
+            </Button>
+          )}
 
           <Select value={i18n.language} onValueChange={changeLanguage}>
-            <SelectTrigger className="w-[100px] h-8 text-xs">
-              <Globe className="h-3 w-3 mr-1" />
+            <SelectTrigger aria-label={t('language') || 'Language'} className="h-9 w-[108px] rounded-lg bg-background/60 text-xs">
+              <Globe className="h-3.5 w-3.5" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -93,57 +130,29 @@ export default function Header() {
             </SelectContent>
           </Select>
 
-          {/* Mobile navigation */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden h-8 w-8">
+              <Button variant="ghost" size="icon" className="h-9 w-9 md:hidden" aria-label={t('menu') || 'Menu'}>
                 <Menu className="h-5 w-5" />
-                <span className="sr-only">{t("menu") || "Menu"}</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side={i18n.language === "ar" ? "left" : "right"} className="w-[260px] p-4">
-              <SheetTitle className="sr-only">{t("menu") || "Menu"}</SheetTitle>
-              <div className="flex flex-col gap-2 mt-6">
-                {!isDashboard ? (
-                  <>
-                    <Button variant="ghost" className="justify-start" asChild onClick={() => setMobileOpen(false)}>
-                      <Link to="/"><Home className="h-4 w-4 mr-2" />{t("home")}</Link>
-                    </Button>
-                    {user ? (
-                      <>
-                        <Button variant="ghost" className="justify-start" asChild onClick={() => setMobileOpen(false)}>
-                          <Link to="/my-ticket"><Ticket className="h-4 w-4 mr-2" />{t("myTicket")}</Link>
-                        </Button>
-                        {businessId && <Button variant="ghost" asChild><Link to="/dashboard">{t("dashboard")}</Link></Button>}
-                        <Button variant="ghost" className="justify-start" onClick={async () => { await logout(); navigate("/"); setMobileOpen(false); }} title={user.fullName}>
-                          <LogOut className="h-4 w-4 mr-2" />{t("logout")}
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Button variant="ghost" className="justify-start" asChild onClick={() => setMobileOpen(false)}>
-                          <Link to="/login"><LogIn className="h-4 w-4 mr-2" />{t("login")}</Link>
-                        </Button>
-                        <Button variant="ghost" className="justify-start" asChild onClick={() => setMobileOpen(false)}>
-                          <Link to="/signup"><UserPlus className="h-4 w-4 mr-2" />{t("signup") || "Sign up"}</Link>
-                        </Button>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <Button variant="ghost" className="justify-start" asChild onClick={() => setMobileOpen(false)}>
-                      <Link to="/dashboard"><LayoutDashboard className="h-4 w-4 mr-2" />{t("dashboard")}</Link>
-                    </Button>
-                    <Button variant="ghost" className="justify-start" asChild onClick={() => setMobileOpen(false)}>
-                      <Link to="/dashboard/queue"><ListOrdered className="h-4 w-4 mr-2" />{t("queueControl")}</Link>
-                    </Button>
-                  </>
+            <SheetContent side={i18n.language === 'ar' ? 'left' : 'right'} className="w-[280px] bg-background/95 p-4 backdrop-blur-xl">
+              <SheetTitle className="px-2 pb-5 pt-2 text-start">
+                <img src={logo} alt="DALTI" className="h-8 w-auto object-contain" />
+              </SheetTitle>
+              <nav aria-label={t('menu') || 'Menu'} className="flex flex-col gap-1 border-t border-border pt-4">
+                {links.map((item) => navigationLink(item, true))}
+                {!user && guestActions.map((item) => navigationLink(item, true))}
+                {user && (
+                  <Button variant="ghost" className="mt-2 h-11 w-full justify-start border-t border-border px-3 pt-2 text-muted-foreground" onClick={signOut} title={user.fullName}>
+                    <LogOut className="h-4 w-4" />
+                    {t('logout')}
+                  </Button>
                 )}
-              </div>
+              </nav>
             </SheetContent>
           </Sheet>
-        </nav>
+        </div>
       </div>
     </header>
   );
