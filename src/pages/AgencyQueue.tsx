@@ -47,7 +47,7 @@ export default function AgencyQueue() {
       return;
     }
     const tk = await takeTicket(agency.id, { userId: currentUserId, source: "online" });
-    if (!tk) { toast.error("Could not book ticket. Please try again."); return; }
+    if (!tk) { toast.error(t("bookingFailed")); return; }
     navigate("/my-ticket");
   };
 
@@ -79,9 +79,9 @@ export default function AgencyQueue() {
                 {String(agency.currentNumber).padStart(3, "0")}
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-widest opacity-70">Live</p>
-              <div className="mt-2 h-3 w-3 rounded-full bg-success animate-pulse-ring ml-auto" />
+            <div className="text-end">
+              <p className="text-[10px] uppercase tracking-widest opacity-70">{t("live")}</p>
+              <div className="mt-2 h-3 w-3 rounded-full bg-success animate-pulse-ring ms-auto" />
             </div>
           </div>
         </div>
@@ -107,8 +107,8 @@ export default function AgencyQueue() {
       <Card className="mb-6">
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">In queue</p>
-            <span className="text-xs text-muted-foreground">{agency.queueNumbers.length} tickets</span>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t("inQueue")}</p>
+            <span className="text-xs text-muted-foreground">{t("ticketCount", {count:agency.queueNumbers.length})}</span>
           </div>
           {agency.queueNumbers.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted-foreground">{t("emptyQueue")}</p>

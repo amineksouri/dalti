@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { localizedError } from "@/lib/localized-error";
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +19,7 @@ function safeNext(raw: string | null): string {
 }
 
 export default function Auth() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const next = safeNext(params.get("next"));
@@ -42,8 +45,8 @@ export default function Auth() {
         });
     const { error } = await fn;
     setBusy(false);
-    if (error) return toast.error(error.message);
-    if (mode === "signup") toast.success("Check your email to confirm your account.");
+    if (error) return toast.error(localizedError(error));
+    if (mode === "signup") toast.success(t("checkEmail"));
     else navigate(next, { replace: true });
   }
 
@@ -54,7 +57,7 @@ export default function Auth() {
     });
     if (result.error) {
       setBusy(false);
-      toast.error(result.error.message ?? String(result.error));
+      toast.error(localizedError(result.error));
       return;
     }
     if (result.redirected) return;
@@ -68,34 +71,34 @@ export default function Auth() {
         <CardHeader className="text-center">
           <img src={logo} alt="DALTI" className="h-12 w-auto mx-auto mb-2 object-contain" />
           <CardTitle className="text-xl">
-            {mode === "signin" ? "Sign in to connect" : "Create an account"}
+            {mode === "signin" ? t("connectSignIn") : t("createAccount")}
           </CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
-            Used to authorize external AI assistants (ChatGPT, Claude, …)
+            {t("externalAuthorization")}
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
           <SocialLogin />
-          <div className="text-center text-xs text-muted-foreground">or</div>
+          <div className="text-center text-xs text-muted-foreground">{t("or")}</div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Email</label>
+            <label className="text-sm font-medium">{t("email")}</label>
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Password</label>
+            <label className="text-sm font-medium">{t("password")}</label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <Button className="w-full" size="lg" onClick={handleEmail} disabled={busy || !email || !password}>
-            {mode === "signin" ? "Sign in" : "Sign up"}
+            {mode === "signin" ? t("login") : t("signup")}
           </Button>
           <p className="text-sm text-center text-muted-foreground">
-            {mode === "signin" ? "No account?" : "Already have an account?"}{" "}
-            <button
-              className="text-primary font-medium hover:underline"
+            {mode === "signin" ? t("noAccount") : t("haveAccount")}{" "}
+            <Button variant="link"
+              className="text-primary font-medium hover:underline p-0 h-auto"
               onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
             >
-              {mode === "signin" ? "Sign up" : "Sign in"}
-            </button>
+              {mode === "signin" ? t("signup") : t("login")}
+            </Button>
           </p>
         </CardContent>
       </Card>

@@ -30,3 +30,11 @@
 ## Selected security fixes
 - [x] Reject known-leaked passwords during signup and password changes.
 - [x] Limit public platform-settings reads to the single published record; visitor Terms/Privacy access verified.
+
+## November 28 requested adjustments
+- [ ] Remove guest Home navigation, business document guidance link and owner Payment tab.
+- [ ] Separate individual first/last names and place birth date beneath them.
+- [ ] Submit business applications and actual proof before showing a message-only confirmation; send no registration email.
+- [ ] Repair existing proof links and display each submitted business field separately.
+- [ ] Isolate owner sessions and enforce owner-only session authorization on the server.
+- [ ] Audit French, English and Arabic text, errors and RTL; verify registration, approval, documents and concurrent sessions.

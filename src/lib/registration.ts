@@ -37,6 +37,8 @@ export type BusinessApplication = z.infer<typeof businessApplicationSchema>;
 
 export const signupSchema = z.object({
   fullName: z.string().trim().min(1).max(100),
+  firstName: z.string().trim().min(1).max(50).optional(),
+  lastName: z.string().trim().min(1).max(50).optional(),
   email: z.string().trim().email().max(255),
   phone: z.string().trim().min(6).max(30),
   password: z.string().min(6).max(128),
@@ -64,7 +66,9 @@ export const signupSchema = z.object({
 export function registrationMetadata(data: z.infer<typeof signupSchema>) {
   const parsed = signupSchema.parse(data);
   return {
-    full_name: parsed.fullName,
+    full_name: parsed.firstName && parsed.lastName ? `${parsed.firstName} ${parsed.lastName}` : parsed.fullName,
+    first_name: parsed.accountType === 'individual' ? parsed.firstName : undefined,
+    last_name: parsed.accountType === 'individual' ? parsed.lastName : undefined,
     phone: parsed.phone,
     date_of_birth: parsed.accountType === 'individual' ? parsed.dateOfBirth : undefined,
     account_type: parsed.accountType,

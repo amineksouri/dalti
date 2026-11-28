@@ -7,6 +7,7 @@ import "@/i18n";
 import CloudSync from "@/components/CloudSync";
 import AccessGuard from "@/components/AccessGuard";
 import PageMetadata from "@/components/PageMetadata";
+import BusinessConfirmation from "@/components/BusinessConfirmation";
 import BusinessApply from "@/pages/BusinessApply";
 import BusinessSettings from "@/pages/BusinessSettings";
 import OwnerLogin from "@/pages/OwnerLogin";
@@ -55,6 +56,7 @@ const App = () => (
               <Route path="/dashboard/login" element={<DashboardLogin />} />
               <Route path="/dashboard" element={<AccessGuard><Dashboard /></AccessGuard>} />
               <Route path="/dashboard/queue" element={<AccessGuard><QueueControl /></AccessGuard>} />
+              <Route path="/business/confirmation" element={<BusinessConfirmation />} />
               <Route path="/business/apply" element={<BusinessApply />} />
               <Route path="/dashboard/settings" element={<AccessGuard><BusinessSettings /></AccessGuard>} />
               <Route path="/control/login" element={<OwnerLogin />} />

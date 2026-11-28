@@ -7,5 +7,11 @@
 - Subscribe to authorized realtime tables in mounted effects and refetch session-scoped data, because subscriptions must not leak or retain another account's records.
 
 - Create business applications transactionally during auth signup and keep account classification immutable; confirmation must not lose the business payload.
-- Stage pre-confirmation uploads in account-keyed IndexedDB and finish private storage uploads after authentication; never enable anonymous storage writes.
+- Submit business signup through a rate-limited server function that creates an unconfirmed account without emailing, uploads and links every private file before success, and compensates failures; legacy staged uploads still finish only after authentication.
 - Execute owner account deletion only in an owner-validated function, cleaning storage before transactional application cleanup and auth deletion; never expose privileged cleanup RPCs.
+
+- Use a distinct owner client, storage key and store; owner privileges additionally require a server-registered verified JWT session key (standard session ID or a claims fingerprint for broker tokens), because platform and owner logins/logout must never share authorization or session state.
+- Capture owner OAuth callback tokens before the generated platform client initializes; broker popup tokens go only to the owner client to prevent cross-session hydration.
+- Keep individual given and family names as distinct profile fields and derive the compatible full name; never split historical names heuristically.
+- Translate controlled labels and errors through i18n, but preserve submitted names, contact details, legal identifiers and geographic reference names verbatim.
+- Render French/Arabic translations of the supplied legal policy by exact source-line matches, retaining the published English as the authoritative source and preserving unmatched future edits.

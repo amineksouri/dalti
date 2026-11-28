@@ -22,7 +22,8 @@ export default function Signup() {
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [confirmationRequired, setConfirmationRequired] = useState(false);
   const signup = useUserAuthStore((state) => state.signup);
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -32,12 +33,12 @@ export default function Signup() {
 
   const handleSignup = async () => {
     if (!accepted) return toast.error(t("termsAcceptanceRequired"));
-    if (!fullName || !email || !phone || !password || !dateOfBirth) return toast.error(t("fillAllFields") || "Please fill all fields");
+    if (!firstName.trim() || !lastName.trim() || !email || !phone || !password || !dateOfBirth) return toast.error(t("fillAllFields") || "Please fill all fields");
     if (password.length < 6) return toast.error(t("passwordTooShort") || "Password must be at least 6 characters");
     if (password !== confirm) return toast.error(t("passwordsDontMatch") || "Passwords do not match");
 
     setBusy(true);
-    const result = await signup({ fullName, email, phone, password, dateOfBirth, accountType: "individual" });
+    const result = await signup({ fullName: `${firstName.trim()} ${lastName.trim()}`, firstName, lastName, email, phone, password, dateOfBirth, accountType: "individual" });
     setBusy(false);
     if (result.ok) {
       if (result.confirmationRequired) {
@@ -76,12 +77,16 @@ export default function Signup() {
             <SocialLogin onBeforeContinue={checkGoogleTerms} />
             <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="dob" className="text-sm font-medium">{t("dateOfBirth")}</label>
-                <Input id="dob" type="date" value={dateOfBirth} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setDateOfBirth(event.target.value)} />
+                <label htmlFor="signup-first-name" className="text-sm font-medium">{t("firstName")}</label>
+                <Input id="signup-first-name" autoComplete="given-name" maxLength={50} value={firstName} onChange={(event) => setFirstName(event.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="signup-last-name" className="text-sm font-medium">{t("lastName")}</label>
+                <Input id="signup-last-name" autoComplete="family-name" maxLength={50} value={lastName} onChange={(event) => setLastName(event.target.value)} />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <label htmlFor="signup-full-name" className="text-sm font-medium">{t("fullName") || "Full name"}</label>
-                <Input id="signup-full-name" value={fullName} onChange={(event) => setFullName(event.target.value)} />
+                <label htmlFor="dob" className="text-sm font-medium">{t("dateOfBirth")}</label>
+                <Input id="dob" type="date" value={dateOfBirth} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setDateOfBirth(event.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="signup-email" className="text-sm font-medium">{t("email") || "Email"}</label>

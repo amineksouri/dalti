@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
 import { businessTranslations } from "./business";
+import { completeTranslations } from "./complete";
 
 const resources = {
   fr: {
@@ -271,14 +272,13 @@ const resources = {
   },
 };
 
-for (const language of ["fr", "en", "ar"] as const) Object.assign(resources[language].translation, businessTranslations[language]);
+for (const language of ["fr", "en", "ar"] as const) Object.assign(resources[language].translation, businessTranslations[language], completeTranslations[language]);
 
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
-    lng: "fr",
     fallbackLng: "fr",
     supportedLngs: ["fr", "ar", "en"],
     detection: { order: ["localStorage"], caches: ["localStorage"] },

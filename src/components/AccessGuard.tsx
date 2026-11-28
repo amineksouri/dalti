@@ -1,6 +1,23 @@
-import type {ReactNode} from 'react';
-import {useUserAuthStore} from '@/store/userAuthStore';
-import {useQueueStore} from '@/store/queueStore';
-import {Navigate} from 'react-router-dom';
-import {useTranslation} from 'react-i18next';
-export default function AccessGuard({children,owner=false}:{children:ReactNode;owner?:boolean}){const {t}=useTranslation();const user=useUserAuthStore(s=>s.currentUserId),ready=useUserAuthStore(s=>s.ready),admin=useUserAuthStore(s=>s.isOwner),queueReady=useQueueStore(s=>s.ready),business=useQueueStore(s=>s.dashboardAgencyId);if(!ready||(!owner&&!queueReady))return null;if(!user)return <Navigate to={owner?'/control/login':'/dashboard/login'} replace/>;if(owner&&!admin)return <p className="p-8 text-center">{t('accessDenied')}</p>;if(!owner&&!business)return <Navigate to="/dashboard/login" replace/>;return <>{children}</>}
+import type { ReactNode } from 'react';
+import { useUserAuthStore } from '@/store/userAuthStore';
+import { useOwnerAuthStore } from '@/store/ownerAuthStore';
+import { useQueueStore } from '@/store/queueStore';
+import { Navigate } from 'react-router-dom';
+function OwnerAccess({ children }: { children: ReactNode }) {
+  const userId = useOwnerAuthStore((state) => state.userId);
+  const ready = useOwnerAuthStore((state) => state.ready);
+  if (!ready) return null;
+  return userId ? <>{children}</> : <Navigate to="/control/login" replace />;
+}
+function BusinessAccess({ children }: { children: ReactNode }) {
+  const user = useUserAuthStore((state) => state.currentUserId);
+  const ready = useUserAuthStore((state) => state.ready);
+  const queueReady = useQueueStore((state) => state.ready);
+  const business = useQueueStore((state) => state.dashboardAgencyId);
+  if (!ready || !queueReady) return null;
+  if (!user || !business) return <Navigate to="/dashboard/login" replace />;
+  return <>{children}</>;
+}
+export default function AccessGuard({ children, owner = false }: { children: ReactNode; owner?: boolean }) {
+  return owner ? <OwnerAccess>{children}</OwnerAccess> : <BusinessAccess>{children}</BusinessAccess>;
+}

@@ -8,6 +8,7 @@ import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogIn, LogOut, UserP
 import logo from '@/assets/dalti-logo.png';
 import { useQueueStore } from '@/store/queueStore';
 import { useUserAuthStore } from '@/store/userAuthStore';
+import { useOwnerAuthStore } from '@/store/ownerAuthStore';
 import { cn } from '@/lib/utils';
 
 type NavigationItem = {
@@ -22,6 +23,9 @@ export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const isDashboard = location.pathname.startsWith('/dashboard');
+  const isControl = location.pathname.startsWith('/control');
+  const ownerId = useOwnerAuthStore((state) => state.userId);
+  const ownerLogout = useOwnerAuthStore((state) => state.logout);
   const [mobileOpen, setMobileOpen] = useState(false);
   const user = useUserAuthStore((state) => state.currentUser);
   const businessId = useQueueStore((state) => state.dashboardAgencyId);
@@ -40,8 +44,9 @@ export default function Header() {
 
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
-  const links: NavigationItem[] = isDashboard
+  const links: NavigationItem[] = isControl ? [] : isDashboard
     ? [
+        { to: '/', label: t('home'), icon: Home },
         { to: '/dashboard', label: t('dashboard'), icon: LayoutDashboard },
         { to: '/dashboard/queue', label: t('queueControl'), icon: ListOrdered },
       ]
@@ -52,7 +57,7 @@ export default function Header() {
           { to: '/profile', label: t('account'), icon: UserRound },
           ...(businessId ? [{ to: '/dashboard', label: t('dashboard'), icon: LayoutDashboard }] : []),
         ]
-      : [{ to: '/', label: t('home'), icon: Home }];
+      : [];
 
   const guestActions: NavigationItem[] = [
     { to: '/login', label: t('login'), icon: LogIn },
@@ -89,16 +94,20 @@ export default function Header() {
   };
 
   const signOut = async () => {
-    await logout();
+    if (isControl) await ownerLogout();
+    else await logout();
     setMobileOpen(false);
-    navigate('/');
+    navigate(isControl ? '/control/login' : '/');
   };
+
+  if (location.pathname === '/business/confirmation') return null;
+  const signedIn = isControl ? !!ownerId : !!user;
 
   return (
     <header className="site-header sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link
-          to="/"
+          to={isControl ? "/control/login" : "/"}
           aria-label="DALTI"
           className="shrink-0 rounded-lg transition-opacity duration-150 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
@@ -110,15 +119,15 @@ export default function Header() {
         </nav>
 
         <div className="ms-auto flex shrink-0 items-center gap-2 md:ms-0">
-          {!user && <div className="hidden items-center gap-1 md:flex">{guestActions.map((item) => navigationLink(item))}</div>}
-          {user && (
-            <Button variant="ghost" size="sm" onClick={signOut} title={user.fullName} className="hidden text-muted-foreground md:inline-flex">
+          {!signedIn && !isControl && <div className="hidden items-center gap-1 md:flex">{guestActions.map((item) => navigationLink(item))}</div>}
+          {signedIn && (
+            <Button variant="ghost" size="sm" onClick={signOut} title={isControl ? t("ownerLogin") : user?.fullName} className="hidden text-muted-foreground md:inline-flex">
               <LogOut className="h-4 w-4" />
               {t('logout')}
             </Button>
           )}
 
-          <Select value={i18n.language} onValueChange={changeLanguage}>
+          <Select dir={i18n.language === "ar" ? "rtl" : "ltr"} value={i18n.language} onValueChange={changeLanguage}>
             <SelectTrigger aria-label={t('language') || 'Language'} className="h-9 w-[108px] rounded-lg bg-background/60 text-xs">
               <Globe className="h-3.5 w-3.5" />
               <SelectValue />
@@ -143,9 +152,9 @@ export default function Header() {
               <SheetDescription className="sr-only">{t('menu') || 'Menu'}</SheetDescription>
               <nav aria-label={t('menu') || 'Menu'} className="flex flex-col gap-1 border-t border-border pt-4">
                 {links.map((item) => navigationLink(item, true))}
-                {!user && guestActions.map((item) => navigationLink(item, true))}
-                {user && (
-                  <Button variant="ghost" className="mt-2 h-11 w-full justify-start border-t border-border px-3 pt-2 text-muted-foreground" onClick={signOut} title={user.fullName}>
+                {!signedIn && !isControl && guestActions.map((item) => navigationLink(item, true))}
+                {signedIn && (
+                  <Button variant="ghost" className="mt-2 h-11 w-full justify-start border-t border-border px-3 pt-2 text-muted-foreground" onClick={signOut} title={isControl ? t("ownerLogin") : user?.fullName}>
                     <LogOut className="h-4 w-4" />
                     {t('logout')}
                   </Button>

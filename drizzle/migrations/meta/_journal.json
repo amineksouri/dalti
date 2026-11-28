@@ -64,6 +64,20 @@
       "when": 1795873305413,
       "tag": "0008_restrict_communes_read",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795876790202,
+      "tag": "0009_isolate_owner_sessions_and_registration_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795877226316,
+      "tag": "0010_support_verified_owner_broker_sessions",
+      "breakpoints": true
     }
   ]
 }

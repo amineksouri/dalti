@@ -161,6 +161,24 @@ export type Database = {
           },
         ]
       }
+      business_registration_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          started_at: string
+        }
+        Insert: {
+          attempts?: number
+          key: string
+          started_at?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          started_at?: string
+        }
+        Relationships: []
+      }
       businesses: {
         Row: {
           address: string
@@ -246,6 +264,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      owner_auth_sessions: {
+        Row: {
+          created_at: string
+          revoked_at: string | null
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          revoked_at?: string | null
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          revoked_at?: string | null
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       payments: {
         Row: {
@@ -337,8 +376,10 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           email: string
+          first_name: string
           full_name: string
           id: string
+          last_name: string
           phone: string
         }
         Insert: {
@@ -346,8 +387,10 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           email?: string
+          first_name?: string
           full_name?: string
           id: string
+          last_name?: string
           phone?: string
         }
         Update: {
@@ -355,8 +398,10 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           email?: string
+          first_name?: string
           full_name?: string
           id?: string
+          last_name?: string
           phone?: string
         }
         Relationships: []
@@ -610,6 +655,7 @@ export type Database = {
         }
       }
       is_platform_owner: { Args: never; Returns: boolean }
+      owner_session_key: { Args: never; Returns: string }
       owns_business: {
         Args: { _approved?: boolean; _id: string }
         Returns: boolean
@@ -619,6 +665,10 @@ export type Database = {
         Returns: undefined
       }
       queue_summary: { Args: { _business: string }; Returns: Json }
+      reserve_business_registration: {
+        Args: { _key: string; _limit: number; _seconds: number }
+        Returns: boolean
+      }
       reset_business_queues: { Args: never; Returns: undefined }
       ticket_position: { Args: { _ticket: string }; Returns: number }
     }

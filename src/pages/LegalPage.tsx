@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
+import { translateLegalText } from '@/i18n/legal';
 
 function inlineMarkdown(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).filter(Boolean).map((part, index) => {
@@ -69,7 +70,7 @@ function LegalMarkdown({ text }: { text: string }) {
 }
 
 export default function LegalPage({ kind }: { kind: 'terms' | 'privacy' }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [text, setText] = useState('');
 
   useEffect(() => {
@@ -80,7 +81,7 @@ export default function LegalPage({ kind }: { kind: 'terms' | 'privacy' }) {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
-      {text ? <LegalMarkdown text={text} /> : <h1 className="text-2xl font-bold tracking-tight">{t(kind)}</h1>}
+      {text ? <LegalMarkdown text={translateLegalText(text, i18n.language)} /> : <h1 className="text-2xl font-bold tracking-tight">{t(kind)}</h1>}
     </div>
   );
 }

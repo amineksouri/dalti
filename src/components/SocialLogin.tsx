@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { safeNext } from '@/lib/business-rules';
 import { Button } from '@/components/ui/button';
 import { lovable } from '@/integrations/lovable';
+import { localizedError } from '@/lib/localized-error';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +14,7 @@ export default function SocialLogin({ onBeforeContinue }: { onBeforeContinue?: (
     if (onBeforeContinue && !onBeforeContinue()) return;
     sessionStorage.setItem('dalti-next', safeNext(new URLSearchParams(location.search).get('next')));
     const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
-    if (result.error) toast.error(result.error.message);
+    if (result.error) toast.error(localizedError(result.error));
   }
 
   return (

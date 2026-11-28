@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +26,7 @@ const oauth = (supabase.auth as unknown as {
 }).oauth;
 
 export default function OAuthConsent() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const authorizationId = params.get("authorization_id") ?? "";
   const [details, setDetails] = useState<OAuthDetails | null>(null);
@@ -34,7 +36,7 @@ export default function OAuthConsent() {
   useEffect(() => {
     let active = true;
     (async () => {
-      if (!authorizationId) return setError("Missing authorization_id");
+      if (!authorizationId) return setError("authorizationMissing");
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) {
         const next = window.location.pathname + window.location.search;
@@ -43,7 +45,7 @@ export default function OAuthConsent() {
       }
       const { data, error } = await oauth.getAuthorizationDetails(authorizationId);
       if (!active) return;
-      if (error) return setError(error.message);
+      if (error) return setError("operationFailed");
       const immediate = data?.redirect_url ?? data?.redirect_to;
       if (immediate && !data?.client) {
         window.location.href = immediate;
@@ -63,12 +65,12 @@ export default function OAuthConsent() {
       : await oauth.denyAuthorization(authorizationId);
     if (error) {
       setBusy(false);
-      return setError(error.message);
+      return setError("operationFailed");
     }
     const target = data?.redirect_url ?? data?.redirect_to;
     if (!target) {
       setBusy(false);
-      return setError("No redirect returned by the authorization server.");
+      return setError("authorizationRedirectMissing");
     }
     window.location.href = target;
   }
@@ -77,8 +79,8 @@ export default function OAuthConsent() {
     return (
       <div className="flex flex-1 items-center justify-center px-4 py-12">
         <Card className="w-full max-w-md">
-          <CardHeader><CardTitle>Authorization error</CardTitle></CardHeader>
-          <CardContent><p className="text-sm text-destructive">{error}</p></CardContent>
+          <CardHeader><CardTitle>{t("authorizationError")}</CardTitle></CardHeader>
+          <CardContent><p className="text-sm text-destructive">{t(error)}</p></CardContent>
         </Card>
       </div>
     );
@@ -87,37 +89,37 @@ export default function OAuthConsent() {
   if (!details) {
     return (
       <div className="flex flex-1 items-center justify-center px-4 py-12">
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{t("loading")}</p>
       </div>
     );
   }
 
-  const clientName = details.client?.name ?? "an external app";
+  const clientName = details.client?.name ?? t("externalApp");
 
   return (
     <div className="flex flex-1 items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={logo} alt="DALTI" className="h-12 w-auto mx-auto mb-2 object-contain" />
-          <CardTitle className="text-lg">Connect {clientName} to DALTI</CardTitle>
+          <CardTitle className="text-lg">{t("connectApp", {name:clientName})}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm">
-            {clientName} will be able to call DALTI's enabled tools while you are signed in.
+            {t("appToolsPermission", {name:clientName})}
           </p>
           <div className="rounded-md border bg-muted/40 px-3 py-2 text-xs space-y-1">
-            <p><span className="text-muted-foreground">Share your basic profile</span></p>
-            <p><span className="text-muted-foreground">Share your email address</span></p>
+            <p><span className="text-muted-foreground">{t("shareProfile")}</span></p>
+            <p><span className="text-muted-foreground">{t("shareEmail")}</span></p>
           </div>
           <p className="text-xs text-muted-foreground">
-            This does not bypass DALTI's permissions or backend policies.
+            {t("permissionsUnchanged")}
           </p>
           <div className="flex gap-2">
             <Button variant="outline" className="flex-1" onClick={() => decide(false)} disabled={busy}>
-              Cancel connection
+              {t("cancelConnection")}
             </Button>
             <Button className="flex-1" onClick={() => decide(true)} disabled={busy}>
-              Approve
+              {t("approve")}
             </Button>
           </div>
         </CardContent>

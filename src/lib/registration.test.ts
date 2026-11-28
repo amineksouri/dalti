@@ -20,6 +20,14 @@ const business = {
 const proof = () => new File(['official proof'], 'proof.pdf', { type: 'application/pdf' });
 
  describe('separate registration paths', () => {
+  it('keeps first and last names separate and derives the compatible individual full name', () => {
+    const metadata = registrationMetadata({ ...base, firstName: ' Mohamed Amine ', lastName: ' Ksouri ', accountType: 'individual', dateOfBirth: '1990-01-01' });
+    expect(metadata.first_name).toBe('Mohamed Amine');
+    expect(metadata.last_name).toBe('Ksouri');
+    expect(metadata.full_name).toBe('Mohamed Amine Ksouri');
+    expect(metadata.account_type).toBe('individual');
+  });
+
   it('individual signup saves individual classification without a business application', () => {
     const metadata = registrationMetadata({ ...base, accountType: 'individual', dateOfBirth: '1990-01-01' });
     expect(metadata.account_type).toBe('individual');

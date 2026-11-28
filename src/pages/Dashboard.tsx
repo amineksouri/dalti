@@ -43,7 +43,7 @@ function KpiCard({
 }
 
 export default function Dashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const agencyId = useQueueStore((s) => s.dashboardAgencyId);
   const allAgencies = useQueueStore((s) => s.agencies);
   const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
@@ -93,10 +93,10 @@ export default function Dashboard() {
 
         {/* KPI grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <KpiCard label={t("currentNumber")} value={agency.currentNumber} icon={Hash} tone="primary" hint={currentTicket ? `Ticket #${currentTicket.ticketNumber}` : "—"} />
-          <KpiCard label={t("queueLength")} value={waiting} icon={Users} tone="muted" hint={waiting ? `${nextInLine[0]} up next` : "Empty queue"} />
-          <KpiCard label={t("served") || "Served"} value={served} icon={CheckCircle2} tone="success" hint="Today" />
-          <KpiCard label={`${t("minutes")} · Est. wait`} value={estimatedWait} icon={Clock} tone="warning" hint="3 min / ticket" />
+          <KpiCard label={t("currentNumber")} value={agency.currentNumber} icon={Hash} tone="primary" hint={currentTicket ? `${t("ticket")} #${currentTicket.ticketNumber}` : "—"} />
+          <KpiCard label={t("queueLength")} value={waiting} icon={Users} tone="muted" hint={waiting ? t("nextTicketHint", {number:nextInLine[0]}) : t("emptyQueue")} />
+          <KpiCard label={t("served") || "Served"} value={served} icon={CheckCircle2} tone="success" hint={t("today")} />
+          <KpiCard label={t("estimatedWait")} value={estimatedWait} icon={Clock} tone="warning" hint={t("serviceRate")} />
         </div>
 
         {/* Command panel: now-serving hero + action rail */}
@@ -108,7 +108,7 @@ export default function Dashboard() {
               <div className="relative flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[11px] uppercase tracking-widest opacity-70 font-semibold flex items-center gap-2">
-                    <Activity className="h-3.5 w-3.5" /> Now serving
+                    <Activity className="h-3.5 w-3.5" /> {t("nowServing")}
                   </p>
                   <div className="mt-3 flex items-baseline gap-4 flex-wrap">
                     <span className="text-7xl sm:text-8xl font-black tabular-nums leading-none">
@@ -131,30 +131,30 @@ export default function Dashboard() {
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm opacity-80">
                       <span className="inline-flex items-center gap-1.5">
                         {currentTicket.source === "online" ? <Globe className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
-                        Source: <span className="font-semibold">{currentTicket.source === "online" ? t("online") : t("manual")}</span>
+                        {t("source")}: <span className="font-semibold">{currentTicket.source === "online" ? t("online") : t("manual")}</span>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <DoorOpen className="h-3.5 w-3.5" />
-                        Counter: <span className="font-semibold">{currentTicket.counter ?? t("counter")}</span>
+                        {t("counter")}: <span className="font-semibold">{currentTicket.counter ?? t("counter")}</span>
                       </span>
                     </div>
                   ) : (
-                    <p className="mt-3 text-sm opacity-70">{waiting} clients waiting · {t("recallTicket")} available</p>
+                    <p className="mt-3 text-sm opacity-70">{t("waitingClients", {count:waiting})} · {t("recallAvailable")}</p>
                   )}
                 </div>
                 <div className="hidden sm:flex flex-col items-end gap-2">
                   <div className={`h-3 w-3 rounded-full ${isPaused ? "bg-warning" : "bg-success animate-pulse-ring"}`} />
-                  <p className="text-xs opacity-70">{isPaused ? t("paused") : "Live"}</p>
+                  <p className="text-xs opacity-70">{isPaused ? t("paused") : t("live")}</p>
                 </div>
               </div>
             </div>
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t("next10") || "Up next"}</p>
-                <span className="text-xs text-muted-foreground">{waiting} in queue</span>
+                <span className="text-xs text-muted-foreground">{t("waitingClients", {count:waiting})}</span>
               </div>
               {nextInLine.length === 0 ? (
-                <div className="py-6 text-center text-sm text-muted-foreground">Queue is empty</div>
+                <div className="py-6 text-center text-sm text-muted-foreground">{t("emptyQueue")}</div>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {nextInLine.map((n, i) => (
@@ -223,7 +223,7 @@ export default function Dashboard() {
 
               <Button variant="outline" className="w-full" disabled={isPaused} onClick={()=>useQueueStore.getState().takeTicket(agencyId,{userId:null,source:"manual"})}>{t("addWalkIn")}</Button>
               <Button asChild variant="ghost" className="w-full text-muted-foreground">
-                <Link to="/dashboard/queue">Open full control view →</Link>
+                <Link to="/dashboard/queue">{t("fullControl")}</Link>
               </Button>
             </CardContent>
           </Card>
@@ -234,24 +234,24 @@ export default function Dashboard() {
           <div className="flex items-center justify-between p-5 border-b border-border">
             <div>
               <h3 className="text-base font-semibold">{t("agencyTickets") || "Agency tickets"}</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">{tickets.length} total · {waiting} waiting · {served} served</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t("ticketSummary", {total:tickets.length,waiting,served})}</p>
             </div>
             <div className="hidden sm:flex items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-primary" />Called</span>
-              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-warning" />Waiting</span>
-              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-success" />Served</span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-primary" />{t("called")}</span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-warning" />{t("waiting")}</span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-success" />{t("served")}</span>
             </div>
           </div>
 
           {tickets.length === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">No tickets yet today.</div>
+            <div className="p-10 text-center text-sm text-muted-foreground">{t("noTicketsToday")}</div>
           ) : (
             <div className="divide-y divide-border">
               <div className="hidden sm:grid grid-cols-12 px-5 py-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground bg-muted/40">
-                <div className="col-span-2">Ticket</div>
-                <div className="col-span-3">Time</div>
-                <div className="col-span-3">Source</div>
-                <div className="col-span-4 text-right">Status</div>
+                <div className="col-span-2">{t("ticket")}</div>
+                <div className="col-span-3">{t("time")}</div>
+                <div className="col-span-3">{t("source")}</div>
+                <div className="col-span-4 text-end">{t("status")}</div>
               </div>
               {tickets.map((tk) => {
                 const isCurrent = tk.ticketNumber === agency.currentNumber;
@@ -277,7 +277,7 @@ export default function Dashboard() {
                       #{tk.ticketNumber}
                     </div>
                     <div className="hidden sm:block col-span-3 text-muted-foreground text-xs">
-                      {new Date(tk.createdAt).toLocaleTimeString()}
+                      {new Date(tk.createdAt).toLocaleTimeString(i18n.language)}
                     </div>
                     <div className="col-span-6 sm:col-span-3 flex justify-end sm:justify-start">
                       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">

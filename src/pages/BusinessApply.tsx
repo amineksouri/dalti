@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUserAuthStore } from '@/store/userAuthStore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { localizedError } from '@/lib/localized-error';
 import { toast } from 'sonner';
 import { loadRegistrationFiles, clearRegistrationFiles } from '@/lib/registration-files';
 import { businessApplicationSchema, validateRegistrationFiles, type RegistrationFile } from '@/lib/registration';
@@ -41,7 +42,7 @@ export default function BusinessApply() {
         phone: current.phone || user.phone,
       }));
       setLoaded(true);
-    }).catch((error) => toast.error(error instanceof Error ? error.message : String(error)));
+    }).catch((error) => toast.error(localizedError(error)));
   }, [user]);
 
   const storeFiles = useCallback(async (businessId: string, items: RegistrationFile[]) => {
@@ -75,7 +76,7 @@ export default function BusinessApply() {
       await clearRegistrationFiles(user.id);
       setPendingFiles([]);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(localizedError(error));
     } finally {
       setBusy(false);
     }
@@ -117,7 +118,7 @@ export default function BusinessApply() {
       setExisting([created, ...existing]);
       setFiles([]);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(localizedError(error));
     } finally {
       setBusy(false);
     }

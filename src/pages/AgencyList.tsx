@@ -81,21 +81,21 @@ export default function AgencyList() {
 
                   <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-3">
                     <div className="text-center">
-                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Hash className="h-3 w-3" /> Now</div>
+                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Hash className="h-3 w-3" /> {t("now")}</div>
                       <p className="text-lg font-bold tabular-nums text-primary mt-0.5">{a.currentNumber}</p>
                     </div>
                     <div className="text-center border-x border-border/60">
-                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Users className="h-3 w-3" /> Queue</div>
+                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Users className="h-3 w-3" /> {t("queue")}</div>
                       <p className="text-lg font-bold tabular-nums mt-0.5">{a.queueNumbers.length}</p>
                     </div>
                     <div className="text-center">
-                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Clock className="h-3 w-3" /> Wait</div>
-                      <p className="text-lg font-bold tabular-nums mt-0.5">{wait}m</p>
+                      <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Clock className="h-3 w-3" /> {t("wait")}</div>
+                      <p className="text-lg font-bold tabular-nums mt-0.5">{wait} {t("minutes")}</p>
                     </div>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Tap to view queue</span>
+                    <span className="text-muted-foreground">{t("viewQueue")}</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-primary group-hover:gap-2 transition-all">
                       {t("viewQueue")} <ArrowRight className="h-3.5 w-3.5" />
                     </span>

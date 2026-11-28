@@ -115,15 +115,6 @@ export default function BusinessRegistrationFields({
         {field('ai', 'ai', 100)}
       </div>
 
-      <a
-        className="inline-block text-sm font-medium text-primary underline underline-offset-4"
-        href="https://sidjilcom.cnrc.dz/web/sidjilcom/guide-of-formalities"
-        target="_blank"
-        rel="noreferrer"
-      >
-        {t('legalGuidance')}
-      </a>
-
       <div className="space-y-3">
         {upload(
           'document',

@@ -1,0 +1,4 @@
+CREATE FUNCTION public.owner_session_key() RETURNS uuid LANGUAGE sql STABLE SET search_path=public AS $$ SELECT CASE WHEN coalesce(auth.jwt()->>'session_id','') ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' THEN (auth.jwt()->>'session_id')::uuid ELSE md5(auth.jwt()::text)::uuid END $$;
+REVOKE ALL ON FUNCTION public.owner_session_key() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.owner_session_key() TO authenticated,service_role;
+CREATE OR REPLACE FUNCTION public.is_platform_owner() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles r JOIN auth.users u ON u.id=r.user_id JOIN public.owner_auth_sessions s ON s.user_id=u.id WHERE r.user_id=auth.uid() AND r.role='platform_owner' AND u.email='avrid.agency@gmail.com' AND u.email_confirmed_at IS NOT NULL AND s.session_id=public.owner_session_key() AND s.revoked_at IS NULL) $$;

@@ -6,14 +6,13 @@ import { Button } from '@/components/ui/button';
 import BusinessRegistrationFields, { emptyBusinessForm } from './BusinessRegistrationFields';
 import TermsAcceptance from './TermsAcceptance';
 import { businessApplicationSchema, validateRegistrationFiles, type RegistrationFile } from '@/lib/registration';
-import { saveRegistrationFiles } from '@/lib/registration-files';
-import { useUserAuthStore } from '@/store/userAuthStore';
+import { supabase } from '@/integrations/supabase/client';
+import { localizedError } from '@/lib/localized-error';
 import { toast } from 'sonner';
 
 export default function BusinessSignup() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const signup = useUserAuthStore((state) => state.signup);
   const [form, setForm] = useState(emptyBusinessForm);
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
@@ -21,7 +20,6 @@ export default function BusinessSignup() {
   const [files, setFiles] = useState<RegistrationFile[]>([]);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
 
   async function submit() {
     if (!accepted) return toast.error(t('termsAcceptanceRequired'));
@@ -31,27 +29,25 @@ export default function BusinessSignup() {
     try {
       const application = businessApplicationSchema.parse(form);
       validateRegistrationFiles(files);
-      const result = await signup({
-        fullName,
-        email: application.email,
-        phone: application.phone,
-        password,
-        accountType: 'business',
-        businessApplication: application,
-      });
-      if (result.ok === false) throw new Error(result.error);
-      if (result.user) await saveRegistrationFiles(result.user.id, files);
-      if (result.confirmationRequired) setConfirmed(true);
-      else navigate('/business/apply', { replace: true });
+      if (!fullName.trim() || password.length < 6) throw new Error('Invalid information');
+      const payload = new FormData();
+      payload.append('registration', JSON.stringify({ fullName: fullName.trim(), password, application, accepted }));
+      for (const item of files) payload.append(item.kind, item.file);
+      const { data, error } = await supabase.functions.invoke('business-register', { body: payload });
+      if (error || !data?.ok) {
+        let detail = data?.error;
+        if (!detail && error && 'context' in error && error.context instanceof Response) {
+          const response = await error.context.json().catch(() => null);
+          detail = response?.error;
+        }
+        throw new Error(detail ?? error?.message ?? 'Operation could not be completed');
+      }
+      navigate('/business/confirmation', { replace: true });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(localizedError(error));
     } finally {
       setBusy(false);
     }
-  }
-
-  if (confirmed) {
-    return <p className="py-4 text-sm leading-relaxed text-muted-foreground">{t('businessApplicationPending')}</p>;
   }
 
   return (

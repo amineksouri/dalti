@@ -38,7 +38,7 @@ export default function QueueControl() {
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">{t("queueControl")}</p>
             <h1 className="text-2xl font-bold tracking-tight truncate">{agency.name}</h1>
-            <p className="text-xs text-muted-foreground truncate">{agency.type} · {agency.cityName}, {agency.wilayaName}</p>
+            <p className="text-xs text-muted-foreground truncate">{t(agency.type)} · {agency.cityName}, {agency.wilayaName}</p>
           </div>
         </div>
 
@@ -50,7 +50,7 @@ export default function QueueControl() {
               <div className="relative">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] uppercase tracking-widest opacity-70 font-semibold inline-flex items-center gap-2">
-                    <Activity className="h-3.5 w-3.5" /> Now serving
+                    <Activity className="h-3.5 w-3.5" /> {t("nowServing")}
                   </p>
                   <Badge variant={isPaused ? "destructive" : "outline"} className="border-white/20 bg-white/10 text-primary-foreground">
                     {t(agency.status)}
@@ -60,7 +60,7 @@ export default function QueueControl() {
                   {String(agency.currentNumber).padStart(3, "0")}
                 </p>
                 <div className="mt-6 flex items-center justify-center gap-6 text-sm opacity-80">
-                  <span className="inline-flex items-center gap-2"><Users className="h-4 w-4" />{waiting} waiting</span>
+                  <span className="inline-flex items-center gap-2"><Users className="h-4 w-4" />{t("waitingClients", {count:waiting})}</span>
                 </div>
               </div>
             </div>
@@ -83,7 +83,7 @@ export default function QueueControl() {
           {/* Action panel */}
           <Card className="lg:col-span-2 shadow-elevated">
             <CardContent className="p-5 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Controls</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t("controls")}</p>
 
               {canServe ? (
                 <Button onClick={handleServe} className="w-full h-16 text-base" disabled={isPaused}>
