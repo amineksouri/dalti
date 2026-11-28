@@ -1,7 +1,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2';
 import {corsHeaders} from 'npm:@supabase/supabase-js@2/cors';
 import {z} from 'npm:zod@4';
-const schema=z.discriminatedUnion('action',[z.object({action:z.literal('subscription'),id:z.string().uuid(),status:z.enum(['active','suspended'])}).strict(),z.object({action:z.literal('delete_account'),id:z.string().uuid(),confirmed:z.literal(true)}).strict()]);
+const schema=z.discriminatedUnion('action',[z.object({action:z.literal('subscription'),id:z.string().uuid(),status:z.enum(['active','suspended'])}).strict(),z.object({action:z.literal('business_status'),id:z.string().uuid(),status:z.enum(['approved','rejected','suspended','deactivated']),reason:z.string().max(1000)}).strict(),z.object({action:z.literal('delete_account'),id:z.string().uuid(),confirmed:z.literal(true)}).strict()]);
 Deno.serve(async req=>{
  const send=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json','Cache-Control':'no-store'}});
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});if(req.method!=='POST')return send({error:'Method not allowed'},405);
@@ -12,6 +12,15 @@ Deno.serve(async req=>{
   const {data:owner}=await client.rpc('is_platform_owner');if(owner!==true)return send({error:'Access denied'},403);
   const parsed=schema.safeParse(await req.json());if(!parsed.success)return send({error:'Invalid request'},400);
   const admin=createClient(Deno.env.get('SUPABASE_URL')??'',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'');
+  if(parsed.data.action==='business_status'){
+   const {error:statusError}=await client.rpc('admin_business_status',{_business:parsed.data.id,_status:parsed.data.status,_reason:parsed.data.reason});if(statusError)return send({error:statusError.message},400);
+   if(parsed.data.status==='approved'){
+    // Manual approval activates sign-in directly; no verification or activation email is sent.
+    const {data:b}=await admin.from('businesses').select('owner_id').eq('id',parsed.data.id).single();
+    if(b){const {error:confirmError}=await admin.auth.admin.updateUserById(b.owner_id,{email_confirm:true});if(confirmError)throw confirmError;}
+   }
+   return send({ok:true});
+  }
   if(parsed.data.action==='delete_account'){
    const id=parsed.data.id;if(id===u.user.id)return send({error:'Owner account cannot be deleted'},403);
    const {data:target,error:targetError}=await admin.auth.admin.getUserById(id);if(targetError||!target.user)return send({error:'Account unavailable'},404);

@@ -8,8 +8,6 @@ vi.mock('@/lib/owner-client', () => ({ ownerClient: {
   auth: { getUser: mocks.getUser, setSession: mocks.setSession, signOut: mocks.signOut, onAuthStateChange: vi.fn() },
   functions: { invoke: mocks.invoke }, rpc: mocks.rpc,
 } }));
-vi.mock('@/lib/owner-callback', () => ({ takeOwnerCallback: () => null }));
-vi.mock('@lovable.dev/cloud-auth-js', () => ({ createLovableAuth: () => ({ signInWithOAuth: mocks.oauth }) }));
 
 import { useOwnerAuthStore } from './ownerAuthStore';
 
@@ -33,7 +31,7 @@ describe('independent owner authentication', () => {
 
   it('does not hydrate an owner session when the server rejects account authorization', async () => {
     mocks.invoke.mockResolvedValue({ data: { error: 'Access denied' }, error: null });
-    const result = await useOwnerAuthStore.getState().login('individual@example.test', 'password-test');
+    const result = await useOwnerAuthStore.getState().login('not-owner', 'password-test');
     expect(result.ok).toBe(false);
     expect(mocks.setSession).not.toHaveBeenCalled();
     expect(useOwnerAuthStore.getState().userId).toBeNull();
@@ -42,7 +40,7 @@ describe('independent owner authentication', () => {
   it('requires server-side owner capability after receiving login tokens', async () => {
     mocks.invoke.mockResolvedValue({ data: { tokens: { access_token: 'test-only-token', refresh_token: 'test-only-refresh' } }, error: null });
     mocks.rpc.mockResolvedValue({ data: false, error: null });
-    const result = await useOwnerAuthStore.getState().login('owner@example.test', 'password-test');
+    const result = await useOwnerAuthStore.getState().login('dalti00', 'password-test');
     expect(mocks.rpc).toHaveBeenCalledWith('is_platform_owner');
     expect(result.ok).toBe(false);
     expect(useOwnerAuthStore.getState().userId).toBeNull();

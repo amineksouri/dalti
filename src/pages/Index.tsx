@@ -44,11 +44,7 @@ export default function Index() {
       <div className="relative mx-auto max-w-6xl px-4 py-8 sm:py-10 grid lg:grid-cols-5 gap-8 items-center">
         {/* Hero */}
         <div className="lg:col-span-3 animate-fade-in">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-            {t("heroBadge")}
-          </div>
-          <img src={logo} alt="DALTI" className="mt-6 h-14 w-auto object-contain" />
+          <img src={logo} alt="DALTI" className="h-14 w-auto object-contain" />
           <h1 className="mt-6 text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
             {t("heroTitle1")} <br />
             <span className="bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">

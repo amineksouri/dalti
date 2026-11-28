@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogIn, LogOut, UserPlus, Menu, UserRound } from 'lucide-react';
+import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogOut, UserPlus, Menu, UserRound } from 'lucide-react';
 import logo from '@/assets/dalti-logo.png';
 import { useQueueStore } from '@/store/queueStore';
 import { useUserAuthStore } from '@/store/userAuthStore';
@@ -60,7 +60,6 @@ export default function Header() {
       : [];
 
   const guestActions: NavigationItem[] = [
-    { to: '/login', label: t('login'), icon: LogIn },
     { to: '/signup', label: t('signup') || 'Sign up', icon: UserPlus, primary: true },
   ];
 
@@ -100,7 +99,6 @@ export default function Header() {
     navigate(isControl ? '/control/login' : '/');
   };
 
-  if (location.pathname === '/business/confirmation') return null;
   const signedIn = isControl ? !!ownerId : !!user;
 
   return (
@@ -139,7 +137,7 @@ export default function Header() {
             </SelectContent>
           </Select>
 
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          {(links.length > 0 || signedIn || (!isControl && guestActions.length > 0)) && <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="h-9 w-9 md:hidden" aria-label={t('menu') || 'Menu'}>
                 <Menu className="h-5 w-5" />
@@ -161,7 +159,7 @@ export default function Header() {
                 )}
               </nav>
             </SheetContent>
-          </Sheet>
+          </Sheet>}
         </div>
       </div>
     </header>

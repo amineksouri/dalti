@@ -50,9 +50,10 @@ export default function OwnerAdmin() {
 
   async function status(business: Tables<'businesses'>, nextStatus: string) {
     const reason = nextStatus === 'rejected' ? window.prompt(t('reason')) ?? '' : '';
-    const { error } = await supabase.rpc('admin_business_status', { _business: business.id, _status: nextStatus, _reason: reason });
-    if (error) toast.error(localizedError(error));
-    else await load();
+    const { data, error } = await supabase.functions.invoke('owner-actions', { body: { action: 'business_status', id: business.id, status: nextStatus, reason } });
+    if (error || data?.error) { toast.error(localizedError(data?.error ?? error)); return; }
+    setBusinesses((current) => current.map((item) => item.id === business.id ? { ...item, status: nextStatus, rejection_reason: reason } : item));
+    void load();
   }
 
   async function deleteAccount() {
@@ -104,7 +105,8 @@ export default function OwnerAdmin() {
     [t('rejected'), businesses.filter((business) => business.status === 'rejected').length],
     [t('active'), subscriptions.filter((subscription) => subscription.status === 'active' && subscription.expires_at && new Date(subscription.expires_at) > new Date()).length],
     [t('expired'), subscriptions.filter((subscription) => subscription.status === 'expired' || (subscription.expires_at && new Date(subscription.expires_at) <= new Date())).length],
-    [t('suspended'), subscriptions.filter((subscription) => subscription.status === 'suspended').length],
+    [t('suspended'), businesses.filter((business) => business.status === 'suspended').length],
+    [t('deactivated'), businesses.filter((business) => business.status === 'deactivated').length],
   ];
 
   return (
@@ -186,10 +188,10 @@ export default function OwnerAdmin() {
                       <td className="min-w-32 p-3"><p>{t(business.status)}</p>{business.rejection_reason && <p className="mt-1 max-w-52 text-xs text-muted-foreground">{business.rejection_reason}</p>}</td>
                       <td className="p-3">
                         <div className="flex min-w-72 flex-wrap gap-2">
-                          <Button size="sm" onClick={() => status(business, 'approved')}>{t('approve')}</Button>
-                          <Button size="sm" variant="outline" onClick={() => status(business, 'rejected')}>{t('reject')}</Button>
-                          <Button size="sm" variant="outline" onClick={() => status(business, 'suspended')}>{t('suspended')}</Button>
-                          <Button size="sm" variant="outline" onClick={() => status(business, 'deactivated')}>{t('deactivated')}</Button>
+                          <Button size="sm" variant={business.status === 'approved' ? 'default' : 'outline'} aria-pressed={business.status === 'approved'} onClick={() => status(business, 'approved')}>{t('approve')}</Button>
+                          <Button size="sm" variant={business.status === 'rejected' ? 'default' : 'outline'} aria-pressed={business.status === 'rejected'} onClick={() => status(business, 'rejected')}>{t('reject')}</Button>
+                          <Button size="sm" variant={business.status === 'suspended' ? 'default' : 'outline'} aria-pressed={business.status === 'suspended'} onClick={() => status(business, 'suspended')}>{t('suspended')}</Button>
+                          <Button size="sm" variant={business.status === 'deactivated' ? 'default' : 'outline'} aria-pressed={business.status === 'deactivated'} onClick={() => status(business, 'deactivated')}>{t('deactivated')}</Button>
                           <Button
                             size="icon"
                             variant="destructive"

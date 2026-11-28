@@ -15,3 +15,5 @@
 - Keep individual given and family names as distinct profile fields and derive the compatible full name; never split historical names heuristically.
 - Translate controlled labels and errors through i18n, but preserve submitted names, contact details, legal identifiers and geographic reference names verbatim.
 - Render French/Arabic translations of the supplied legal policy by exact source-line matches, retaining the published English as the authoritative source and preserving unmatched future edits.
+- Owner login uses a username/password held only in server secrets, exchanged server-side for an owner session (no OAuth), so the password never reaches frontend code.
+- Owner approval runs through the owner-actions function and confirms the business account's email, because manual approval replaces email verification and no automatic emails are sent.

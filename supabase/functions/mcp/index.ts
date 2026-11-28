@@ -108,7 +108,7 @@ import { z } from "npm:zod@4.6.6";
 
 // src/lib/mcp/business-reader.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.110.6";
-var url = "https://jrnlkpuoyamkqkajwxri.supabase.co";
+var url = "https://c--873ecd3a-029c-4154-a89f-438cbfcbbe78-prod.lovable.cloud";
 var key = "sb_publishable_P7-fJRvC06_HUTBvltPVLA_Z22fCk4K";
 var reader = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
