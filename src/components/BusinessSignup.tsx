@@ -54,8 +54,10 @@ export default function BusinessSignup() {
     <div className="space-y-4">
       <section className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">{t('ownerInfo')}</h2>
+        <div className="space-y-1">
         <label htmlFor="business-owner" className="text-sm font-medium">{t('ownerFullName')}</label>
         <Input id="business-owner" maxLength={100} value={fullName} onChange={(event) => setFullName(event.target.value)} />
+        </div>
       </section>
 
       <BusinessRegistrationFields form={form} onChange={setForm} files={files} onFiles={setFiles} />

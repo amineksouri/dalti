@@ -8,6 +8,7 @@ import { LogIn, Ticket, Clock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import SocialLogin from "@/components/SocialLogin";
+import TermsAcceptance from "@/components/TermsAcceptance";
 import { safeNext } from "@/lib/business-rules";
 import logo from "@/assets/dalti-logo.png";
 
@@ -23,8 +24,9 @@ export default function Index() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
-  if (authReady && currentUserId) return <Navigate to={profileIncomplete ? "/profile" : next} replace />;
+  if (authReady && currentUserId) return <Navigate to={useUserAuthStore.getState().currentUser?.accountType === "business" ? "/dashboard" : profileIncomplete ? "/profile" : next} replace />;
 
   const handleLogin = async () => {
     setBusy(true);
@@ -32,7 +34,7 @@ export default function Index() {
     setBusy(false);
     if (r.ok) {
       toast.success(t("welcomeBack") || "Welcome back");
-      navigate(useUserAuthStore.getState().profileIncomplete ? "/profile" : next, { replace: true });
+      navigate(useUserAuthStore.getState().currentUser?.accountType === "business" ? "/dashboard" : useUserAuthStore.getState().profileIncomplete ? "/profile" : next, { replace: true });
     } else {
       toast.error((r as { ok: false; error: string }).error);
     }
@@ -77,7 +79,8 @@ export default function Index() {
                 <h2 className="mt-1 text-xl font-bold tracking-tight">{t("login")}</h2>
               </div>
 
-              <SocialLogin />
+              <TermsAcceptance id="home-terms" startKey="termsGoogleStart" checked={accepted} onChange={setAccepted} />
+              <SocialLogin disabled={!accepted} onBeforeContinue={() => { if (!accepted) toast.error(t("termsAcceptanceRequired")); return accepted; }} />
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-foreground">{t("email") || "Email"}</label>
                 <Input
@@ -99,6 +102,10 @@ export default function Index() {
                   className="h-11 rounded-xl"
                   onKeyDown={(e) => { if (e.key === "Enter" && email && password) handleLogin(); }}
                 />
+              </div>
+
+              <div className="-mt-2 text-end">
+                <Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline">{t("forgotPassword")}</Link>
               </div>
 
               <Button onClick={handleLogin} disabled={busy || !email || !password} className="w-full h-12" size="lg">

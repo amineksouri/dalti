@@ -50,6 +50,11 @@ export default function Header() {
         { to: '/dashboard', label: t('dashboard'), icon: LayoutDashboard },
         { to: '/dashboard/queue', label: t('queueControl'), icon: ListOrdered },
       ]
+    : user?.accountType === 'business'
+      ? [
+          { to: '/dashboard', label: t('dashboard'), icon: LayoutDashboard },
+          { to: '/profile', label: t('account'), icon: UserRound },
+        ]
     : user
       ? [
           { to: '/', label: t('home'), icon: Home },

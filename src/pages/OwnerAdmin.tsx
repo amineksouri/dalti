@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { useOwnerAuthStore } from '@/store/ownerAuthStore';
-import { Trash2 } from 'lucide-react';
+import { Trash2, ShieldCheck, Search as SearchIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from '@/components/ui/alert-dialog';
 import { wilayas } from '@/data/wilayas';
 import type { Tables } from '@/integrations/supabase/types';
@@ -110,40 +110,47 @@ export default function OwnerAdmin() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6">
-      <h1 className="text-2xl">DALTI · {t('overview')}</h1>
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:py-8">
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-sm">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><ShieldCheck className="h-5 w-5" /></span>
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">DALTI</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t('overview')}</h1>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {metrics.map(([label, value]) => (
-          <div key={String(label)} className="border-b border-border py-3">
-            <p className="text-sm text-muted-foreground">{label}</p>
-            <strong className="text-2xl">{value}</strong>
+          <div key={String(label)} className="rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+            <strong className="mt-1 block text-3xl font-bold tabular-nums tracking-tight">{value}</strong>
           </div>
         ))}
       </div>
 
       <Tabs defaultValue="businesses">
-        <TabsList className="h-auto flex-wrap">
+        <TabsList className="h-auto flex-wrap rounded-xl p-1">
           <TabsTrigger value="businesses">{t('businesses')}</TabsTrigger>
           <TabsTrigger value="users">{t('users')}</TabsTrigger>
         </TabsList>
 
-        <div className="mt-4 flex gap-2">
-          <Input aria-label={t('search')} value={search} onChange={(event) => setSearch(event.target.value)} />
+        <div className="relative mt-4">
+          <SearchIcon aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input className="h-11 rounded-xl ps-9" placeholder={t('search')} aria-label={t('search')} value={search} onChange={(event) => setSearch(event.target.value)} />
         </div>
 
         <TabsContent value="businesses">
           <div className="flex flex-wrap gap-2 py-3">
             {['all', 'pending', 'approved', 'rejected', 'suspended', 'deactivated'].map((statusFilter) => (
-              <Button key={statusFilter} size="sm" variant={filter === statusFilter ? 'default' : 'outline'} onClick={() => setFilter(statusFilter)}>
+              <Button key={statusFilter} size="sm" className="rounded-full" variant={filter === statusFilter ? 'default' : 'outline'} onClick={() => setFilter(statusFilter)}>
                 {t(statusFilter)}
               </Button>
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
             <table className="w-full min-w-[2800px] text-sm">
-              <thead className="bg-muted/50 text-muted-foreground">
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   {['businessName', 'businessActivity', 'ownerFullName', 'businessEmail', 'businessPhone', 'wilaya', 'commune', 'address', 'legalStatus', 'registrationNumber', 'taxNumber', 'nis', 'ai', 'activityProof', 'logo', 'photos', 'registered', 'subscriptionStart', 'subscriptionEnd', 'status'].map((key) => (
                     <th className="p-3 text-start align-bottom" key={key}>{t(key)}</th>
@@ -158,7 +165,7 @@ export default function OwnerAdmin() {
                   const businessFiles = files.filter((file) => file.business_id === business.id);
                   const subscription = subscriptionFor(business.id);
                   return (
-                    <tr key={business.id} className="border-t border-border align-top">
+                    <tr key={business.id} className="border-t border-border align-top transition-colors hover:bg-muted/30">
                       <td className="min-w-48 p-3"><strong>{business.name}</strong></td>
                       <td className="min-w-36 p-3">{t(business.category)}</td>
                       <td className="min-w-44 p-3">{owner?.full_name || '—'}</td>
@@ -215,15 +222,15 @@ export default function OwnerAdmin() {
         <TabsContent value="users">
           <div className="flex gap-2 py-3">
             {['all', 'individual', 'business'].map((type) => (
-              <Button key={type} variant={accountFilter === type ? 'default' : 'outline'} onClick={() => setAccountFilter(type)}>{t(type)}</Button>
+              <Button key={type} size="sm" className="rounded-full" variant={accountFilter === type ? 'default' : 'outline'} onClick={() => setAccountFilter(type)}>{t(type)}</Button>
             ))}
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
             <table className="w-full text-sm">
-              <thead><tr>{['firstName', 'lastName', 'email', 'phone', 'dateOfBirth', 'registered'].map((key) => <th className="p-3 text-start" key={key}>{t(key)}</th>)}</tr></thead>
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr>{['firstName', 'lastName', 'email', 'phone', 'dateOfBirth', 'registered'].map((key) => <th className="p-3 text-start" key={key}>{t(key)}</th>)}</tr></thead>
               <tbody>
                 {filteredUsers.map((user) => (
-                  <tr key={user.id} className="border-t border-border">
+                  <tr key={user.id} className="border-t border-border transition-colors hover:bg-muted/30">
                     <td className="p-3">{user.first_name || user.full_name}</td>
                     <td className="p-3">{user.last_name || '—'}</td>
                     <td className="p-3"><a href={`mailto:${encodeURIComponent(user.email)}`}>{user.email}</a></td>

@@ -6,7 +6,9 @@ export default function TermsAcceptance({
   id,
   checked,
   onChange,
+  startKey = 'termsAcceptanceStart',
 }: {
+  startKey?: string;
   id: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -23,7 +25,7 @@ export default function TermsAcceptance({
         className="mt-0.5"
       />
       <p id={`${id}-description`} className="text-sm leading-relaxed text-muted-foreground">
-        <label htmlFor={id} className="cursor-pointer">{t('termsAcceptanceStart')}</label>{' '}
+        <label htmlFor={id} className="cursor-pointer">{t(startKey)}</label>{' '}
         <Link to="/terms" target="_blank" className="font-medium text-primary underline underline-offset-4">
           {t('terms')}
         </Link>

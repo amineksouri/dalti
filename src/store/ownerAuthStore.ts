@@ -5,7 +5,7 @@ type OwnerResult = { ok: true } | { ok: false; error: string };
 interface OwnerState {
   userId: string | null;
   ready: boolean;
-  login: (username: string, password: string) => Promise<OwnerResult>;
+  login: (username: string, password: string, remember?: boolean) => Promise<OwnerResult>;
   logout: () => Promise<void>;
 }
 async function validateOwner() {
@@ -20,7 +20,7 @@ async function validateOwner() {
 export const useOwnerAuthStore = create<OwnerState>(() => ({
   userId: null,
   ready: false,
-  login: async (username, password) => {
+  login: async (username, password, remember = false) => {
     try {
       const { data, error } = await ownerClient.functions.invoke('owner-auth', {
         body: { action: 'login', username: username.trim(), password },
@@ -28,6 +28,14 @@ export const useOwnerAuthStore = create<OwnerState>(() => ({
       if (error || !data?.tokens) return { ok: false, error: data?.error ?? 'Invalid login credentials' };
       const session = await ownerClient.auth.setSession(data.tokens);
       if (session.error) return { ok: false, error: session.error.message };
+      if (remember) {
+        localStorage.setItem('dalti-owner-remember', '1');
+        localStorage.setItem('dalti-owner-username', username.trim());
+      } else {
+        localStorage.removeItem('dalti-owner-remember');
+        localStorage.removeItem('dalti-owner-username');
+      }
+      sessionStorage.setItem('dalti-owner-active', '1');
       await validateOwner();
       return useOwnerAuthStore.getState().userId ? { ok: true } : { ok: false, error: 'Access denied' };
     } catch {
@@ -41,4 +49,11 @@ export const useOwnerAuthStore = create<OwnerState>(() => ({
   },
 }));
 ownerClient.auth.onAuthStateChange(() => window.setTimeout(() => void validateOwner(), 0));
-void validateOwner();
+// Without "Remember me", an owner session survives only within the current browser session.
+async function enforceRemember() {
+  if (localStorage.getItem('dalti-owner-remember') !== '1' && !sessionStorage.getItem('dalti-owner-active')) {
+    await ownerClient.auth.signOut({ scope: 'local' });
+  }
+  await validateOwner();
+}
+void enforceRemember();

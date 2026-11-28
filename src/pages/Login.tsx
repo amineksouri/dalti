@@ -28,7 +28,7 @@ export default function Login() {
     setBusy(false);
     if (r.ok) {
       toast.success(t("welcomeBack") || "Welcome back");
-      navigate(useUserAuthStore.getState().profileIncomplete ? "/profile" : next, { replace: true });
+      navigate(useUserAuthStore.getState().currentUser?.accountType === "business" ? "/dashboard" : useUserAuthStore.getState().profileIncomplete ? "/profile" : next, { replace: true });
     } else {
       toast.error((r as { ok: false; error: string }).error);
     }
@@ -50,6 +50,7 @@ export default function Login() {
             <label className="text-sm font-medium">{t("password") || "Password"}</label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
+          <div className="-mt-2 text-end"><Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline">{t("forgotPassword")}</Link></div>
           <Button onClick={handleLogin} disabled={busy || !email || !password} className="w-full" size="lg">
             <LogIn className="h-4 w-4 mr-2" />
             {t("login")}

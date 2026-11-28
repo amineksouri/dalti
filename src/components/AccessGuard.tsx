@@ -21,3 +21,8 @@ function BusinessAccess({ children }: { children: ReactNode }) {
 export default function AccessGuard({ children, owner = false }: { children: ReactNode; owner?: boolean }) {
   return owner ? <OwnerAccess>{children}</OwnerAccess> : <BusinessAccess>{children}</BusinessAccess>;
 }
+
+export function CustomerOnly({ children }: { children: ReactNode }) {
+  const accountType = useUserAuthStore((state) => state.currentUser?.accountType);
+  return accountType === 'business' ? <Navigate to="/dashboard" replace /> : <>{children}</>;
+}

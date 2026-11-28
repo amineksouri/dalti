@@ -17,3 +17,5 @@
 - Render French/Arabic translations of the supplied legal policy by exact source-line matches, retaining the published English as the authoritative source and preserving unmatched future edits.
 - Owner login uses a username/password held only in server secrets, exchanged server-side for an owner session (no OAuth), so the password never reaches frontend code.
 - Owner approval runs through the owner-actions function and confirms the business account's email, because manual approval replaces email verification and no automatic emails are sent.
+- Business accounts never use customer ticket routes (search, agency, my-ticket); CustomerOnly redirects them to /dashboard, because businesses cannot take tickets.
+- Owner "Remember me" keeps the server-issued owner session and username only; the password is never stored client-side.

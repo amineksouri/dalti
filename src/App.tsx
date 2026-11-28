@@ -5,7 +5,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "@/i18n";
 import CloudSync from "@/components/CloudSync";
-import AccessGuard from "@/components/AccessGuard";
+import AccessGuard, { CustomerOnly } from "@/components/AccessGuard";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import PageMetadata from "@/components/PageMetadata";
 import BusinessConfirmation from "@/components/BusinessConfirmation";
 import BusinessApply from "@/pages/BusinessApply";
@@ -45,12 +47,14 @@ const App = () => (
           <main className="flex-1 flex flex-col">
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/agencies" element={<AgencyList />} />
-              <Route path="/agency/:agencyId" element={<AgencyQueue />} />
-              <Route path="/my-ticket" element={<MyTicket />} />
+              <Route path="/search" element={<CustomerOnly><Search /></CustomerOnly>} />
+              <Route path="/agencies" element={<CustomerOnly><AgencyList /></CustomerOnly>} />
+              <Route path="/agency/:agencyId" element={<CustomerOnly><AgencyQueue /></CustomerOnly>} />
+              <Route path="/my-ticket" element={<CustomerOnly><MyTicket /></CustomerOnly>} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/dashboard/login" element={<DashboardLogin />} />
