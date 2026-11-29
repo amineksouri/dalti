@@ -1,123 +1,54 @@
-import { useState } from "react";
-import { Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { LogIn, Ticket, Clock, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
+import { Building2, UserRound } from "lucide-react";
 import { useUserAuthStore } from "@/store/userAuthStore";
-import SocialLogin from "@/components/SocialLogin";
-import LoginConsent from "@/components/LoginConsent";
 import { safeNext } from "@/lib/business-rules";
 
 export default function Index() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next") || sessionStorage.getItem("dalti-next"));
   const currentUserId = useUserAuthStore((s) => s.currentUserId);
   const authReady = useUserAuthStore((s) => s.ready);
   const profileIncomplete = useUserAuthStore((s) => s.profileIncomplete);
-  const login = useUserAuthStore((s) => s.login);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
 
   if (authReady && currentUserId) return <Navigate to={useUserAuthStore.getState().currentUser?.accountType === "business" ? "/dashboard" : profileIncomplete ? "/profile" : next} replace />;
 
-  const handleLogin = async () => {
-    setBusy(true);
-    const r = await login(email, password);
-    setBusy(false);
-    if (r.ok) {
-      toast.success(t("welcomeBack") || "Welcome back");
-      navigate(useUserAuthStore.getState().currentUser?.accountType === "business" ? "/dashboard" : useUserAuthStore.getState().profileIncomplete ? "/profile" : next, { replace: true });
-    } else {
-      toast.error((r as { ok: false; error: string }).error);
-    }
-  };
-
   return (
-    <div className="homepage relative min-h-[calc(100vh-4rem)] overflow-hidden">
-      <div className="relative mx-auto max-w-6xl px-4 py-6 sm:py-10 grid lg:grid-cols-5 gap-6 sm:gap-8 items-center">
-        {/* Hero */}
-        <div className="lg:col-span-3 animate-fade-in">
-          <h1 className="mt-4 sm:mt-6 text-3xl sm:text-6xl font-extrabold tracking-normal leading-[1.05]">
+    <div className="homepage relative flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center overflow-hidden">
+      <div className="relative mx-auto w-full max-w-3xl px-5 py-8 text-center sm:px-8 sm:py-12">
+        <div className="animate-fade-in">
+          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-normal sm:text-6xl">
             {t("heroTitle1")} <br />
             <span className="bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
               {t("heroTitle2")}
             </span>
           </h1>
-          <p className="mt-3 sm:mt-5 text-base sm:text-lg font-semibold text-foreground max-w-xl">
+          <p className="mx-auto mt-5 max-w-2xl text-lg font-bold leading-relaxed text-foreground sm:mt-6 sm:text-xl">
             {t("heroSubtitle")}
           </p>
-          <p className="mt-3 max-w-lg text-sm sm:text-base font-medium leading-relaxed text-muted-foreground">{t("homeDetails")}</p>
+          <p className="mx-auto mt-4 max-w-2xl text-base font-semibold leading-relaxed text-muted-foreground sm:text-lg">{t("homeDetails")}</p>
 
-          <div className="mt-5 sm:mt-8 flex flex-wrap gap-2 sm:gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold">
-              <Ticket className="h-3.5 w-3.5 text-primary" /> {t("featInstant")}
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold">
-              <Clock className="h-3.5 w-3.5 text-primary" /> {t("featLive")}
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t("featNoSignup")}
-            </div>
+          <p className="mx-auto mt-6 max-w-2xl text-sm font-bold leading-relaxed text-foreground sm:mt-8 sm:text-base">
+            {t("featInstant")} <span className="px-2 text-primary" aria-hidden="true">·</span>
+            {t("featLive")} <span className="px-2 text-primary" aria-hidden="true">·</span>
+            {t("featNoSignup")}
+          </p>
+
+          <div className="mx-auto mt-7 flex max-w-xl flex-col justify-center gap-3 sm:mt-9 sm:flex-row">
+            <Button asChild size="lg" className="h-12 flex-1 rounded-xl px-5 text-sm sm:text-base">
+              <Link to={`/signup?type=individual&next=${encodeURIComponent(next)}`}>
+                <UserRound className="h-5 w-5" />{t("connectIndividual")}
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-12 flex-1 rounded-xl px-5 text-sm sm:text-base">
+              <Link to={`/signup?type=business&next=${encodeURIComponent(next)}`}>
+                <Building2 className="h-5 w-5" />{t("connectBusiness")}
+              </Link>
+            </Button>
           </div>
         </div>
-
-        {/* Login form */}
-        <div className="hidden sm:block lg:col-span-2 animate-scale-in">
-          <Card className="shadow-elevated border-border/60">
-            <CardContent className="p-6 space-y-5">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{t("welcomeBack")}</p>
-                <h2 className="mt-1 text-xl font-bold tracking-tight">{t("login")}</h2>
-              </div>
-
-              <SocialLogin />
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-foreground">{t("email") || "Email"}</label>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="h-11 rounded-xl"
-                  onKeyDown={(e) => { if (e.key === "Enter" && email && password) handleLogin(); }}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-foreground">{t("password") || "Password"}</label>
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-11 rounded-xl"
-                  onKeyDown={(e) => { if (e.key === "Enter" && email && password) handleLogin(); }}
-                />
-              </div>
-
-              <LoginConsent />
-
-              <Button onClick={handleLogin} disabled={busy || !email || !password} className="w-full h-12" size="lg">
-                <LogIn className="h-4 w-4 mr-2" />
-                {t("login")}
-              </Button>
-
-              <p className="text-sm text-center text-muted-foreground">
-                {t("noAccount") || "No account?"}{" "}
-                <Link to={`/signup?next=${encodeURIComponent(next)}`} className="text-primary font-medium hover:underline">
-                  {t("signup") || "Sign up"}
-                </Link>
-              </p>
-
-            </CardContent>
-          </Card>
-        </div>
-        <Button asChild size="lg" className="w-full sm:hidden"><Link to="/login">{t("getStarted")}</Link></Button>
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
+  const accountType = params.get("type") === "business" ? "business" : "individual";
   const login = useUserAuthStore((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,13 +59,8 @@ export default function Login() {
           </Button>
           <p className="text-sm text-center text-muted-foreground">
             {t("noAccount") || "No account?"}{" "}
-            <Link to={`/signup?next=${encodeURIComponent(next)}`} className="text-primary font-medium hover:underline">
+            <Link to={`/signup?type=${accountType}&next=${encodeURIComponent(next)}`} className="text-primary font-medium hover:underline">
               {t("signup") || "Sign up"}
-            </Link>
-          </p>
-          <p className="text-xs text-center text-muted-foreground">
-            <Link to="/dashboard/login" className="hover:underline">
-              {t("agencyLogin") || "Agency login"}
             </Link>
           </p>
         </CardContent>

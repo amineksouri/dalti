@@ -18,7 +18,7 @@ export default function Signup() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
-  const [accountType, setAccountType] = useState<"individual" | "business">(params.get("type") === "business" ? "business" : "individual");
+  const accountType = params.get("type") === "business" ? "business" : "individual";
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [confirmationRequired, setConfirmationRequired] = useState(false);
   const signup = useUserAuthStore((state) => state.signup);
@@ -68,11 +68,6 @@ export default function Signup() {
           <CardTitle className="text-xl">{t("signup") || "Sign up"}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant={accountType === "individual" ? "default" : "outline"} onClick={() => setAccountType("individual")}>{t("individual")}</Button>
-            <Button type="button" variant={accountType === "business" ? "default" : "outline"} onClick={() => setAccountType("business")}>{t("business")}</Button>
-          </div>
-
           {accountType === "business" ? <BusinessSignup /> : <>
             <SocialLogin onBeforeContinue={checkGoogleTerms} />
             <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
@@ -114,8 +109,8 @@ export default function Signup() {
 
           <p className="text-center text-sm text-muted-foreground">
             {t("haveAccount") || "Already have an account?"}{" "}
-            <Link to={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-primary hover:underline">
-              {t("login")}
+            <Link to={`/login?type=${accountType}&next=${encodeURIComponent(next)}`} className="font-medium text-primary hover:underline">
+              {t("loginLink")}
             </Link>
           </p>
         </CardContent>

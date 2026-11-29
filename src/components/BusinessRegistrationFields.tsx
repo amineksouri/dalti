@@ -109,8 +109,10 @@ export default function BusinessRegistrationFields({
         {choose('city', 'selectCity', (wilayas.find((wilaya) => String(wilaya.id) === form.wilaya_id)?.cities ?? []).map((city) => ({ value: city, label: city })))}
         {field('address', 'address', 500)}
         {choose('legal_status', 'legalStatus', legalStatuses.map((status) => ({ value: status, label: t(status) })))}
-        <div className="sm:col-span-2">{field('registration_number', 'registrationNumber', 100)}</div>
-        {field('tax_number', 'taxNumber', 100)}
+        <div className="grid grid-cols-2 items-end gap-4 sm:col-span-2">
+          {field('registration_number', 'registrationNumber', 100)}
+          {field('tax_number', 'taxNumber', 100)}
+        </div>
         {field('nis', 'nis', 100)}
         {field('ai', 'ai', 100)}
       </div>

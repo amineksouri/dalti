@@ -1,4 +1,8 @@
 # DALTI adaptation roadmap
+## Registration entry and homepage adjustments
+- [x] Replace the homepage login with individual/business registration entry buttons and preserve both existing forms.
+- [x] Link each signup to its corresponding login, remove the shared business-login link and navbar signup action.
+- [x] Center and localize the revised homepage, use the blue desktop-only footer, and keep RC/NIF together without widening RC.
 ## Homepage and footer presentation
 - [x] Unify the homepage/nav background, remove the repeated homepage logo, strengthen concise localized text, and restyle the footer to the supplied reference; desktop/mobile, French/English/Arabic, RTL and legal links verified without changing flows.
 

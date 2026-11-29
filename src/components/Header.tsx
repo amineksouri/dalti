@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogOut, UserPlus, Menu, UserRound } from 'lucide-react';
+import { Globe, Ticket, Home, LayoutDashboard, ListOrdered, LogOut, Menu, UserRound } from 'lucide-react';
 import logo from '@/assets/dalti-logo.png';
 import { useQueueStore } from '@/store/queueStore';
 import { useUserAuthStore } from '@/store/userAuthStore';
@@ -45,7 +45,6 @@ export default function Header() {
       : user
         ? [{ to: '/', label: t('home'), icon: Home }, { to: '/my-ticket', label: t('myTicket'), icon: Ticket }, { to: '/profile', label: t('account'), icon: UserRound }, ...(businessId ? [{ to: '/dashboard', label: t('dashboard'), icon: LayoutDashboard }] : [])]
         : [];
-  const guestActions: NavigationItem[] = [{ to: '/signup', label: t('signup') || 'Sign up', icon: UserPlus, primary: true }];
   const isActive = (to: string) => to === '/' ? location.pathname === '/' : location.pathname === to;
 
   const navigationLink = (item: NavigationItem, mobile = false) => {
@@ -86,7 +85,6 @@ export default function Header() {
         </Link>
         <nav aria-label={t('menu') || 'Menu'} className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">{links.map((item) => navigationLink(item))}</nav>
         <div className="ms-auto flex shrink-0 items-center gap-2 md:ms-0">
-          {!signedIn && !isControl && <div className="hidden items-center gap-1 md:flex">{guestActions.map((item) => navigationLink(item))}</div>}
           {signedIn && <Button variant="ghost" size="sm" onClick={signOut} title={isControl ? t('ownerLogin') : user?.fullName} className="hidden rounded-full text-muted-foreground md:inline-flex"><LogOut className="h-4 w-4" />{t('logout')}</Button>}
           <div className="hidden md:block">{languageSelect()}</div>
           {showMobileMenu && <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -96,7 +94,6 @@ export default function Header() {
               <SheetDescription className="sr-only">{t('menu') || 'Menu'}</SheetDescription>
               <nav aria-label={t('menu') || 'Menu'} className="flex flex-col gap-1 border-t border-border pt-4">
                 {links.map((item) => navigationLink(item, true))}
-                {!signedIn && !isControl && guestActions.map((item) => navigationLink(item, true))}
                 <div className="my-3 border-t border-border pt-3">{languageSelect(true)}</div>
                 {signedIn && <Button variant="ghost" className="h-11 w-full justify-start px-3 text-muted-foreground" onClick={signOut}><LogOut className="h-4 w-4" />{t('logout')}</Button>}
               </nav>

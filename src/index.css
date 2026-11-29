@@ -155,7 +155,7 @@
       radial-gradient(900px 400px at 110% 10%, hsl(var(--primary-glow) / 0.10), transparent 60%),
       linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted)));
   }
-  .homepage-footer { background: var(--gradient-footer); }
+  .homepage-footer { background: hsl(var(--primary)); }
   .kpi-ring {
     background: conic-gradient(hsl(var(--primary)) var(--p, 40%), hsl(var(--muted)) 0);
   }
