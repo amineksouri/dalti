@@ -37,7 +37,7 @@ export default function BusinessRegistrationFields({
 
   const field = (key: keyof BusinessForm, label: string, max: number, type = 'text') => (
     <div className="space-y-1.5">
-      <label htmlFor={`business-${key}`} className={key === 'registration_number' ? 'block whitespace-nowrap text-sm font-medium' : 'text-sm font-medium'}>{t(label)}</label>
+      <label htmlFor={`business-${key}`} className={key === 'registration_number' ? 'block whitespace-nowrap text-[10px] min-[430px]:text-xs sm:text-sm font-medium' : 'text-sm font-medium'}>{t(label)}</label>
       <Input
         id={`business-${key}`}
         type={type}

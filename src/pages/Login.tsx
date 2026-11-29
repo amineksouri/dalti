@@ -39,7 +39,7 @@ export default function Login() {
     <div className="flex flex-1 items-center justify-center px-4 py-4">
       <Card className="w-full max-w-md">
         <CardHeader className="pb-2 text-center">
-          <img src={logo} alt="DALTI" className="h-9 w-auto mx-auto mb-1 object-contain" />
+          <img src={logo} alt="DALTI" className="hidden sm:block h-9 w-auto mx-auto mb-1 object-contain" />
           <CardTitle className="text-xl">{t("login")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3"><SocialLogin />

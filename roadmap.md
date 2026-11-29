@@ -41,10 +41,12 @@
 - [ ] Verify simultaneous signed-in individual/business and owner sessions plus real Google callback: individual test-account sign-in permission was declined; provider interaction needs the owner. No workaround attempted.
 
 ## November 29 requested adjustments
-- [ ] Restore owner email for ordinary registration/login and enforce independent individual/business cleanup.
-- [ ] Redesign profiles with separate editable individual names, contact details and confirmed email changes.
-- [ ] Update business activity choices and French registration label wrapping.
-- [ ] Replace homepage terms checkbox with linked consent text; hide phone login behind Get Started.
-- [ ] Apply reference floating glass navigation, mobile language menu, professional homepage-only footer and tighter spacing.
-- [ ] Add installable/offline PWA and reliable queue push reminders where provider support is configured.
-- [ ] Audit obsolete files safely and verify desktop/mobile, localization, account separation, PWA and notifications.
+- [x] Restore owner email for ordinary registration/login and enforce independent individual/business cleanup.
+- [x] Redesign profiles with separate editable individual names, contact details and confirmed email changes.
+- [x] Update business activity choices and French registration label wrapping.
+- [x] Replace homepage terms checkbox with linked consent text; hide phone login behind Get Started.
+- [x] Apply reference floating glass navigation, mobile language menu, professional homepage-only footer and tighter spacing.
+- [x] Add guarded installable/offline PWA configuration and DALTI icons; preview correctly avoids service-worker registration.
+- [ ] Deliver background queue push reminders 30/5 minutes before the turn, next and called: blocked because the Firebase web-push connection was declined.
+- [x] Remove verified obsolete files and check public desktop/mobile layouts, Arabic RTL, consent links, footer visibility and 29 focused tests.
+- [ ] Exercise authenticated profile/email confirmation and account-deletion round trips: temporary test-account creation was declined; published installation/offline behavior also remains unverified.
