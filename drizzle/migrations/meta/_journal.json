@@ -92,6 +92,13 @@
       "when": 1795962910347,
       "tag": "0012_google_given_family_names",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795989891425,
+      "tag": "0013_web_push_and_business_hours_reset",
+      "breakpoints": true
     }
   ]
 }

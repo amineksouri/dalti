@@ -68,7 +68,7 @@ export default function Dashboard() {
   const handle = (fn: () => Promise<void>, _msg: string) => { void fn(); };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-mesh">
+    <div className="dashboard-surface min-h-[calc(100vh-4rem)] bg-mesh">
       <div className="mx-auto max-w-7xl px-4 py-8 animate-fade-in space-y-6">
         {/* Top bar */}
         <div className="flex flex-wrap items-start justify-between gap-4">

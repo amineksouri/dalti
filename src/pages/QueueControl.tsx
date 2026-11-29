@@ -29,7 +29,7 @@ export default function QueueControl() {
   const handleRecall = () => { void recallTicket(agencyId); };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-mesh">
+    <div className="dashboard-surface min-h-[calc(100vh-4rem)] bg-mesh">
       <div className="mx-auto max-w-5xl px-4 py-8 animate-fade-in">
         <div className="mb-6 flex items-center gap-3">
           <Button variant="ghost" size="icon" asChild>

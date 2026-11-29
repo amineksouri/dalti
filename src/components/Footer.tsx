@@ -41,8 +41,7 @@ export default function Footer() {
         </nav>
         <nav aria-label={t('footerPolicy')} className="space-y-3 text-sm text-white sm:text-base">
           <h2 className="pb-2 text-sm font-bold uppercase tracking-normal">{t('footerPolicy')}</h2>
-          {published.terms && <Link className="block hover:opacity-80 transition-opacity" to="/terms">{t('terms')}</Link>}
-          {published.privacy && <Link className="block hover:opacity-80 transition-opacity" to="/privacy">{t('privacy')}</Link>}
+          {(published.terms || published.privacy) && <Link className="block hover:opacity-80 transition-opacity" to={published.terms ? '/terms' : '/privacy'}>{t('termsPrivacy')}</Link>}
         </nav>
       </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-white/20 pt-6 text-sm text-white sm:mt-12 sm:pt-8">

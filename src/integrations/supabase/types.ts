@@ -406,6 +406,74 @@ export type Database = {
         }
         Relationships: []
       }
+      push_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          sent_at: string | null
+          status: string
+          ticket_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          sent_at?: string | null
+          status?: string
+          ticket_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          sent_at?: string | null
+          status?: string
+          ticket_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_events_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          lang: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          lang?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          lang?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       queue_state: {
         Row: {
           business_day: string
@@ -627,6 +695,7 @@ export type Database = {
       }
       business_has_access: { Args: { _id: string }; Returns: boolean }
       business_open: { Args: { _id: string }; Returns: boolean }
+      business_open_at: { Args: { _at: string; _id: string }; Returns: boolean }
       business_visible: { Args: { _id: string }; Returns: boolean }
       cleanup_account_data: { Args: { _user: string }; Returns: undefined }
       create_ticket: {
@@ -654,6 +723,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      enqueue_ticket_pushes: { Args: { _business: string }; Returns: undefined }
       is_platform_owner: { Args: never; Returns: boolean }
       owner_session_key: { Args: never; Returns: string }
       owns_business: {
@@ -670,6 +740,7 @@ export type Database = {
         Returns: boolean
       }
       reset_business_queues: { Args: never; Returns: undefined }
+      sync_business_session: { Args: { _id: string }; Returns: undefined }
       ticket_position: { Args: { _ticket: string }; Returns: number }
     }
     Enums: {

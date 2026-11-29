@@ -54,6 +54,6 @@
 - [x] Replace homepage terms checkbox with linked consent text; hide phone login behind Get Started.
 - [x] Apply reference floating glass navigation, mobile language menu, professional homepage-only footer and tighter spacing.
 - [x] Add guarded installable/offline PWA configuration and DALTI icons; preview correctly avoids service-worker registration.
-- [ ] Deliver background queue push reminders 30/5 minutes before the turn, next and called: blocked because the Firebase web-push connection was declined.
+- [x] Deliver background queue push reminders (30/5 minutes, turn, recall) with standard Web Push; real-phone delivery must be checked in the published installed app.
 - [x] Remove verified obsolete files and check public desktop/mobile layouts, Arabic RTL, consent links, footer visibility and 29 focused tests.
 - [ ] Exercise authenticated profile/email confirmation and account-deletion round trips: temporary test-account creation was declined; published installation/offline behavior also remains unverified.

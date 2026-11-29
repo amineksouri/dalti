@@ -30,6 +30,7 @@ export default function MyTicket() {
 
   const [positions,setPositions]=useState<Record<string,number>>({});
   useEffect(()=>{void Promise.all(allTickets.filter(t=>t.userId===currentUserId).map(async ticket=>{const {data}=await supabase.rpc("ticket_position",{_ticket:ticket.id});return [ticket.id,data??0] as const;})).then(rows=>setPositions(Object.fromEntries(rows)));},[allTickets,currentUserId]);
+  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("ticket");if(id)document.getElementById(`ticket-${id}`)?.scrollIntoView({behavior:"smooth",block:"center"});},[allTickets]);
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to="/login?next=/my-ticket" replace />;
 
@@ -66,7 +67,7 @@ export default function MyTicket() {
           const peopleAhead = Math.max(0,queuePosition-1);
           const isCurrent = tk.status === "called";
           return (
-            <Card key={tk.id} className="overflow-hidden hover-lift">
+            <Card key={tk.id} id={`ticket-${tk.id}`} className="overflow-hidden hover-lift">
               {/* Boarding-pass header */}
               <div className="relative bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] text-primary-foreground px-5 py-4">
                 <div className="flex items-center justify-between gap-3">
@@ -113,7 +114,7 @@ export default function MyTicket() {
                   <div className="text-center border-s border-dashed border-border">
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("estimatedWait")}</p>
                     <p className="font-bold text-lg tabular-nums mt-0.5">
-                      {tk.status === "served" ? "—" : `${peopleAhead * 3}′`}
+                      {tk.status === "served" || tk.status === "expired" ? "—" : `${peopleAhead * 3}′`}
                     </p>
                   </div>
                   <div className="text-center border-s border-dashed border-border">
