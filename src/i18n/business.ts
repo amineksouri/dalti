@@ -1,5 +1,7 @@
 export const businessTranslations = {
   fr: {
+    wrongAccountType: 'Ce compte n’est pas du bon type pour cette page de connexion.',
+    businessRegisterFirst: 'Aucun compte entreprise n’est associé à ce compte Google. Veuillez d’abord inscrire votre entreprise.',
     homeDetails: 'Ne perdez plus de temps dans les files d’attente. Prenez votre ticket en ligne, suivez votre tour en direct et consacrez votre temps à ce qui compte pendant que votre place reste réservée.',
     connectIndividual: 'Se connecter comme particulier',
     connectBusiness: 'Se connecter comme entreprise',
@@ -167,6 +169,8 @@ export const businessTranslations = {
     status: 'Statut',
   },
   en: {
+    wrongAccountType: 'This account type does not match this login page.',
+    businessRegisterFirst: 'No business account is linked to this Google account. Please register your business first.',
     homeDetails: 'No more wasted time waiting in line. Take your ticket online, follow your turn live and spend your time on what matters while your place stays saved for you.',
     connectIndividual: 'Connect as an Individual',
     connectBusiness: 'Connect as a Business',
@@ -334,6 +338,8 @@ export const businessTranslations = {
     status: 'Status',
   },
   ar: {
+    wrongAccountType: 'نوع هذا الحساب لا يتوافق مع صفحة تسجيل الدخول هذه.',
+    businessRegisterFirst: 'لا يوجد حساب مؤسسة مرتبط بحساب Google هذا. يرجى تسجيل مؤسستك أولاً.',
     homeDetails: 'لا تضيع وقتك في الانتظار بعد الآن. احجز تذكرتك عبر الإنترنت، وتابع دورك مباشرة، وكرّس وقتك لما يهمك بينما تبقى مكانك محفوظا.',
     connectIndividual: 'الاتصال كفرد',
     connectBusiness: 'الاتصال كمؤسسة',

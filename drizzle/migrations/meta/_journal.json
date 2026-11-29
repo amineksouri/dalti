@@ -85,6 +85,13 @@
       "when": 1795950674248,
       "tag": "0011_separate_account_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795962910347,
+      "tag": "0012_google_given_family_names",
+      "breakpoints": true
     }
   ]
 }

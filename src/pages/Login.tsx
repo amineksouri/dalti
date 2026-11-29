@@ -26,7 +26,7 @@ export default function Login() {
 
   const handleLogin = async () => {
     setBusy(true);
-    const r = await login(email, password);
+    const r = await login(email, password, accountType);
     setBusy(false);
     if (r.ok) {
       toast.success(t("welcomeBack") || "Welcome back");
@@ -43,7 +43,7 @@ export default function Login() {
           <img src={logo} alt="DALTI" className="hidden sm:block h-9 w-auto mx-auto mb-1 object-contain" />
           <CardTitle className="text-xl">{t("login")}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3"><SocialLogin />
+        <CardContent className="space-y-3"><SocialLogin accountType={accountType} />
           <div className="space-y-2">
             <label className="text-sm font-medium">{t("email") || "Email"}</label>
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />

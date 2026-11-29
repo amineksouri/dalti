@@ -69,7 +69,7 @@ export default function Signup() {
         </CardHeader>
         <CardContent className="space-y-3">
           {accountType === "business" ? <BusinessSignup /> : <>
-            <SocialLogin onBeforeContinue={checkGoogleTerms} />
+            <SocialLogin accountType="individual" onBeforeContinue={checkGoogleTerms} />
             <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor="signup-first-name" className="text-sm font-medium">{t("firstName")}</label>

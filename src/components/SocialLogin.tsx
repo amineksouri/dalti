@@ -4,17 +4,19 @@ import { Button } from '@/components/ui/button';
 import { lovable } from '@/integrations/lovable';
 import { localizedError } from '@/lib/localized-error';
 import { toast } from 'sonner';
+import { LOGIN_TYPE_KEY } from '@/store/userAuthStore';
 import { useTranslation } from 'react-i18next';
 
-export default function SocialLogin({ onBeforeContinue, disabled = false }: { onBeforeContinue?: () => boolean; disabled?: boolean }) {
+export default function SocialLogin({ onBeforeContinue, disabled = false, accountType = 'individual' }: { onBeforeContinue?: () => boolean; disabled?: boolean; accountType?: 'individual' | 'business' }) {
   const { t } = useTranslation();
   const location = useLocation();
 
   async function login(provider: 'google' | 'lovable') {
     if (onBeforeContinue && !onBeforeContinue()) return;
     sessionStorage.setItem('dalti-next', safeNext(new URLSearchParams(location.search).get('next')));
+    sessionStorage.setItem(LOGIN_TYPE_KEY, accountType);
     const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
-    if (result.error) toast.error(localizedError(result.error));
+    if (result.error) { sessionStorage.removeItem(LOGIN_TYPE_KEY); toast.error(localizedError(result.error)); }
   }
 
   return (
