@@ -17,18 +17,18 @@ export default function Index() {
 
   return (
     <div className="homepage relative flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center overflow-hidden">
-      <div className="relative mx-auto w-full max-w-3xl px-5 py-8 text-center sm:px-8 sm:py-12">
+      <div className="relative mx-auto w-full max-w-5xl px-5 py-8 text-center sm:px-8 sm:py-12">
         <div className="animate-fade-in">
-          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-normal sm:text-6xl">
+          <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight text-foreground sm:text-7xl lg:text-8xl">
             {t("heroTitle1")} <br />
-            <span className="mt-2 inline-block bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
+            <span className="mt-3 inline-block pb-2 bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
               {t("heroTitle2")}
             </span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg font-bold leading-relaxed text-foreground sm:mt-6 sm:text-xl">
+          <p className="mx-auto mt-6 max-w-2xl text-lg font-semibold leading-relaxed text-foreground sm:mt-8 sm:text-2xl">
             {t("heroSubtitle")}
           </p>
-          <p className="mx-auto mt-4 max-w-2xl text-base font-semibold leading-relaxed text-muted-foreground sm:text-lg">{t("homeDetails")}</p>
+          <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-muted-foreground sm:text-xl">{t("homeDetails")}</p>
 
           <div className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2 sm:mt-8 sm:gap-3">
             {[[Ticket, "featInstant"], [Clock, "featLive"], [ShieldCheck, "featNoSignup"]].map(([Icon, key]) => {
@@ -41,13 +41,13 @@ export default function Index() {
             })}
           </div>
 
-          <div className="mx-auto mt-7 flex max-w-xl flex-col justify-center gap-3 sm:mt-9 sm:flex-row">
-            <Button asChild size="lg" className="h-12 flex-1 rounded-xl px-5 text-sm sm:text-base">
+          <div className="mx-auto mt-7 flex max-w-2xl flex-col justify-center gap-4 sm:mt-10 sm:flex-row">
+            <Button asChild size="lg" className="h-14 flex-1 rounded-full px-7 text-sm font-bold shadow-soft sm:text-base">
               <Link to={`/signup?type=individual&next=${encodeURIComponent(next)}`}>
                 <UserRound className="h-5 w-5" />{t("connectIndividual")}
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 flex-1 rounded-xl px-5 text-sm sm:text-base">
+            <Button asChild size="lg" variant="outline" className="h-14 flex-1 rounded-full px-7 text-sm font-bold shadow-soft sm:text-base">
               <Link to={`/signup?type=business&next=${encodeURIComponent(next)}`}>
                 <Building2 className="h-5 w-5" />{t("connectBusiness")}
               </Link>
