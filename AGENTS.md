@@ -1,4 +1,5 @@
 # Architecture
+- Apply the visitor homepage background to its enclosing app shell, selected by the mounted homepage, so the navbar surroundings and page share one continuous surface without affecting other routes.
 - Lovable Cloud is authoritative; Zustand is a session-scoped cache only, because local queue state cannot enforce ownership or synchronize devices.
 - Allocate tickets and perform queue controls with transactional database functions, because online and walk-in tickets need atomic shared numbering.
 - Store platform privileges in protected user_roles and verify the confirmed owner server-side, because user-editable metadata cannot authorize administration.

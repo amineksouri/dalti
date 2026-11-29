@@ -1,5 +1,10 @@
 export const businessTranslations = {
   fr: {
+    homeDetails: 'Trouvez une entreprise près de chez vous, réservez votre ticket et suivez votre place dans la file depuis votre téléphone.',
+    footerAbout: 'À propos',
+    footerLinks: 'Liens rapides',
+    footerPolicy: 'Politique',
+    footerTagline: 'Votre place, sans l’attente. En Algérie.',
     forgotPassword: 'Mot de passe oublié ?',
     getStarted: 'Commencer',
     continueConsent: 'En continuant, vous acceptez les',
@@ -159,6 +164,11 @@ export const businessTranslations = {
     status: 'Statut',
   },
   en: {
+    homeDetails: 'Find a business near you, book your ticket and follow your place in the queue from your phone.',
+    footerAbout: 'About',
+    footerLinks: 'Quick links',
+    footerPolicy: 'Policy',
+    footerTagline: 'Your place, without the wait. In Algeria.',
     forgotPassword: 'Forgot my password?',
     getStarted: 'Get Started',
     continueConsent: 'By continuing, you agree to the',
@@ -318,6 +328,11 @@ export const businessTranslations = {
     status: 'Status',
   },
   ar: {
+    homeDetails: 'اعثر على مؤسسة قريبة منك، واحجز تذكرتك وتابع مكانك في الطابور من هاتفك.',
+    footerAbout: 'حول دالتي',
+    footerLinks: 'روابط سريعة',
+    footerPolicy: 'السياسات',
+    footerTagline: 'مكانك دون انتظار. في الجزائر.',
     forgotPassword: 'نسيت كلمة المرور؟',
     getStarted: 'ابدأ الآن',
     continueConsent: 'بالمتابعة، أنت توافق على',

@@ -1,4 +1,7 @@
 # DALTI adaptation roadmap
+## Homepage and footer presentation
+- [x] Unify the homepage/nav background, remove the repeated homepage logo, strengthen concise localized text, and restyle the footer to the supplied reference; desktop/mobile, French/English/Arabic, RTL and legal links verified without changing flows.
+
 - [x] Remove generated agency catalog, seeded/mock queues, six confirmed test accounts and 17 test tickets; retain 69 wilayas / 1559 commune references.
 - [x] Implement persistent profiles, confirmed sole-owner role, private applications/documents and ownership-scoped permissions.
 - [x] Adapt discovery, public service/media profiles, manual walk-in creation and existing dashboards without rebuilding the visual identity.

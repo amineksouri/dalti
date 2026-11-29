@@ -10,7 +10,6 @@ import { useUserAuthStore } from "@/store/userAuthStore";
 import SocialLogin from "@/components/SocialLogin";
 import LoginConsent from "@/components/LoginConsent";
 import { safeNext } from "@/lib/business-rules";
-import logo from "@/assets/dalti-logo.png";
 
 export default function Index() {
   const { t } = useTranslation();
@@ -40,30 +39,29 @@ export default function Index() {
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-mesh overflow-hidden">
-      <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
+    <div className="homepage relative min-h-[calc(100vh-4rem)] overflow-hidden">
       <div className="relative mx-auto max-w-6xl px-4 py-6 sm:py-10 grid lg:grid-cols-5 gap-6 sm:gap-8 items-center">
         {/* Hero */}
         <div className="lg:col-span-3 animate-fade-in">
-          <img src={logo} alt="DALTI" className="h-10 sm:h-14 w-auto object-contain" />
-          <h1 className="mt-4 sm:mt-6 text-3xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
+          <h1 className="mt-4 sm:mt-6 text-3xl sm:text-6xl font-extrabold tracking-normal leading-[1.05]">
             {t("heroTitle1")} <br />
             <span className="bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
               {t("heroTitle2")}
             </span>
           </h1>
-          <p className="mt-3 sm:mt-5 text-base sm:text-lg text-muted-foreground max-w-xl">
+          <p className="mt-3 sm:mt-5 text-base sm:text-lg font-semibold text-foreground max-w-xl">
             {t("heroSubtitle")}
           </p>
+          <p className="mt-3 max-w-lg text-sm sm:text-base font-medium leading-relaxed text-muted-foreground">{t("homeDetails")}</p>
 
           <div className="mt-5 sm:mt-8 flex flex-wrap gap-2 sm:gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold">
               <Ticket className="h-3.5 w-3.5 text-primary" /> {t("featInstant")}
             </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold">
               <Clock className="h-3.5 w-3.5 text-primary" /> {t("featLive")}
             </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t("featNoSignup")}
             </div>
           </div>

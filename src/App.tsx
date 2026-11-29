@@ -40,7 +40,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <div className="flex min-h-screen flex-col">
+        <div className="app-shell flex min-h-screen flex-col">
           <CloudSync />
           <Header />
           <PageMetadata />
