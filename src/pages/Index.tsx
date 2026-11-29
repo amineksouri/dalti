@@ -17,20 +17,20 @@ export default function Index() {
 
   return (
     <div className="homepage relative flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center overflow-hidden">
-      <div className="relative mx-auto w-full max-w-5xl px-5 py-8 text-center sm:px-8 sm:py-12">
+      <div className="relative mx-auto w-full max-w-5xl px-4 py-4 text-center sm:px-8 sm:py-6">
         <div className="animate-fade-in">
-          <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight text-foreground sm:text-7xl lg:text-8xl">
+          <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             {t("heroTitle1")} <br />
-            <span className="mt-3 inline-block pb-2 bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
+            <span className="mt-2 inline-block pb-1 bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
               {t("heroTitle2")}
             </span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg font-semibold leading-relaxed text-foreground sm:mt-8 sm:text-2xl">
+          <p className="mx-auto mt-4 max-w-2xl text-base font-semibold leading-snug text-foreground sm:mt-5 sm:text-lg">
             {t("heroSubtitle")}
           </p>
-          <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-muted-foreground sm:text-xl">{t("homeDetails")}</p>
+          <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">{t("homeDetails")}</p>
 
-          <div className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2 sm:mt-8 sm:gap-3">
+          <div className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-2 sm:mt-6 sm:gap-3">
             {[[Ticket, "featInstant"], [Clock, "featLive"], [ShieldCheck, "featNoSignup"]].map(([Icon, key]) => {
               const FeatureIcon = Icon as typeof Ticket;
               return (
@@ -41,15 +41,15 @@ export default function Index() {
             })}
           </div>
 
-          <div className="mx-auto mt-7 flex max-w-2xl flex-col justify-center gap-4 sm:mt-10 sm:flex-row">
-            <Button asChild size="lg" className="h-14 flex-1 rounded-full px-7 text-sm font-bold shadow-soft sm:text-base">
+          <div className="mx-auto mt-5 flex max-w-xl flex-row justify-center gap-2 sm:mt-7 sm:gap-4 sm:flex-row">
+            <Button asChild size="lg" className="h-auto min-h-12 min-w-0 flex-1 whitespace-normal rounded-full px-3 py-2 text-[13px] font-bold leading-tight shadow-soft sm:h-14 sm:px-7 sm:text-base">
               <Link to={`/signup?type=individual&next=${encodeURIComponent(next)}`}>
-                <UserRound className="h-5 w-5" />{t("connectIndividual")}
+                <UserRound className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />{t("connectIndividual")}
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-14 flex-1 rounded-full px-7 text-sm font-bold shadow-soft sm:text-base">
+            <Button asChild size="lg" variant="outline" className="h-auto min-h-12 min-w-0 flex-1 whitespace-normal rounded-full px-3 py-2 text-[13px] font-bold leading-tight shadow-soft sm:h-14 sm:px-7 sm:text-base">
               <Link to={`/signup?type=business&next=${encodeURIComponent(next)}`}>
-                <Building2 className="h-5 w-5" />{t("connectBusiness")}
+                <Building2 className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />{t("connectBusiness")}
               </Link>
             </Button>
           </div>
