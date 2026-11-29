@@ -39,3 +39,12 @@
 - [x] Isolate owner sessions and enforce owner-only session authorization on the server; owner login leaves platform signed out and survives individual signup/ordinary local logout.
 - [x] Audit French, English and Arabic labels, controlled errors and supplied legal text; Arabic RTL and 695px mobile layout verified without overflow.
 - [ ] Verify simultaneous signed-in individual/business and owner sessions plus real Google callback: individual test-account sign-in permission was declined; provider interaction needs the owner. No workaround attempted.
+
+## November 29 requested adjustments
+- [ ] Restore owner email for ordinary registration/login and enforce independent individual/business cleanup.
+- [ ] Redesign profiles with separate editable individual names, contact details and confirmed email changes.
+- [ ] Update business activity choices and French registration label wrapping.
+- [ ] Replace homepage terms checkbox with linked consent text; hide phone login behind Get Started.
+- [ ] Apply reference floating glass navigation, mobile language menu, professional homepage-only footer and tighter spacing.
+- [ ] Add installable/offline PWA and reliable queue push reminders where provider support is configured.
+- [ ] Audit obsolete files safely and verify desktop/mobile, localization, account separation, PWA and notifications.
