@@ -1,4 +1,4 @@
-export const categories = ['salon','beauty','restaurant','medical','dental','hospital','garage','other'] as const;
+export const categories = ['administration','salon','medical','dental','hospital','garage'] as const;
 export function localTime(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Algiers', hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(now);
   const value = (type:string) => parts.find(p=>p.type===type)?.value ?? '';

@@ -8,7 +8,7 @@ import { LogIn, Ticket, Clock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import SocialLogin from "@/components/SocialLogin";
-import TermsAcceptance from "@/components/TermsAcceptance";
+import LoginConsent from "@/components/LoginConsent";
 import { safeNext } from "@/lib/business-rules";
 import logo from "@/assets/dalti-logo.png";
 
@@ -24,7 +24,6 @@ export default function Index() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [accepted, setAccepted] = useState(false);
 
   if (authReady && currentUserId) return <Navigate to={useUserAuthStore.getState().currentUser?.accountType === "business" ? "/dashboard" : profileIncomplete ? "/profile" : next} replace />;
 
@@ -43,21 +42,21 @@ export default function Index() {
   return (
     <div className="relative min-h-[calc(100vh-4rem)] bg-mesh overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
-      <div className="relative mx-auto max-w-6xl px-4 py-8 sm:py-10 grid lg:grid-cols-5 gap-8 items-center">
+      <div className="relative mx-auto max-w-6xl px-4 py-6 sm:py-10 grid lg:grid-cols-5 gap-6 sm:gap-8 items-center">
         {/* Hero */}
         <div className="lg:col-span-3 animate-fade-in">
-          <img src={logo} alt="DALTI" className="h-14 w-auto object-contain" />
-          <h1 className="mt-6 text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
+          <img src={logo} alt="DALTI" className="h-10 sm:h-14 w-auto object-contain" />
+          <h1 className="mt-4 sm:mt-6 text-3xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
             {t("heroTitle1")} <br />
             <span className="bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
               {t("heroTitle2")}
             </span>
           </h1>
-          <p className="mt-5 text-lg text-muted-foreground max-w-xl">
+          <p className="mt-3 sm:mt-5 text-base sm:text-lg text-muted-foreground max-w-xl">
             {t("heroSubtitle")}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-5 sm:mt-8 flex flex-wrap gap-2 sm:gap-3">
             <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
               <Ticket className="h-3.5 w-3.5 text-primary" /> {t("featInstant")}
             </div>
@@ -71,7 +70,7 @@ export default function Index() {
         </div>
 
         {/* Login form */}
-        <div className="lg:col-span-2 animate-scale-in">
+        <div className="hidden sm:block lg:col-span-2 animate-scale-in">
           <Card className="shadow-elevated border-border/60">
             <CardContent className="p-6 space-y-5">
               <div>
@@ -79,8 +78,7 @@ export default function Index() {
                 <h2 className="mt-1 text-xl font-bold tracking-tight">{t("login")}</h2>
               </div>
 
-              <TermsAcceptance id="home-terms" startKey="termsGoogleStart" checked={accepted} onChange={setAccepted} />
-              <SocialLogin disabled={!accepted} onBeforeContinue={() => { if (!accepted) toast.error(t("termsAcceptanceRequired")); return accepted; }} />
+              <SocialLogin />
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-foreground">{t("email") || "Email"}</label>
                 <Input
@@ -104,9 +102,7 @@ export default function Index() {
                 />
               </div>
 
-              <div className="-mt-2 text-end">
-                <Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline">{t("forgotPassword")}</Link>
-              </div>
+              <LoginConsent />
 
               <Button onClick={handleLogin} disabled={busy || !email || !password} className="w-full h-12" size="lg">
                 <LogIn className="h-4 w-4 mr-2" />
@@ -123,6 +119,7 @@ export default function Index() {
             </CardContent>
           </Card>
         </div>
+        <Button asChild size="lg" className="w-full sm:hidden"><Link to="/login">{t("getStarted")}</Link></Button>
       </div>
     </div>
   );

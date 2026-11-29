@@ -40,7 +40,7 @@ export default function MyTicket() {
 
   if (tickets.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-16 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 text-center">
         <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
           <TicketIcon className="h-8 w-8 text-primary" />
         </div>

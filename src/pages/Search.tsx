@@ -34,7 +34,7 @@ export default function Search() {
   return (
     <div className="relative min-h-[calc(100vh-4rem)] bg-mesh overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
-      <div className="relative mx-auto max-w-xl px-4 py-14 sm:py-20">
+      <div className="relative mx-auto max-w-xl px-4 py-6 sm:py-8">
         <div className="animate-scale-in">
           <Card className="shadow-elevated border-border/60">
             <CardContent className="p-6 space-y-5">

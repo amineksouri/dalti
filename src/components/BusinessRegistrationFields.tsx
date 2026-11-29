@@ -37,7 +37,7 @@ export default function BusinessRegistrationFields({
 
   const field = (key: keyof BusinessForm, label: string, max: number, type = 'text') => (
     <div className="space-y-1.5">
-      <label htmlFor={`business-${key}`} className="text-sm font-medium">{t(label)}</label>
+      <label htmlFor={`business-${key}`} className={key === 'registration_number' ? 'block whitespace-nowrap text-sm font-medium' : 'text-sm font-medium'}>{t(label)}</label>
       <Input
         id={`business-${key}`}
         type={type}
@@ -109,7 +109,7 @@ export default function BusinessRegistrationFields({
         {choose('city', 'selectCity', (wilayas.find((wilaya) => String(wilaya.id) === form.wilaya_id)?.cities ?? []).map((city) => ({ value: city, label: city })))}
         {field('address', 'address', 500)}
         {choose('legal_status', 'legalStatus', legalStatuses.map((status) => ({ value: status, label: t(status) })))}
-        {field('registration_number', 'registrationNumber', 100)}
+        <div className="sm:col-span-2">{field('registration_number', 'registrationNumber', 100)}</div>
         {field('tax_number', 'taxNumber', 100)}
         {field('nis', 'nis', 100)}
         {field('ai', 'ai', 100)}

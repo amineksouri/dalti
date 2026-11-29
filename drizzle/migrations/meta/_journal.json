@@ -78,6 +78,13 @@
       "when": 1795877226316,
       "tag": "0010_support_verified_owner_broker_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795950674248,
+      "tag": "0011_separate_account_cleanup",
+      "breakpoints": true
     }
   ]
 }

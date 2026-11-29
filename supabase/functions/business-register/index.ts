@@ -3,7 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@4';
 
 const application = z.object({
-  name: z.string().trim().min(1).max(150), category: z.enum(['salon', 'beauty', 'restaurant', 'medical', 'dental', 'hospital', 'garage', 'other']),
+  name: z.string().trim().min(1).max(150), category: z.enum(['administration', 'salon', 'medical', 'dental', 'hospital', 'garage']),
   email: z.string().trim().email().max(255), phone: z.string().trim().min(6).max(30),
   wilaya_id: z.coerce.number().int().min(1).max(69), city: z.string().trim().min(1).max(150), address: z.string().trim().min(1).max(500),
   legal_status: z.enum(['auto_entrepreneur', 'sole_trader', 'eurl', 'sarl', 'spa', 'spas', 'snc', 'scs', 'sca', 'groupement']),
@@ -29,7 +29,6 @@ Deno.serve(async (req) => {
     const parsed = schema.safeParse(JSON.parse(String(form.get('registration'))));
     if (!parsed.success) return send({ error: 'invalidRegistration' }, 400);
     const { fullName, password, application: app } = parsed.data;
-    if (app.email.toLowerCase() === 'avrid.agency@gmail.com') return send({ error: 'Access denied' }, 403);
     const emailLimit = await admin.rpc('reserve_business_registration', { _key: `email:${await digest(app.email.toLowerCase())}`, _limit: 1, _seconds: 60 });
     if (!emailLimit.data) return send({ error: 'registrationRateLimit' }, 429);
     const files = (['document', 'logo', 'photo'] as const).flatMap((kind) => form.getAll(kind).map((file) => ({ file, kind })));

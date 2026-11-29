@@ -9,6 +9,7 @@ import { LogIn } from "lucide-react";
 import { toast } from "sonner";
 import SocialLogin from "@/components/SocialLogin";
 import {safeNext} from "@/lib/business-rules";
+import LoginConsent from "@/components/LoginConsent";
 import logo from "@/assets/dalti-logo.png";
 
 export default function Login() {
@@ -35,13 +36,13 @@ export default function Login() {
   };
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-6">
+    <div className="flex flex-1 items-center justify-center px-4 py-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <img src={logo} alt="DALTI" className="h-12 w-auto mx-auto mb-2 object-contain" />
+        <CardHeader className="pb-2 text-center">
+          <img src={logo} alt="DALTI" className="h-9 w-auto mx-auto mb-1 object-contain" />
           <CardTitle className="text-xl">{t("login")}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4"><SocialLogin />
+        <CardContent className="space-y-3"><SocialLogin />
           <div className="space-y-2">
             <label className="text-sm font-medium">{t("email") || "Email"}</label>
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
@@ -50,7 +51,7 @@ export default function Login() {
             <label className="text-sm font-medium">{t("password") || "Password"}</label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          <div className="-mt-2 text-end"><Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline">{t("forgotPassword")}</Link></div>
+          <LoginConsent />
           <Button onClick={handleLogin} disabled={busy || !email || !password} className="w-full" size="lg">
             <LogIn className="h-4 w-4 mr-2" />
             {t("login")}
