@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useQueueStore } from "@/store/queueStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   Hash, Users, Ticket, Clock, ArrowRight, SkipForward, Volume2, Pause, Play,
   LogOut, Globe, Monitor, Mail, Activity, CheckCircle2, Building2, MapPin, Sparkles, DoorOpen,
@@ -51,6 +51,7 @@ export default function Dashboard() {
   const agency = agencyId ? allAgencies.find((a) => a.id === agencyId) : null;
   const allTickets = useQueueStore((s) => s.tickets);
   const logout = useQueueStore((s) => s.logoutDashboard);
+  const navigate = useNavigate();
   const { nextClient, skipTicket, recallTicket, togglePause, serveCurrent } = useQueueStore();
 
   const { data: stats } = useQuery({
@@ -97,7 +98,7 @@ export default function Dashboard() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" asChild><Link to="/dashboard/settings">{t("businessSettings")}</Link></Button>
-            <Button variant="outline" size="sm" onClick={logout}>
+            <Button variant="outline" size="sm" onClick={() => { logout(); navigate("/"); }}>
               <LogOut className="h-4 w-4" />{t("logout")}
             </Button>
           </div>
