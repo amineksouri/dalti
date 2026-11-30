@@ -29,6 +29,7 @@ import Dashboard from "./pages/Dashboard";
 import QueueControl from "./pages/QueueControl";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import Connect from "./pages/Connect";
 import Auth from "./pages/Auth";
 import OAuthConsent from "./pages/OAuthConsent";
 import NotFound from "./pages/NotFound";
@@ -54,6 +55,7 @@ const App = () => (
               <Route path="/agency/:agencyId" element={<CustomerOnly><AgencyQueue /></CustomerOnly>} />
               <Route path="/my-ticket" element={<CustomerOnly><MyTicket /></CustomerOnly>} />
               <Route path="/login" element={<Login />} />
+              <Route path="/connect" element={<Connect />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />

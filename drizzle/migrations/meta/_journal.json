@@ -99,6 +99,20 @@
       "when": 1795989891425,
       "tag": "0013_web_push_and_business_hours_reset",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796035442005,
+      "tag": "0014_business_sessions_stats_one_active_ticket",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796035557855,
+      "tag": "0015_ticket_numbers_per_working_day",
+      "breakpoints": true
     }
   ]
 }

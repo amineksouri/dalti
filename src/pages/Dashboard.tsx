@@ -4,12 +4,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link, Navigate } from "react-router-dom";
 import {
-  Hash, Users, Clock, ArrowRight, SkipForward, Volume2, Pause, Play,
+  Hash, Users, Ticket, Clock, ArrowRight, SkipForward, Volume2, Pause, Play,
   LogOut, Globe, Monitor, Mail, Activity, CheckCircle2, Building2, MapPin, Sparkles, DoorOpen,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 function KpiCard({
   label, value, icon: Icon, tone = "primary", hint,
@@ -51,14 +53,24 @@ export default function Dashboard() {
   const logout = useQueueStore((s) => s.logoutDashboard);
   const { nextClient, skipTicket, recallTicket, togglePause, serveCurrent } = useQueueStore();
 
+  const { data: stats } = useQuery({
+    queryKey: ["business-stats", agencyId, allTickets],
+    enabled: !!agencyId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("business_stats", { _business: agencyId! });
+      if (error) throw error;
+      return data as { total_booked: number; today_booked: number; today_served: number };
+    },
+  });
+
   if (!agencyId) return <Navigate to="/dashboard/login" replace />;
   if (!agency) return <Navigate to="/dashboard/login" replace />;
 
   const tickets = allTickets
-    .filter((tk) => tk.agencyId === agencyId)
+    .filter((tk) => tk.agencyId === agencyId && (!agency.sessionStartedAt || new Date(tk.createdAt) >= new Date(agency.sessionStartedAt)))
     .sort((a, b) => a.ticketNumber - b.ticketNumber);
 
-  const served = tickets.filter((tk) => tk.status === "served").length;
+  const served = stats?.today_served ?? 0;
   const waiting = agency.queueNumbers.length;
   const estimatedWait = waiting * 3;
   const currentTicket = tickets.find((tk) => tk.ticketNumber === agency.currentNumber);
@@ -92,10 +104,11 @@ export default function Dashboard() {
         </div>
 
         {/* KPI grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <KpiCard label={t("currentNumber")} value={agency.currentNumber} icon={Hash} tone="primary" hint={currentTicket ? `${t("ticket")} #${currentTicket.ticketNumber}` : "—"} />
           <KpiCard label={t("queueLength")} value={waiting} icon={Users} tone="muted" hint={waiting ? t("nextTicketHint", {number:nextInLine[0]}) : t("emptyQueue")} />
-          <KpiCard label={t("served") || "Served"} value={served} icon={CheckCircle2} tone="success" hint={t("today")} />
+          <KpiCard label={t("servedToday")} value={served} icon={CheckCircle2} tone="success" hint={`${t("bookedToday")}: ${stats?.today_booked ?? 0} · ${t("viaDalti")}`} />
+          <KpiCard label={t("totalBooked")} value={stats?.total_booked ?? 0} icon={Ticket} tone="primary" hint={t("sinceCreation")} />
           <KpiCard label={t("estimatedWait")} value={estimatedWait} icon={Clock} tone="warning" hint={t("serviceRate")} />
         </div>
 

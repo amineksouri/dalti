@@ -6,6 +6,7 @@ const knownErrors: [RegExp, string][] = [
   [/Email not confirmed|email_not_confirmed/i, 'checkEmail'],
   [/leaked|breached|weak_password/i, 'unsafePassword'],
   [/already registered|already exists|email_exists|Account unavailable/i, 'registrationUnavailable'],
+  [/activeTicketExists/, 'activeTicketExists'],
   [/rate|too many|wait before|registrationRateLimit/i, 'tryLater'],
   [/Official activity proof required|One official activity proof|proofRequired/i, 'proofRequired'],
   [/activity proof must|proofInvalid/i, 'proofInvalid'],

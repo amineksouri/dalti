@@ -1,0 +1,3 @@
+DROP INDEX IF EXISTS public.business_ticket_number;
+CREATE UNIQUE INDEX business_active_ticket_number ON public.tickets (business_id, ticket_number) WHERE business_id IS NOT NULL AND status IN ('waiting','called','skipped');
+CREATE UNIQUE INDEX one_active_ticket_per_customer ON public.tickets (business_id, user_id) WHERE user_id IS NOT NULL AND source='online' AND status IN ('waiting','called','skipped');

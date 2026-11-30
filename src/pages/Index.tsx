@@ -43,12 +43,12 @@ export default function Index() {
 
           <div className="mx-auto mt-5 flex max-w-xl flex-row justify-center gap-2 sm:mt-7 sm:gap-4 sm:flex-row">
             <Button asChild size="lg" className="h-auto min-h-12 min-w-0 flex-1 whitespace-normal rounded-full px-3 py-2 text-[13px] font-bold leading-tight shadow-soft sm:h-14 sm:px-7 sm:text-base">
-              <Link to={`/signup?type=individual&next=${encodeURIComponent(next)}`}>
+              <Link to={`/connect?type=individual&next=${encodeURIComponent(next)}`}>
                 <UserRound className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />{t("connectIndividual")}
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-auto min-h-12 min-w-0 flex-1 whitespace-normal rounded-full px-3 py-2 text-[13px] font-bold leading-tight shadow-soft sm:h-14 sm:px-7 sm:text-base">
-              <Link to={`/signup?type=business&next=${encodeURIComponent(next)}`}>
+              <Link to={`/connect?type=business&next=${encodeURIComponent(next)}`}>
                 <Building2 className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />{t("connectBusiness")}
               </Link>
             </Button>

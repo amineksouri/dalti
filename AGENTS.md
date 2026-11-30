@@ -24,3 +24,5 @@
 - Each login page fixes the accepted account type (individual or business); mismatched sessions are signed out, and an accidental brand-new Google account from the business page is removed server-side by discard-signup, because Google sign-in cannot carry an account type.
 - Queue sessions follow each business's own hours: sync_business_session expires active tickets and restarts numbering after any closure (checked on ticket/queue actions plus an hourly job); tickets are never deleted, so history is kept.
 - Phone alerts use standard Web Push: the backend queues once-per-ticket push_events transactionally, the web-push function derives VAPID keys from the VAPID_SEED secret and delivers them; the app worker imports public/push-sw.js.
+- Each queue's working day starts at queue_state.session_started_at (reset on closing); daily stats, the dashboard table and My Tickets scope to it, and ticket numbers are unique only among active tickets so numbering can restart.
+- One active (waiting/called/skipped) online ticket per customer per business, enforced in create_ticket and a partial unique index.

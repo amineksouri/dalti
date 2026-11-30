@@ -2,7 +2,7 @@ import Notifications from "./Notifications";
 import {useEffect,useState} from "react";
 import {supabase} from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
-import { useQueueStore, currentBusinessDayStart, type Ticket } from "@/store/queueStore";
+import { useQueueStore, isTicketInCurrentDay, type Ticket } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -34,9 +34,8 @@ export default function MyTicket() {
   if (!authReady) return null;
   if (!currentUserId) return <Navigate to="/login?next=/my-ticket" replace />;
 
-  const dayStart = currentBusinessDayStart().getTime();
   const tickets = allTickets
-    .filter((tk) => tk.userId === currentUserId && new Date(tk.createdAt).getTime() >= dayStart)
+    .filter((tk) => tk.userId === currentUserId && isTicketInCurrentDay(tk, allAgencies.find((a) => a.id === tk.agencyId)))
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 
   if (tickets.length === 0) {

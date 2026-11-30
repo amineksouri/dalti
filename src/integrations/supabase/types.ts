@@ -481,6 +481,7 @@ export type Database = {
           current_number: number
           last_number: number
           paused: boolean
+          session_started_at: string
           updated_at: string
         }
         Insert: {
@@ -489,6 +490,7 @@ export type Database = {
           current_number?: number
           last_number?: number
           paused?: boolean
+          session_started_at?: string
           updated_at?: string
         }
         Update: {
@@ -497,6 +499,7 @@ export type Database = {
           current_number?: number
           last_number?: number
           paused?: boolean
+          session_started_at?: string
           updated_at?: string
         }
         Relationships: [
@@ -696,6 +699,7 @@ export type Database = {
       business_has_access: { Args: { _id: string }; Returns: boolean }
       business_open: { Args: { _id: string }; Returns: boolean }
       business_open_at: { Args: { _at: string; _id: string }; Returns: boolean }
+      business_stats: { Args: { _business: string }; Returns: Json }
       business_visible: { Args: { _id: string }; Returns: boolean }
       cleanup_account_data: { Args: { _user: string }; Returns: undefined }
       create_ticket: {
