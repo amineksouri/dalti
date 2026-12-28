@@ -3,7 +3,7 @@ import { useQueueStore } from "@/store/queueStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "@/lib/router-compat";
 import { ArrowRight, SkipForward, Volume2, Pause, Play, ArrowLeft, Activity, Users, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 

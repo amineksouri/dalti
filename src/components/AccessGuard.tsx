@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useUserAuthStore } from '@/store/userAuthStore';
 import { useOwnerAuthStore } from '@/store/ownerAuthStore';
 import { useQueueStore } from '@/store/queueStore';
-import { Navigate } from 'react-router-dom';
+import { Navigate } from '@/lib/router-compat';
 function OwnerAccess({ children }: { children: ReactNode }) {
   const userId = useOwnerAuthStore((state) => state.userId);
   const ready = useOwnerAuthStore((state) => state.ready);

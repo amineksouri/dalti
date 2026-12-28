@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Navigate,useNavigate} from 'react-router-dom';
+import {Navigate,useNavigate} from '@/lib/router-compat';
 import {useTranslation} from 'react-i18next';
 import {useOwnerAuthStore} from '@/store/ownerAuthStore';
 import {localizedError} from '@/lib/localized-error';

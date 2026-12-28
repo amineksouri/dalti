@@ -111,8 +111,8 @@ export default function OwnerAdmin() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:py-8">
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-sm">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><ShieldCheck className="h-5 w-5" /></span>
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-xs">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs"><ShieldCheck className="h-5 w-5" /></span>
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">DALTI</p>
           <h1 className="text-2xl font-bold tracking-tight">{t('overview')}</h1>
@@ -121,7 +121,7 @@ export default function OwnerAdmin() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {metrics.map(([label, value]) => (
-          <div key={String(label)} className="rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
+          <div key={String(label)} className="rounded-2xl border border-border bg-card p-4 shadow-xs transition-shadow hover:shadow-md">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
             <strong className="mt-1 block text-3xl font-bold tabular-nums tracking-tight">{value}</strong>
           </div>
@@ -148,7 +148,7 @@ export default function OwnerAdmin() {
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
             <table className="w-full min-w-[2800px] text-sm">
               <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
@@ -225,7 +225,7 @@ export default function OwnerAdmin() {
               <Button key={type} size="sm" className="rounded-full" variant={accountFilter === type ? 'default' : 'outline'} onClick={() => setAccountFilter(type)}>{t(type)}</Button>
             ))}
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
             <table className="w-full text-sm">
               <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr>{['firstName', 'lastName', 'email', 'phone', 'dateOfBirth', 'registered'].map((key) => <th className="p-3 text-start" key={key}>{t(key)}</th>)}</tr></thead>
               <tbody>

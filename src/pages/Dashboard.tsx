@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useQueueStore } from "@/store/queueStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "@/lib/router-compat";
 import {
   Hash, Users, Ticket, Clock, ArrowRight, SkipForward, Volume2, Pause, Play,
   LogOut, Globe, Monitor, Mail, Activity, CheckCircle2, Building2, MapPin, Sparkles, DoorOpen,

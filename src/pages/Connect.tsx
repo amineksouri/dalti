@@ -1,4 +1,4 @@
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { Building2, LogIn, UserPlus, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";

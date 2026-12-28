@@ -1,5 +1,5 @@
 import BusinessPublicDetails from "@/components/BusinessPublicDetails";
-import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
+import { useParams, useNavigate, Link, Navigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useQueueStore, isAgencyOpenNow, isAgency24_7, AGENCY_OPEN_HOUR, AGENCY_CLOSE_HOUR } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";

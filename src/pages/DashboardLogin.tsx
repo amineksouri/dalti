@@ -1,4 +1,4 @@
-import {Link,Navigate} from 'react-router-dom';
+import {Link,Navigate} from '@/lib/router-compat';
 import {useTranslation} from 'react-i18next';
 import {useUserAuthStore} from '@/store/userAuthStore';
 import {useQueueStore} from '@/store/queueStore';

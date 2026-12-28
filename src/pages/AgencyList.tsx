@@ -1,4 +1,4 @@
-import { useSearchParams, Link, Navigate } from "react-router-dom";
+import { useSearchParams, Link, Navigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useQueueStore, isAgencyOpenNow } from "@/store/queueStore";
 import { useUserAuthStore } from "@/store/userAuthStore";

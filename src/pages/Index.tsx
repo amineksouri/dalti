@@ -1,4 +1,4 @@
-import { Navigate, Link, useSearchParams } from "react-router-dom";
+import { Navigate, Link, useSearchParams } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Building2, UserRound, Ticket, Clock, ShieldCheck } from "lucide-react";
@@ -21,7 +21,7 @@ export default function Index() {
         <div className="animate-fade-in">
           <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             {t("heroTitle1")} <br />
-            <span className="mt-2 inline-block pb-1 bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] bg-clip-text text-transparent">
+            <span className="mt-2 inline-block pb-1 bg-gradient-to-r from-primary to-[var(--primary-hover)] bg-clip-text text-transparent">
               {t("heroTitle2")}
             </span>
           </h1>

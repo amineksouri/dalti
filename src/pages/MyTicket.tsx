@@ -7,7 +7,7 @@ import { useUserAuthStore } from "@/store/userAuthStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "@/lib/router-compat";
 import { Ticket as TicketIcon, MapPin, Building2, Calendar, Globe, Monitor } from "lucide-react";
 
 function SourceBadge({ source }: { source: Ticket["source"] }) {
@@ -68,7 +68,7 @@ export default function MyTicket() {
           return (
             <Card key={tk.id} id={`ticket-${tk.id}`} className="overflow-hidden hover-lift">
               {/* Boarding-pass header */}
-              <div className="relative bg-gradient-to-r from-primary to-[hsl(var(--primary-hover))] text-primary-foreground px-5 py-4">
+              <div className="relative bg-gradient-to-r from-primary to-[var(--primary-hover)] text-primary-foreground px-5 py-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[10px] uppercase tracking-widest opacity-80">{t("ticket")}</p>

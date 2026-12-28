@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate } from '@/lib/router-compat';
 import { useTranslation } from 'react-i18next';
 import { Building2, Mail, Save, UserRound } from 'lucide-react';
 import { useUserAuthStore } from '@/store/userAuthStore';

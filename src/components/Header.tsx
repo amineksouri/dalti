@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from '@/lib/router-compat';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -80,7 +80,7 @@ export default function Header() {
   return (
     <header className="sticky top-3 z-50 mx-3 sm:mx-4">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 rounded-full border border-border/70 bg-background/75 px-3 shadow-lg backdrop-blur-2xl backdrop-saturate-150 sm:px-5">
-        <Link to={isControl ? '/control/login' : '/'} aria-label="DALTI" className="shrink-0 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to={isControl ? '/control/login' : '/'} aria-label="DALTI" className="shrink-0 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
           <img src={logo} alt="DALTI" className="h-8 w-auto object-contain" />
         </Link>
         <nav aria-label={t('menu') || 'Menu'} className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">{links.map((item) => navigationLink(item))}</nav>
