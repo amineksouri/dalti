@@ -22,7 +22,7 @@ export default function ForgotPassword() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setBusy(false);
-    if (error) return toast.error(localizedError(error));
+    if (error) { toast.error(localizedError(error)); return; }
     setSent(true);
   }
 

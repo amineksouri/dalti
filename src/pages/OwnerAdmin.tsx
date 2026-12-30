@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/migrated-services";
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ownerClient as supabase } from '@/lib/owner-client';
@@ -50,7 +51,7 @@ export default function OwnerAdmin() {
 
   async function status(business: Tables<'businesses'>, nextStatus: string) {
     const reason = nextStatus === 'rejected' ? window.prompt(t('reason')) ?? '' : '';
-    const { data, error } = await supabase.functions.invoke('owner-actions', { body: { action: 'business_status', id: business.id, status: nextStatus, reason } });
+    const { data, error } = await invokeService(supabase, 'owner-actions', { body: { action: 'business_status', id: business.id, status: nextStatus, reason } });
     if (error || data?.error) { toast.error(localizedError(data?.error ?? error)); return; }
     setBusinesses((current) => current.map((item) => item.id === business.id ? { ...item, status: nextStatus, rejection_reason: reason } : item));
     void load();
@@ -60,7 +61,7 @@ export default function OwnerAdmin() {
     if (!deleting) return;
     setDeleteBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('owner-actions', {
+      const { data, error } = await invokeService(supabase, 'owner-actions', {
         body: { action: 'delete_account', id: deleting.id, confirmed: true },
       });
       if (error || data?.error) throw new Error(data?.error ?? error?.message);
@@ -76,7 +77,7 @@ export default function OwnerAdmin() {
 
   async function openFile(file: Tables<'business_files'>) {
     const viewer = window.open('about:blank', '_blank');
-    if (!viewer) return toast.error(t('popupBlocked'));
+    if (!viewer) { toast.error(t('popupBlocked')); return; }
     viewer.opener = null;
     const { data, error } = await supabase.storage
       .from(file.kind === 'document' ? 'business-documents' : 'business-media')

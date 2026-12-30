@@ -11,7 +11,7 @@ describe('localized platform errors and supplied policy', () => {
     const custom = 'Submitted business address 28';
     expect(translateLegalText(custom, 'ar')).toBe(custom);
     expect(translateLegalText('# Privacy Policy', 'en')).toBe('# Privacy Policy');
-    expect(translateLegalText('# Privacy Policy', 'fr')).toBe(legalTranslations['# Privacy Policy'][0]);
-    expect(translateLegalText('# Privacy Policy', 'ar')).toBe(legalTranslations['# Privacy Policy'][1]);
+    expect(translateLegalText('# Privacy Policy', 'fr')).toBe(legalTranslations['# Privacy Policy']?.[0]);
+    expect(translateLegalText('# Privacy Policy', 'ar')).toBe(legalTranslations['# Privacy Policy']?.[1]);
   });
 });

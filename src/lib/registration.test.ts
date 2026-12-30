@@ -9,7 +9,7 @@ const business = {
   email: base.email,
   phone: base.phone,
   wilaya_id: 1,
-  city: wilayas[0].cities[0],
+  city: wilayas[0]?.cities[0] ?? 'Adrar',
   address: 'Business address',
   legal_status: 'auto_entrepreneur' as const,
   registration_number: 'REG123',

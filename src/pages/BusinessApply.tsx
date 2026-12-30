@@ -91,7 +91,7 @@ export default function BusinessApply() {
 
   async function submit() {
     if (!user) return;
-    if (!accepted) return toast.error(t('termsAcceptanceRequired'));
+    if (!accepted) { toast.error(t('termsAcceptanceRequired')); return; }
     setBusy(true);
     try {
       const application = businessApplicationSchema.parse(form);
@@ -129,8 +129,8 @@ export default function BusinessApply() {
   if (user.accountType !== 'business') return <p className="p-8 text-center">{t('businessAccountRequired')}</p>;
   if (!loaded) return null;
 
-  if (existing.length > 0) {
-    const application = existing[0];
+  const application = existing[0];
+  if (application) {
     return (
       <div className="mx-auto w-full max-w-xl px-4 py-10 text-center">
         {application.status === 'pending' ? (

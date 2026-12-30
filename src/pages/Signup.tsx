@@ -32,10 +32,10 @@ export default function Signup() {
   const [busy, setBusy] = useState(false);
 
   const handleSignup = async () => {
-    if (!accepted) return toast.error(t("termsAcceptanceRequired"));
-    if (!firstName.trim() || !lastName.trim() || !email || !phone || !password || !dateOfBirth) return toast.error(t("fillAllFields") || "Please fill all fields");
-    if (password.length < 6) return toast.error(t("passwordTooShort") || "Password must be at least 6 characters");
-    if (password !== confirm) return toast.error(t("passwordsDontMatch") || "Passwords do not match");
+    if (!accepted) { toast.error(t("termsAcceptanceRequired")); return; }
+    if (!firstName.trim() || !lastName.trim() || !email || !phone || !password || !dateOfBirth) { toast.error(t("fillAllFields") || "Please fill all fields"); return; }
+    if (password.length < 6) { toast.error(t("passwordTooShort") || "Password must be at least 6 characters"); return; }
+    if (password !== confirm) { toast.error(t("passwordsDontMatch") || "Passwords do not match"); return; }
 
     setBusy(true);
     const result = await signup({ fullName: `${firstName.trim()} ${lastName.trim()}`, firstName, lastName, email, phone, password, dateOfBirth, accountType: "individual" });

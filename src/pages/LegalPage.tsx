@@ -26,7 +26,7 @@ function LegalMarkdown({ text }: { text: string }) {
   let index = 0;
 
   while (index < lines.length) {
-    const line = lines[index].trim();
+    const line = (lines[index] ?? "").trim();
     if (!line) {
       index += 1;
       continue;
@@ -39,8 +39,8 @@ function LegalMarkdown({ text }: { text: string }) {
 
     const heading = line.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
-      const level = heading[1].length;
-      const content = inlineMarkdown(heading[2]);
+      const level = (heading[1] ?? "").length;
+      const content = inlineMarkdown(heading[2] ?? "");
       if (level === 1) blocks.push(<h1 key={index} className="pt-2 text-3xl font-bold tracking-tight">{content}</h1>);
       else if (level === 2) blocks.push(<h2 key={index} className="pt-4 text-xl font-semibold tracking-tight">{content}</h2>);
       else blocks.push(<h3 key={index} className="pt-2 text-lg font-semibold tracking-tight">{content}</h3>);
@@ -50,8 +50,8 @@ function LegalMarkdown({ text }: { text: string }) {
 
     if (line.startsWith('- ')) {
       const items: string[] = [];
-      while (index < lines.length && lines[index].trim().startsWith('- ')) {
-        items.push(lines[index].trim().slice(2));
+      while (index < lines.length && (lines[index] ?? "").trim().startsWith('- ')) {
+        items.push((lines[index] ?? "").trim().slice(2));
         index += 1;
       }
       blocks.push(

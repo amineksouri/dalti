@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/migrated-services";
 import { supabase } from '@/integrations/supabase/client';
 
 export const PUSH_ASKED_KEY = 'dalti-push-asked';
@@ -18,12 +19,12 @@ export async function subscribePush(lang: string) {
   if (!registration || Notification.permission !== 'granted') return false;
   let subscription = await registration.pushManager.getSubscription();
   if (!subscription) {
-    const { data, error } = await supabase.functions.invoke('web-push', { body: { action: 'key' } });
+    const { data, error } = await invokeService(supabase, 'web-push', { body: { action: 'key' } });
     if (error || !data?.publicKey) return false;
     subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(data.publicKey) });
   }
   const json = subscription.toJSON();
-  const { error } = await supabase.functions.invoke('web-push', {
+  const { error } = await invokeService(supabase, 'web-push', {
     body: { action: 'subscribe', lang: ['fr', 'en', 'ar'].includes(lang) ? lang : 'fr', subscription: { endpoint: json.endpoint, keys: json.keys } },
   });
   return !error;
@@ -31,5 +32,5 @@ export async function subscribePush(lang: string) {
 
 /** Delivers alerts the backend queued after a queue change. */
 export function dispatchPush() {
-  void supabase.functions.invoke('web-push', { body: { action: 'dispatch' } });
+  void invokeService(supabase, 'web-push', { body: { action: 'dispatch' } });
 }

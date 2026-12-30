@@ -9,7 +9,7 @@ const application = {
   email: 'business@example.test',
   phone: '0555555555',
   wilaya_id: 1,
-  city: wilayas[0].cities[0],
+  city: wilayas[0]?.cities[0] ?? 'Adrar',
   address: 'Business address',
   legal_status: 'auto_entrepreneur',
   registration_number: '',

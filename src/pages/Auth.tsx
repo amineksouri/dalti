@@ -45,7 +45,7 @@ export default function Auth() {
         });
     const { error } = await fn;
     setBusy(false);
-    if (error) return toast.error(localizedError(error));
+    if (error) { toast.error(localizedError(error)); return; }
     if (mode === "signup") toast.success(t("checkEmail"));
     else navigate(next, { replace: true });
   }

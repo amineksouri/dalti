@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/migrated-services";
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Clock3, CreditCard, ListChecks, Save } from 'lucide-react';
@@ -105,7 +106,7 @@ export default function BusinessSettings() {
       <Card className="shadow-soft">
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><CreditCard className="h-5 w-5 text-primary" />{t('plans')}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          {plans.map((plan) => <div key={plan.id} className="rounded-xl border border-border p-4"><strong>{plan.name}</strong><p className="mt-1 text-sm text-muted-foreground">{plan.price_dzd} DZD · {plan.duration_days} {t('duration')}</p><div className="mt-3 flex gap-2">{['cib', 'baridimob'].map((provider) => <Button variant="outline" key={provider} onClick={async () => { const { data, error } = await supabase.functions.invoke('payments', { body: { businessId: id, planId: plan.id, provider } }); if (error || data?.error) toast.error(t('paymentUnavailable')); }}>{provider === 'cib' ? 'CIB' : 'BaridiMob'}</Button>)}</div></div>)}
+          {plans.map((plan) => <div key={plan.id} className="rounded-xl border border-border p-4"><strong>{plan.name}</strong><p className="mt-1 text-sm text-muted-foreground">{plan.price_dzd} DZD · {plan.duration_days} {t('duration')}</p><div className="mt-3 flex gap-2">{['cib', 'baridimob'].map((provider) => <Button variant="outline" key={provider} onClick={async () => { const { data, error } = await invokeService(supabase, 'payments', { body: { businessId: id, planId: plan.id, provider } }); if (error || data?.error) toast.error(t('paymentUnavailable')); }}>{provider === 'cib' ? 'CIB' : 'BaridiMob'}</Button>)}</div></div>)}
           {subs.map((subscription) => <p key={subscription.id} className="text-sm">{t(subscription.status)} · {subscription.expires_at}</p>)}
           {payments.length > 0 && <div><h3 className="text-base font-semibold">{t('payments')}</h3>{payments.map((payment) => <p key={payment.id} className="mt-2 text-sm text-muted-foreground">{payment.created_at} · {payment.amount_dzd} DZD · {t(payment.status)}</p>)}</div>}
         </CardContent>

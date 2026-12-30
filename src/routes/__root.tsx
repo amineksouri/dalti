@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   ClientOnly,
+  type ErrorComponentProps,
   HeadContent,
   Outlet,
   Scripts,
@@ -13,6 +14,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "@/i18n";
+import { startUserAuth } from "@/store/userAuthStore";
+import { startOwnerAuth } from "@/store/ownerAuthStore";
 import CloudSync from "@/components/CloudSync";
 import PageMetadata from "@/components/PageMetadata";
 import Footer from "@/components/Footer";
@@ -81,6 +84,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 // itself renders there (as it always did); the server sends the page head and shell.
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => { startUserAuth(); startOwnerAuth(); }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -103,7 +107,7 @@ function RootComponent() {
   );
 }
 
-function RootError({ error, reset }: { error: Error; reset: () => void }) {
+function RootError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     console.error(error);

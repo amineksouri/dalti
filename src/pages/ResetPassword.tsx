@@ -26,11 +26,11 @@ export default function ResetPassword() {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (password !== confirm) return toast.error(t("passwordsDontMatch"));
+    if (password !== confirm) { toast.error(t("passwordsDontMatch")); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) return toast.error(localizedError(error));
+    if (error) { toast.error(localizedError(error)); return; }
     toast.success(t("passwordUpdated"));
     navigate("/", { replace: true });
   }

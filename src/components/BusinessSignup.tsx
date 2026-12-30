@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/migrated-services";
 import { useState } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { useTranslation } from 'react-i18next';
@@ -22,8 +23,8 @@ export default function BusinessSignup() {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    if (!accepted) return toast.error(t('termsAcceptanceRequired'));
-    if (password !== confirm) return toast.error(t('passwordsDontMatch'));
+    if (!accepted) { toast.error(t('termsAcceptanceRequired')); return; }
+    if (password !== confirm) { toast.error(t('passwordsDontMatch')); return; }
 
     setBusy(true);
     try {
@@ -33,7 +34,7 @@ export default function BusinessSignup() {
       const payload = new FormData();
       payload.append('registration', JSON.stringify({ fullName: fullName.trim(), password, application, accepted }));
       for (const item of files) payload.append(item.kind, item.file);
-      const { data, error } = await supabase.functions.invoke('business-register', { body: payload });
+      const { data, error } = await invokeService(supabase, 'business-register', { body: payload });
       if (error || !data?.ok) {
         let detail = data?.error;
         if (!detail && error && 'context' in error && error.context instanceof Response) {

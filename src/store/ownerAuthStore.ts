@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/migrated-services";
 import { create } from 'zustand';
 import { ownerClient } from '@/lib/owner-client';
 
@@ -20,9 +21,9 @@ async function validateOwner() {
 export const useOwnerAuthStore = create<OwnerState>(() => ({
   userId: null,
   ready: false,
-  login: async (username, password, remember = false) => {
+  login: async (username, password, remember = false): Promise<OwnerResult> => {
     try {
-      const { data, error } = await ownerClient.functions.invoke('owner-auth', {
+      const { data, error } = await invokeService(ownerClient, 'owner-auth', {
         body: { action: 'login', username: username.trim(), password },
       });
       if (error || !data?.tokens) return { ok: false, error: data?.error ?? 'Invalid login credentials' };
@@ -43,12 +44,12 @@ export const useOwnerAuthStore = create<OwnerState>(() => ({
     }
   },
   logout: async () => {
-    await ownerClient.functions.invoke('owner-auth', { body: { action: 'logout' } });
+    await invokeService(ownerClient, 'owner-auth', { body: { action: 'logout' } });
     await ownerClient.auth.signOut({ scope: 'local' });
     useOwnerAuthStore.setState({ userId: null });
   },
 }));
-ownerClient.auth.onAuthStateChange(() => window.setTimeout(() => void validateOwner(), 0));
+
 // Without "Remember me", an owner session survives only within the current browser session.
 async function enforceRemember() {
   if (localStorage.getItem('dalti-owner-remember') !== '1' && !sessionStorage.getItem('dalti-owner-active')) {
@@ -56,4 +57,10 @@ async function enforceRemember() {
   }
   await validateOwner();
 }
-void enforceRemember();
+let authStarted = false;
+export function startOwnerAuth() {
+  if (typeof window === 'undefined' || authStarted) return;
+  authStarted = true;
+  ownerClient.auth.onAuthStateChange(() => window.setTimeout(() => void validateOwner(), 0));
+  void enforceRemember();
+}

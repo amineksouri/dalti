@@ -47,7 +47,7 @@ export default function Profile() {
     const trimmedFirst = firstName.trim();
     const trimmedLast = lastName.trim();
     const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedFirst || !trimmedLast || !trimmedEmail || !phone.trim() || !dob) return toast.error(t('fillAllFields'));
+    if (!trimmedFirst || !trimmedLast || !trimmedEmail || !phone.trim() || !dob) { toast.error(t('fillAllFields')); return; }
     setBusy(true);
     try {
       const fullName = `${trimmedFirst} ${trimmedLast}`;
