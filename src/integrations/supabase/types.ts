@@ -22,6 +22,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -43,6 +44,7 @@ export type Database = {
           name: string
           wilaya_id: number
         }
+        ComputedFields: never
         Insert: {
           name: string
           wilaya_id: number
@@ -63,6 +65,7 @@ export type Database = {
           registration_number: string
           tax_number: string
         }
+        ComputedFields: never
         Insert: {
           ai?: string
           business_id: string
@@ -100,6 +103,7 @@ export type Database = {
           label: string
           path: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -135,6 +139,7 @@ export type Database = {
           opens_at: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           all_day?: boolean
           business_id: string
@@ -167,6 +172,7 @@ export type Database = {
           key: string
           started_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           key: string
@@ -196,6 +202,7 @@ export type Database = {
           updated_at: string
           wilaya_id: number
         }
+        ComputedFields: never
         Insert: {
           address: string
           category: string
@@ -239,6 +246,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -272,6 +280,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           revoked_at?: string | null
@@ -300,6 +309,7 @@ export type Database = {
           status: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_dzd: number
           business_id: string
@@ -352,6 +362,7 @@ export type Database = {
           terms_text: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           free_access?: boolean
           free_until?: string | null
@@ -382,6 +393,7 @@ export type Database = {
           last_name: string
           phone: string
         }
+        ComputedFields: never
         Insert: {
           account_type?: string
           created_at?: string
@@ -416,6 +428,7 @@ export type Database = {
           ticket_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -454,6 +467,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -484,6 +498,7 @@ export type Database = {
           session_started_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           business_day?: string
           business_id: string
@@ -520,6 +535,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           business_id: string
@@ -552,6 +568,7 @@ export type Database = {
           name: string
           price_dzd: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           duration_days: number
@@ -578,6 +595,7 @@ export type Database = {
           starts_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -630,6 +648,7 @@ export type Database = {
           user_id: string | null
           wilaya: string
         }
+        ComputedFields: never
         Insert: {
           agency_id: string
           agency_name: string
@@ -677,6 +696,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: string
           user_id: string
@@ -728,8 +748,8 @@ export type Database = {
         }
       }
       enqueue_ticket_pushes: { Args: { _business: string }; Returns: undefined }
-      is_platform_owner: { Args: never; Returns: boolean }
-      owner_session_key: { Args: never; Returns: string }
+      is_platform_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      owner_session_key: { Args: Record<PropertyKey, never>; Returns: string }
       owns_business: {
         Args: { _approved?: boolean; _id: string }
         Returns: boolean
@@ -743,7 +763,10 @@ export type Database = {
         Args: { _key: string; _limit: number; _seconds: number }
         Returns: boolean
       }
-      reset_business_queues: { Args: never; Returns: undefined }
+      reset_business_queues: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       sync_business_session: { Args: { _id: string }; Returns: undefined }
       ticket_position: { Args: { _ticket: string }; Returns: number }
     }
